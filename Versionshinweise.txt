@@ -1,5 +1,10 @@
-SQLLab 0.1.0
+SQLLab 1.0.0
 
-- Erste Fassung: SQL-Kurs mit 24 Lektionen in 5 Stufen (Grundlagen, Zusammenfassen, Verbinden, Ändern, Projekte), 192 Übungen, 87 Quizfragen, 50 Begriffe und 42 freien Aufgaben (Leicht, Mittel, Schwer).
-- Eingebettetes SQLite, Ergebnis als Tabelle, Schema-Leiste und Autovervollständigung. Codeausschnitte mit Tab Tab (sel, wh, ob, jn, lf, ins, upd, del, cre, cte).
-- Seitenmenü: Lernen und Arbeiten oben, Feedback hervorgehoben in der Mitte, Nachschlagen und Darstellung unten.
+- Kurs: 32 Lektionen in 6 Stufen, 256 Übungen, 119 Quizfragen, 67 Begriffe, 42 freie Aufgaben. Stufe 6 ist Fachinformatik (Entitäten, Kardinalitäten, Schlüssel, Integrität, ER- und Relationenmodell, Normalformen, Befehlsklassen, ACID, Sichten, Indizes, Dialekte).
+- Übungssimulation mit IHK-Notenschlüsseln. Sie ist keine offizielle IHK-Prüfung und ändert den Lernstand nicht.
+- KI-Hilfe in fünf Hinweisstufen. Während der Simulation bleiben Musterlösung und KI aus. Der Datenbankinhalt wird nicht mitgesendet.
+- Werkstatt mit eigener Datei, mehreren Reitern, Entwurf, ER-Diagramm (Krähenfuß nur bei echten Verweisen), CSV-Import, Export und Transaktionen.
+- Jede Aufgabe hat mindestens zwei erfolgreiche Datenlagen.
+- Lernstände aus 0.1.0 bleiben lesbar. Neue Felder für Prüfungen und den Werkstattverlauf sind optional.
+
+Entwickelt von Willi Gering, Gering Digital.

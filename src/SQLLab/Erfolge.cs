@@ -39,6 +39,7 @@ public static class Erfolge
         new("stufe3", "Verbinden gemeistert", "Stufe 3 (Verbinden) abgeschlossen.", "\uE943", (f, k) => StufeFertig(f, k, 3)),
         new("stufe4", "Ändern gemeistert", "Stufe 4 (Ändern) abgeschlossen.", "\uE8B7", (f, k) => StufeFertig(f, k, 4)),
         new("stufe5", "Projekt-Profi", "Stufe 5 (Projekte) abgeschlossen.", "\uE7C1", (f, k) => StufeFertig(f, k, 5)),
+        new("stufe6", "Fachinformatik gemeistert", "Stufe 6 (Fachinformatik) abgeschlossen.", "\uE8D7", (f, k) => StufeFertig(f, k, 6)),
         new("alles", "SQL-Profi", "Wirklich alle Aufgaben gelöst. Wahnsinn!", "\uE734", (f, k) => { int n = AlleAufgaben(k); return n > 0 && GeloesteImKurs(f, k) >= n; }),
     };
 

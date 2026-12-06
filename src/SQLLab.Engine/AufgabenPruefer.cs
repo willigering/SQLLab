@@ -26,31 +26,25 @@ public static class AufgabenPruefer
     {
         var r = await PruefenKernAsync(aufgabe, code, abbruch).ConfigureAwait(false);
 
-        // Anforderungen an den Code (z. B. "benutze eine for-Schleife") sind nur noch ein Hinweis:
-        // Stimmt die Ausgabe, gilt die Aufgabe als gelöst, auch wenn der Code anders geschrieben ist.
+        // Eine Aufgabe, die eine bestimmte SQL-Technik verlangt, gilt nur als gelöst, wenn der Code sie benutzt.
         string ohneKommentare = OhneKommentare(code);
         var fehlend = aufgabe.Anforderungen
             .Where(a => !Regex.IsMatch(a.MitKommentaren ? code : ohneKommentare, a.Muster))
             .Select(a => a.Meldung).Where(m => !string.IsNullOrWhiteSpace(m)).Distinct().ToList();
         if (fehlend.Count == 0 || r.Lauf?.Ausgang == Ausgang.Abgebrochen) return r;
 
-        // Nur Ausgabe fest eingetippt oder Startcode unverändert? Dann bleibt die Anforderung eine echte Hürde.
-        string rest = OhneFesteAusgaben(code);
-        if (r.Bestanden && (rest.Trim().Length == 0 || rest == OhneFesteAusgaben(aufgabe.Startcode)))
-            return new Pruefergebnis { Bestanden = false, Titel = "Noch nicht ganz", Details = fehlend[0] };
-
         string liste = string.Join("\n", fehlend.Select(m => "• " + m));
         if (r.Bestanden)
             return new Pruefergebnis
             {
-                Bestanden = true, Titel = r.Titel, Lauf = r.Lauf,
-                Details = r.Details + "\n\nDeine Ausgabe stimmt, deshalb zählt die Aufgabe als gelöst. Nur noch ein Hinweis zum Code:\n" + liste,
+                Bestanden = false, Titel = "Noch nicht ganz", Lauf = r.Lauf,
+                Details = "Diese Aufgabe verlangt eine bestimmte SQL-Technik.\n" + liste,
             };
         return new Pruefergebnis
         {
             Bestanden = false, Titel = r.Titel, Lauf = r.Lauf, FehlerTest = r.FehlerTest, ErwarteteAusgabe = r.ErwarteteAusgabe,
             TatsaechlicheAusgabe = r.TatsaechlicheAusgabe, Eingabe = r.Eingabe,
-            Details = r.Details + "\n\nHinweis zum Code:\n" + liste,
+            Details = r.Details + "\n\n" + liste,
         };
     }
 
@@ -95,14 +89,22 @@ public static class AufgabenPruefer
 
             if (t.ErwarteFehler)
             {
-                if (lauf.ProbeFehler) continue;
-                if (lauf.Erfolgreich)
-                    return new Pruefergebnis
-                    {
-                        Bestanden = false, Titel = "Noch nicht ganz", Lauf = lauf, FehlerTest = i,
-                        Details = "Diese Änderung hätte abgelehnt werden müssen." + eingabeText,
-                        ErwarteteAusgabe = "abgelehnt", TatsaechlicheAusgabe = lauf.Ausgabe,
-                    };
+                // Nur CHECK, UNIQUE, NOT NULL, PRIMARY KEY und FOREIGN KEY bestehen.
+                // Eine fehlende Tabelle oder Spalte ist kein bestandener Test.
+                if (lauf.ProbeFehler && SqlMotor.IstConstraint(lauf.FehlerTyp)) continue;
+                if (lauf.Ausgang == Ausgang.Abgebrochen)
+                    return new Pruefergebnis { Bestanden = false, Titel = "Prüfung abgebrochen", Lauf = lauf };
+                string details = lauf.FehlerTyp is "Tabelle" or "Spalte"
+                    ? "Eine fehlende Tabelle oder Spalte zählt nicht als bestandene Regel. " + (lauf.FehlerText ?? "")
+                    : lauf.Erfolgreich
+                        ? "Diese Änderung hätte abgelehnt werden müssen."
+                        : (lauf.FehlerText ?? "Die Änderung wurde nicht wegen einer Tabellenregel abgelehnt.");
+                return new Pruefergebnis
+                {
+                    Bestanden = false, Titel = "Noch nicht ganz", Lauf = lauf, FehlerTest = i,
+                    Details = details.Trim() + eingabeText,
+                    ErwarteteAusgabe = "abgelehnt", TatsaechlicheAusgabe = lauf.Ausgabe,
+                };
             }
 
             switch (lauf.Ausgang)
@@ -118,7 +120,6 @@ public static class AufgabenPruefer
                 case Ausgang.Erfolg:
                     break;
                 default:
-                    if (t.ErwarteFehler) break;
                     return new Pruefergebnis
                     {
                         Bestanden = false, Titel = "Fehler beim Ausführen", Lauf = lauf, FehlerTest = i, Eingabe = t.Eingabe,
@@ -127,13 +128,6 @@ public static class AufgabenPruefer
                         TatsaechlicheAusgabe = lauf.Ausgabe, ErwarteteAusgabe = t.Erwartet,
                     };
             }
-
-            if (t.ErwarteFehler)
-                return new Pruefergebnis
-                {
-                    Bestanden = false, Titel = "Fehler beim Ausführen", Lauf = lauf, FehlerTest = i,
-                    Details = (lauf.FehlerText ?? "Die Abfrage ist fehlgeschlagen.") + eingabeText,
-                };
 
             var tabellen = SqlMotor.TabellenNamen(t.Vorbereitung);
             if (tabellen.Count > 0 && !SqlMotor.ErwaehntTabelle(code, tabellen) && !SqlMotor.IstStruktur(code))
@@ -145,8 +139,11 @@ public static class AufgabenPruefer
                 };
 
             var erwartet = SqlMotor.AusZellen(t.Spalten, t.Zeilen);
+            if (t.Typen.Count > 0)
+                erwartet.Typen.AddRange(t.Typen.Select(row => row.Select(SqlMotor.TypAusText).ToArray()));
             var ist = lauf.Tabelle ?? new SqlTabelle();
-            if (!SqlMotor.Gleich(erwartet, ist, t.Geordnet, out var warum))
+            SpaltenAliase(aufgabe, erwartet, ist);
+            if (!SqlMotor.Gleich(erwartet, ist, t.Geordnet, out var warum, t.TypenStreng))
             {
                 return new Pruefergebnis
                 {
@@ -170,6 +167,24 @@ public static class AufgabenPruefer
             // Die Konsole zeigt genau diesen Lauf. Ohne Lauf bliebe die Ausgabe nach „Richtig!“ leer.
             Lauf = letzterLauf,
         };
+    }
+
+    /// <summary>
+    /// Steht der erwartete Spaltenname nicht in der Aufgabenstellung, ist ein anderer Alias in Ordnung.
+    /// Verlangt der Text den Namen, muss er so heißen.
+    /// </summary>
+    static void SpaltenAliase(Aufgabe aufgabe, SqlTabelle erwartet, SqlTabelle ist)
+    {
+        if (erwartet.Spalten.Count != ist.Spalten.Count) return;
+        string text = aufgabe.Aufgabentext ?? "";
+        for (int i = 0; i < erwartet.Spalten.Count; i++)
+        {
+            string soll = erwartet.Spalten[i];
+            string hat = ist.Spalten[i] ?? "";
+            if (string.Equals(soll, hat, StringComparison.OrdinalIgnoreCase)) continue;
+            if (soll.Length == 0 || !Regex.IsMatch(text, @"\b" + Regex.Escape(soll) + @"\b", RegexOptions.IgnoreCase))
+                erwartet.Spalten[i] = hat;
+        }
     }
 
     public static string Normalisieren(string s) => string.Join("\n", Zeilen(s));

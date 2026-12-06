@@ -14,7 +14,10 @@ public class KiHilfeTests
     {
         var o = JsonNode.Parse(KiHilfe.Json(Anfrage()))!.AsObject();
         Assert.Equal("hint", (string)o["mode"]!);
-        Assert.Equal("Programmiersprache: SQL\nGib Hallo aus.", (string)o["task"]!);
+        Assert.Equal("Programmiersprache: SQL\n" + KiHilfe.Stufentext(1) + "\nGib Hallo aus.", (string)o["task"]!);
+        Assert.DoesNotContain("database", o.Select(p => p.Key));
+        Assert.Equal("Programmiersprache: SQL\nGib Hallo aus.", (string)JsonNode.Parse(KiHilfe.Json(Anfrage(true)))!["task"]!);
+        Assert.Contains("Hinweisstufe 3", (string)JsonNode.Parse(KiHilfe.Json(Anfrage() with { Stufe = 3 }))!["task"]!);
         Assert.Equal("sql", (string)o["language"]!);
         Assert.Equal("Hi", (string)o["actual"]!);
         Assert.Equal("", (string)o["website"]!);

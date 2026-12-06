@@ -112,6 +112,25 @@ public sealed class SpeicherortTests : IDisposable
         Assert.Contains(anderesProjekt, geladen.EigeneProjekte.Keys);
     }
 
+    [Fact]
+    public void Umgebungsvariable_lenkt_den_Datenordner_um()
+    {
+        string vorher = Speicherort.StandardOrdnerUeberschrieben;
+        string ordner = Path.Combine(wurzel, "env");
+        Directory.CreateDirectory(ordner);
+        try
+        {
+            Speicherort.StandardOrdnerUeberschrieben = null;
+            Environment.SetEnvironmentVariable("SQLLAB_DATEN", ordner);
+            Assert.Equal(Path.GetFullPath(ordner), Path.GetFullPath(Speicherort.StandardOrdner));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("SQLLAB_DATEN", null);
+            Speicherort.StandardOrdnerUeberschrieben = vorher;
+        }
+    }
+
     public void Dispose()
     {
         Speicherort.StandardOrdnerUeberschrieben = null;

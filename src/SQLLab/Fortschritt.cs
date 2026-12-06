@@ -7,6 +7,15 @@ namespace SQLLab;
 
 /// <summary>Alles, was sich die App merkt. Lernstand → fortschritt.json am gewählten Speicherort (Standard %AppData%\SQLLab),
 /// lokale Einstellungen → %AppData%\SQLLab\einstellungen.json.</summary>
+public sealed class GespeichertePruefung
+{
+    public DateTime Am { get; set; }
+    public int Erreicht { get; set; }
+    public int Maximal { get; set; }
+    public string Note { get; set; }
+    public string Hinweis { get; set; } = SQLLab.Engine.Pruefungssimulation.Kennzeichnung;
+}
+
 public sealed class Fortschritt
 {
     public HashSet<string> GeloesteAufgaben { get; set; } = new();
@@ -98,6 +107,10 @@ public sealed class Fortschritt
     /// <summary>„Diese Version überspringen“: diese Version wird beim Start nicht mehr angeboten.</summary>
     public string UpdateUebersprungen { get; set; }
     public DateTime ErsterStart { get; set; } = DateTime.Now;
+    /// <summary>Zuletzt ausgeführte Werkstatt-Skripte. Alte Dateien ohne dieses Feld bleiben gültig.</summary>
+    public List<string> WerkstattVerlauf { get; set; } = new();
+    /// <summary>Abgeschlossene Prüfungssimulationen. Die Kursaufgaben bleiben davon unberührt.</summary>
+    public List<GespeichertePruefung> Pruefungen { get; set; } = new();
 
     /// <summary>Lokaler App-Ordner (%AppData%\SQLLab): Einstellungen, Zeiger-Datei, fehler.log, eigene Lektionen.
     /// Der Name bleibt bewusst „SQLLab“ (alter App-Name), damit gespeicherter Fortschritt erhalten bleibt.</summary>
@@ -225,6 +238,12 @@ public sealed class Fortschritt
         MatrixStufe = Zahl(MatrixStufe, 0, 1, 0.7);
         MatrixTempo = Zahl(MatrixTempo, 0.3, 2.5, 1.0);
         if (ErsterStart == default || ErsterStart > DateTime.Now.AddDays(1)) ErsterStart = DateTime.Now;
+        WerkstattVerlauf = WerkstattVerlauf == null
+            ? new()
+            : WerkstattVerlauf.Where(s => !string.IsNullOrWhiteSpace(s)).TakeLast(30).ToList();
+        Pruefungen = Pruefungen == null
+            ? new()
+            : Pruefungen.Where(p => p != null && p.Maximal > 0).ToList();
         Ausfuehrungen = Math.Max(0, Ausfuehrungen);
         ErfolgreicheLaeufe = Math.Max(0, ErfolgreicheLaeufe);
         SpielwieseLaeufe = Math.Max(0, SpielwieseLaeufe);

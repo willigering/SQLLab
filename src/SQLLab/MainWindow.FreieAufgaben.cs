@@ -327,6 +327,7 @@ public partial class MainWindow
         }, false, "\uEA80")));
         leiste.Children.Add(Abstand(Ui.Knopf("Lösung zeigen", async (_, _) =>
         {
+            if (pruefungAktiv) { Status("Während der Prüfungssimulation bleiben Musterlösung und KI aus.", "TextGedimmt"); return; }
             if (loesungHost.Children.Count > 0) return;
             if (!IstErledigt(a) && await DialogService.ShowAsync("Lösung ansehen?",
                     "Willst du dir wirklich schon die Lösung ansehen? Versuch es ruhig erst noch ein bisschen, aus Fehlern lernt man am meisten.",

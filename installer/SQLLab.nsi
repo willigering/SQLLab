@@ -1,5 +1,5 @@
 ; SQLLab – Installer (NSIS 3, Modern UI 2, Deutsch)
-; Bauen:  makensis -DVERSION=0.1.0 -DSRC=<Ordner mit SQLLab.exe usw.> -DOUT=<Ziel.exe> installer/SQLLab.nsi
+; Bauen:  makensis -DVERSION=1.0.0 -DSRC=<Ordner mit SQLLab.exe usw.> -DOUT=<Ziel.exe> installer/SQLLab.nsi
 ; Installation pro Benutzer ohne Adminrechte nach %LOCALAPPDATA%\Programs\SQLLab,
 ; damit das Auto-Update der App die exe im Installationsordner austauschen darf.
 
@@ -9,7 +9,7 @@ SetCompressor /SOLID lzma
 RequestExecutionLevel user
 
 !ifndef VERSION
-  !define VERSION "0.1.0"
+  !define VERSION "1.0.0"
 !endif
 !ifndef SRC
   !define SRC "..\publish"
@@ -53,8 +53,8 @@ VIAddVersionKey /LANG=1031 "LegalCopyright" "Copyright (c) 2026 ${AUTOR}, ${FIRM
 VIAddVersionKey /LANG=1031 "Comments" "Installiert SQLLab für den aktuellen Benutzer (ohne Adminrechte)."
 
 ; ---------------------------------------------------------------- Oberfläche
-!define MUI_ICON   "${SRC}/app.ico"
-!define MUI_UNICON "${SRC}/app.ico"
+!define MUI_ICON   "${SRC}\app.ico"
+!define MUI_UNICON "${SRC}\app.ico"
 !define MUI_ABORTWARNING
 !define MUI_ABORTWARNING_TEXT "Möchtest du die Installation von SQLLab wirklich abbrechen?"
 !define MUI_COMPONENTSPAGE_NODESC
@@ -64,7 +64,7 @@ VIAddVersionKey /LANG=1031 "Comments" "Installiert SQLLab für den aktuellen Ben
 !insertmacro MUI_PAGE_WELCOME
 !define MUI_LICENSEPAGE_TEXT_TOP "SQLLab steht unter der MIT-Lizenz:"
 !define MUI_LICENSEPAGE_TEXT_BOTTOM "Die Lizenzen der mitgelieferten Komponenten (Microsoft.Data.Sqlite, SQLite, AvalonEdit, JetBrains Mono u. a.) stehen in THIRD-PARTY-NOTICES.txt. Klicke auf „Annehmen“, um fortzufahren."
-!insertmacro MUI_PAGE_LICENSE "${SRC}/LICENSE-crlf.txt"
+!insertmacro MUI_PAGE_LICENSE "${SRC}\LICENSE-crlf.txt"
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
@@ -119,10 +119,10 @@ Section "SQLLab (erforderlich)" SecApp
   Delete "$INSTDIR\LIESMICH.txt.old"
   Delete "$INSTDIR\LICENSE.old"
   Delete "$INSTDIR\THIRD-PARTY-NOTICES.txt.old"
-  File "${SRC}/${EXE}"
-  File "${SRC}/LIESMICH.txt"
-  File "${SRC}/LICENSE"
-  File "${SRC}/THIRD-PARTY-NOTICES.txt"
+  File "${SRC}\${EXE}"
+  File "${SRC}\LIESMICH.txt"
+  File "${SRC}\LICENSE"
+  File "${SRC}\THIRD-PARTY-NOTICES.txt"
   ; Reste einer älteren Fassung (Python- oder Node-Ordner) entfernen. SQLLab braucht sie nicht.
   RMDir /r "$INSTDIR\python"
   RMDir /r "$INSTDIR\node"

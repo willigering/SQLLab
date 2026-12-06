@@ -25,7 +25,7 @@ public class MenueTests
         var eintraege = Regex.Matches(xaml[start..ende], "Content=\"([^\"]+)\"").Select(m => m.Groups[1].Value).ToArray();
         Assert.Equal(new[]
         {
-            "Lernpfad", "Übungen", "Freie Aufgaben", "Code-Editor", "Code-Notizen", "Projekte", "Einstellungen",
+            "Lernpfad", "Übungen", "Freie Aufgaben", "Code-Editor", "Werkstatt", "Prüfung", "Code-Notizen", "Projekte", "Einstellungen",
             "Feedback",
             "SQL", "Begriffe", "Fortschritt", "Erfolge", "Design",
         }, eintraege);

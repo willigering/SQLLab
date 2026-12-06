@@ -1,12 +1,12 @@
 SQLLab - Der interaktive SQL-Trainer
-Version 0.1.0 · Entwickelt von Willi Gering · Gering Digital
+Version 1.0.0 · Entwickelt von Willi Gering · Gering Digital
 
 1. Diesen Ordner entpacken (nicht direkt aus der ZIP starten).
 2. SQLLab.exe doppelklicken. SQLite ist eingebaut, ein Datenbank-Server muss nicht installiert sein.
 3. Falls Windows SmartScreen warnt: Prüfe Downloadquelle und SHA-256-Prüfsumme.
    Die Anwendung ist derzeit nicht digital signiert. Sicherheitswarnungen nicht ungeprüft umgehen.
 
-Tasten: F5 ausführen, Umschalt+F5 stoppen, F6 Übung prüfen, Strg+S speichern,
+Tasten: F5 ausführen, Umschalt+F5 stoppen, F6 Übung prüfen, Strg+Enter die aktuelle Anweisung in der Werkstatt, Strg+S speichern,
 Kürzel + Tab Tab = Codeausschnitt (sel, wh, ob, jn ...).
 Fortschritt: %AppData%\SQLLab\fortschritt.json (getrennt von den anderen Lern-Apps).
 Mehrere Rechner: Einstellungen > Lernstand > "Ordner wählen…" oder "OneDrive verwenden".
@@ -20,7 +20,8 @@ SQLLab steht unter der MIT-Lizenz (siehe LICENSE).
 Lizenzen der mitgelieferten Komponenten Dritter (Microsoft.Data.Sqlite, SQLite, AvalonEdit,
 JetBrains Mono, .NET): siehe THIRD-PARTY-NOTICES.txt (in der App: Einstellungen > Über > "Lizenzen").
 
-Sicherheit: Deine Abfrage läuft in einer Datenbank im Speicher, mit deinen Benutzerrechten.
-Sie kann keine Dateien lesen oder schreiben. Nur vertrauenswürdige SQL-Dateien öffnen.
+Sicherheit: Lernaufgaben laufen in einer Datenbank im Speicher. Die Werkstatt speichert ihre
+Datei im Lernstand-Ordner. Import und Export schreiben nur Dateien, die du selbst auswählst.
+SQL aus einer Aufgabe kann keine fremden Dateien öffnen. Nur vertrauenswürdige SQL-Dateien öffnen.
 Feedback wird nur auf deinen Klick gesendet; ein Fehlerprotokoll nur bei ausdrücklicher Auswahl.
 Es kann persönliche Informationen enthalten. Datenschutz: https://geringdigital.de/datenschutz.php

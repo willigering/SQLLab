@@ -1,21 +1,38 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Data.Sqlite;
+using SQLitePCL;
 
 namespace SQLLab.Engine;
 
-/// <summary>Eine Spalte, wie sie die Seitenleiste zeigt.</summary>
-public sealed record SqlSpalte(string Name, string Typ, bool Pflicht, bool Primaer, string? Verweis);
+/// <summary>Eine Spalte, wie sie die Seitenleiste zeigt. <see cref="Einzigartig"/> gilt auch für den Primärschlüssel.</summary>
+public sealed record SqlSpalte(string Name, string Typ, bool Pflicht, bool Primaer, string? Verweis, bool Einzigartig = false);
 
-/// <summary>Eine Tabelle aus dem aktuellen Schema.</summary>
-public sealed record SqlTabelleInfo(string Name, IReadOnlyList<SqlSpalte> Spalten);
+/// <summary>Eine Tabelle aus dem aktuellen Schema. <see cref="Sql"/> ist das CREATE aus sqlite_master, falls vorhanden.</summary>
+public sealed record SqlTabelleInfo(string Name, IReadOnlyList<SqlSpalte> Spalten, string? Sql = null);
+
+/// <summary>Sicht, Index oder Trigger. <see cref="Art"/> ist view, index oder trigger.</summary>
+public sealed record SqlObjektInfo(string Art, string Name, string? Tabelle, string? Sql);
+
+/// <summary>Speicherklasse eines SQLite-Werts. NULL ist keine Zeichenkette.</summary>
+public enum SqlTyp
+{
+    Null,
+    Integer,
+    Real,
+    Text,
+    Blob,
+}
 
 /// <summary>Ergebnistabelle einer Abfrage. NULL ist eine echte leere Zelle, nicht der Text „NULL“.</summary>
 public sealed class SqlTabelle
 {
     public List<string> Spalten { get; init; } = new();
     public List<string?[]> Zeilen { get; init; } = new();
+    /// <summary>Speicherklasse je Zelle, parallel zu <see cref="Zeilen"/>. Leer, wenn die Tabelle nur aus erwarteten Texten gebaut wurde.</summary>
+    public List<SqlTyp[]> Typen { get; init; } = new();
     public string Kurz { get; init; } = "";
 
     public bool HatSpalten => Spalten.Count > 0;
@@ -26,12 +43,30 @@ public static class SqlKontext
 {
     public static string Vorbereitung { get; private set; } = "";
     public static IReadOnlyList<SqlTabelleInfo> Schema { get; private set; } = Array.Empty<SqlTabelleInfo>();
+    public static IReadOnlyList<SqlObjektInfo> Objekte { get; private set; } = Array.Empty<SqlObjektInfo>();
 
     public static void Setzen(string? sql)
     {
         Vorbereitung = sql ?? "";
-        try { Schema = SqlMotor.Schema(Vorbereitung); }
-        catch { Schema = Array.Empty<SqlTabelleInfo>(); }
+        try
+        {
+            var katalog = SqlMotor.Katalog(Vorbereitung);
+            Schema = katalog.Tabellen;
+            Objekte = katalog.Objekte;
+        }
+        catch
+        {
+            Schema = Array.Empty<SqlTabelleInfo>();
+            Objekte = Array.Empty<SqlObjektInfo>();
+        }
+    }
+
+    /// <summary>Schema einer bereits geöffneten Datenbank, ohne die Lern-Datenbank zu verändern.</summary>
+    public static void AusListe(IReadOnlyList<SqlTabelleInfo> schema, IReadOnlyList<SqlObjektInfo>? objekte = null)
+    {
+        Vorbereitung = "";
+        Schema = schema ?? Array.Empty<SqlTabelleInfo>();
+        Objekte = objekte ?? Array.Empty<SqlObjektInfo>();
     }
 }
 
@@ -44,6 +79,11 @@ public static class SqlKontext
 public static class SqlMotor
 {
     public const int MaxZeilen = 5000;
+    /// <summary>Obergrenze für das angezeigte Ergebnis, in Zeichen. Darüber wird abgebrochen.</summary>
+    public const int MaxVolumen = 4_000_000;
+    /// <summary>Harte Obergrenze für virtuelle Maschinen-Schritte. Die Zeitgrenze greift davor.</summary>
+    const long MaxVmSchritte = 500_000_000;
+    const int VmSchritt = 500;
 
     static readonly Regex Verboten = new(
         @"\b(ATTACH|DETACH)\b|\bload_extension\b|\bwritefile\s*\(|\breadfile\s*\(|VACUUM\s+INTO",
@@ -84,22 +124,74 @@ public static class SqlMotor
     public static bool IstStruktur(string? code) =>
         Regex.IsMatch(Nackt(code ?? ""), @"\b(CREATE|ALTER|DROP)\b", RegexOptions.IgnoreCase);
 
-    public static IReadOnlyList<SqlTabelleInfo> Schema(string? setup)
+    public static IReadOnlyList<SqlTabelleInfo> Schema(string? setup) => Katalog(setup).Tabellen;
+
+    public static (IReadOnlyList<SqlTabelleInfo> Tabellen, IReadOnlyList<SqlObjektInfo> Objekte) Katalog(string? setup)
     {
-        using var conn = Oeffnen();
-        var fehler = Skript(conn, Aufloesen(setup), null);
-        if (fehler != null) return Array.Empty<SqlTabelleInfo>();
-        using var namen = conn.CreateCommand();
-        namen.CommandText = "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name";
-        var liste = new List<SqlTabelleInfo>();
-        using (var reader = namen.ExecuteReader())
+        using var sitzung = Oeffnen();
+        var fehler = Skript(sitzung, Aufloesen(setup), null);
+        if (fehler != null) return (Array.Empty<SqlTabelleInfo>(), Array.Empty<SqlObjektInfo>());
+        return KatalogLesen(sitzung.Conn);
+    }
+
+    internal static IReadOnlyList<SqlTabelleInfo> SchemaLesen(SqliteConnection conn) => KatalogLesen(conn).Tabellen;
+
+    internal static (IReadOnlyList<SqlTabelleInfo> Tabellen, IReadOnlyList<SqlObjektInfo> Objekte) KatalogLesen(SqliteConnection conn)
+    {
+        using var master = conn.CreateCommand();
+        master.CommandTimeout = 0;
+        master.CommandText = """
+            SELECT type, name, tbl_name, sql
+            FROM sqlite_master
+            WHERE name NOT LIKE 'sqlite_%'
+            ORDER BY name
+            """;
+        var tabellen = new List<(string Name, string? Sql)>();
+        var objekte = new List<SqlObjektInfo>();
+        using (var reader = master.ExecuteReader())
         {
-            var gefunden = new List<string>();
-            while (reader.Read()) gefunden.Add(reader.GetString(0));
-            foreach (var name in gefunden)
-                liste.Add(new SqlTabelleInfo(name, Spalten(conn, name)));
+            while (reader.Read())
+            {
+                string art = reader.GetString(0);
+                string name = reader.GetString(1);
+                string? tabelle = reader.IsDBNull(2) ? null : reader.GetString(2);
+                string? sql = reader.IsDBNull(3) ? null : reader.GetString(3);
+                if (art == "table") tabellen.Add((name, sql));
+                else if (art is "view" or "index" or "trigger")
+                    objekte.Add(new SqlObjektInfo(art, name, tabelle, sql));
+            }
         }
-        return liste;
+        var liste = tabellen.Select(t => new SqlTabelleInfo(t.Name, Spalten(conn, t.Name), t.Sql)).ToList();
+        return (liste, objekte);
+    }
+
+    /// <summary>CSV mit Semikolon. NULL bleibt das Wort NULL, ein leerer Text steht in Anführungszeichen.</summary>
+    public static string AlsCsv(SqlTabelle? tabelle)
+    {
+        if (tabelle == null || !tabelle.HatSpalten) return "";
+        var sb = new StringBuilder();
+        sb.AppendLine(string.Join(";", tabelle.Spalten.Select(s => CsvFeld(s, false))));
+        foreach (var zeile in tabelle.Zeilen)
+        {
+            var felder = new string[tabelle.Spalten.Count];
+            for (int i = 0; i < felder.Length; i++)
+            {
+                bool leer = zeile == null || i >= zeile.Length || zeile[i] == null;
+                felder[i] = CsvFeld(leer ? null : zeile![i], leer);
+            }
+            sb.AppendLine(string.Join(";", felder));
+        }
+        return sb.ToString();
+    }
+
+    static string CsvFeld(string? wert, bool istNull)
+    {
+        if (istNull || wert == null) return "NULL";
+        bool muss = wert.Length == 0
+            || wert.Contains(';') || wert.Contains('"') || wert.Contains('\n') || wert.Contains('\r')
+            || wert.Equals("NULL", StringComparison.Ordinal);
+        string escaped = wert.Replace("\"", "\"\"");
+        return muss ? "\"" + escaped + "\"" : escaped;
     }
 
     static List<SqlSpalte> Spalten(SqliteConnection conn, string tabelle)
@@ -116,6 +208,7 @@ public static class SqlMotor
                 verweise[von] = ziel;
             }
         }
+        var einzig = EindeutigeSpalten(conn, tabelle);
         var spalten = new List<SqlSpalte>();
         using var info = conn.CreateCommand();
         info.CommandText = "PRAGMA table_info(" + Zitat(tabelle) + ")";
@@ -123,17 +216,54 @@ public static class SqlMotor
         while (ir.Read())
         {
             string name = ir.GetString(1);
+            bool primaer = ir.GetInt32(5) != 0;
             spalten.Add(new SqlSpalte(
                 name,
                 ir.IsDBNull(2) ? "" : ir.GetString(2),
                 ir.GetInt32(3) != 0,
-                ir.GetInt32(5) != 0,
-                verweise.TryGetValue(name, out var v) ? v : null));
+                primaer,
+                verweise.TryGetValue(name, out var v) ? v : null,
+                primaer || einzig.Contains(name)));
         }
         return spalten;
     }
 
+    /// <summary>Spalten, die allein in einem eindeutigen Index stehen.</summary>
+    static HashSet<string> EindeutigeSpalten(SqliteConnection conn, string tabelle)
+    {
+        var indexe = new List<string>();
+        using (var idx = conn.CreateCommand())
+        {
+            idx.CommandText = "PRAGMA index_list(" + Zitat(tabelle) + ")";
+            using var r = idx.ExecuteReader();
+            while (r.Read())
+                if (r.FieldCount > 2 && r.GetInt32(2) != 0 && !r.IsDBNull(1))
+                    indexe.Add(r.GetString(1));
+        }
+        var namen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var index in indexe)
+        {
+            using var info = conn.CreateCommand();
+            info.CommandText = "PRAGMA index_info(" + Zitat(index) + ")";
+            string? einzige = null;
+            int n = 0;
+            using (var r = info.ExecuteReader())
+            {
+                while (r.Read())
+                {
+                    n++;
+                    if (r.IsDBNull(2)) { n = 99; break; }
+                    einzige = r.GetString(2);
+                }
+            }
+            if (n == 1 && einzige != null) namen.Add(einzige);
+        }
+        return namen;
+    }
+
     static string Zitat(string name) => "'" + name.Replace("'", "''") + "'";
+
+    static string ZitatIdent(string name) => "\"" + name.Replace("\"", "\"\"") + "\"";
 
     public sealed class SqlLauf
     {
@@ -152,16 +282,16 @@ public static class SqlMotor
     public static SqlLauf FuehreAus(string? vorbereitung, string? sql, string? probe, CancellationToken abbruch, TimeSpan zeitlimit)
     {
         abbruch.ThrowIfCancellationRequested();
-        using var conn = Oeffnen();
-        var vor = Skript(conn, Aufloesen(vorbereitung), abbruch);
+        using var sitzung = Oeffnen(abbruch, zeitlimit);
+        var vor = Skript(sitzung, Aufloesen(vorbereitung), abbruch, TimeSpan.FromSeconds(8), out _);
         if (vor != null) return Fehler(vor, false);
 
-        var nutzer = Skript(conn, sql ?? "", abbruch, zeitlimit, out var tabelle);
+        var nutzer = Skript(sitzung, sql ?? "", abbruch, zeitlimit, out var tabelle);
         if (nutzer != null) return Fehler(nutzer, false);
 
         if (!string.IsNullOrWhiteSpace(probe))
         {
-            var pruef = Skript(conn, probe, abbruch, zeitlimit, out var probeTabelle);
+            var pruef = Skript(sitzung, probe, abbruch, zeitlimit, out var probeTabelle);
             if (pruef != null) return Fehler(pruef, true);
             tabelle = probeTabelle;
         }
@@ -174,9 +304,9 @@ public static class SqlMotor
     public static IReadOnlyList<CompilerMeldung> Syntax(string? sql, string? vorbereitung)
     {
         var meldungen = new List<CompilerMeldung>();
-        using var conn = Oeffnen();
-        Skript(conn, Aufloesen(vorbereitung), null);
-        foreach (var (text, zeile) in Teile(sql ?? ""))
+        using var sitzung = Oeffnen();
+        Skript(sitzung, Aufloesen(vorbereitung), null);
+        foreach (var (text, zeile) in Teile(sitzung.Db, sql ?? ""))
         {
             if (Verboten.IsMatch(Nackt(text)))
             {
@@ -185,7 +315,8 @@ public static class SqlMotor
             }
             try
             {
-                using var cmd = conn.CreateCommand();
+                using var cmd = sitzung.Conn.CreateCommand();
+                cmd.CommandTimeout = 0;
                 cmd.CommandText = "EXPLAIN " + text;
                 using var r = cmd.ExecuteReader();
                 while (r.Read()) { }
@@ -202,87 +333,228 @@ public static class SqlMotor
 
     static SqlLauf Fehler(SqlProblem p, bool probe) => new()
     {
-        Ausgang = p.Syntax ? Ausgang.Kompilierfehler : p.Zeit ? Ausgang.Zeitueberschreitung : p.ZuViel ? Ausgang.ZuVielAusgabe : Ausgang.Laufzeitfehler,
+        Ausgang = p.Gestoppt ? Ausgang.Abgebrochen
+            : p.Syntax ? Ausgang.Kompilierfehler
+            : p.Zeit ? Ausgang.Zeitueberschreitung
+            : p.ZuViel ? Ausgang.ZuVielAusgabe
+            : Ausgang.Laufzeitfehler,
         FehlerText = p.Text,
         FehlerTyp = p.Typ,
         FehlerZeile = p.Zeile,
         Tipp = p.Tipp,
-        ProbeFehler = probe && !p.Syntax && !p.Zeit && !p.ZuViel,
+        // Nur eine echte Constraint-Ablehnung gilt als bestandene Prüf-Abfrage. „no such table“ nicht.
+        ProbeFehler = probe && IstConstraint(p.Typ),
         Meldungen = p.Syntax ? new[] { new CompilerMeldung(p.Zeile, 1, "Syntax", p.Text, p.Tipp) } : Array.Empty<CompilerMeldung>(),
     };
 
-    sealed record SqlProblem(string Typ, string Text, string? Tipp, int Zeile, bool Syntax, bool Zeit, bool ZuViel);
+    /// <summary>CHECK, UNIQUE, NOT NULL, PRIMARY KEY und FOREIGN KEY. Alles andere ist kein bestandener Test.</summary>
+    public static bool IstConstraint(string? typ) => typ is "CHECK" or "UNIQUE" or "NOT NULL" or "PRIMARY KEY" or "FOREIGN KEY";
 
-    static SqliteConnection Oeffnen()
+    sealed record SqlProblem(string Typ, string Text, string? Tipp, int Zeile, bool Syntax, bool Zeit, bool ZuViel, bool Gestoppt = false);
+
+    static Sitzung Oeffnen(CancellationToken abbruch = default, TimeSpan? zeitlimit = null) =>
+        OeffnenQuelle("Data Source=:memory:", abbruch, zeitlimit);
+
+    static Sitzung OeffnenQuelle(string verbindung, CancellationToken abbruch, TimeSpan? zeitlimit)
     {
-        var conn = new SqliteConnection("Data Source=:memory:");
+        var conn = new SqliteConnection(verbindung);
         conn.Open();
-        using var pragma = conn.CreateCommand();
-        pragma.CommandText = "PRAGMA foreign_keys = ON";
-        pragma.ExecuteNonQuery();
-        return conn;
+        conn.DefaultTimeout = 0;
+        using (var pragma = conn.CreateCommand())
+        {
+            pragma.CommandTimeout = 0;
+            pragma.CommandText = "PRAGMA foreign_keys = ON";
+            pragma.ExecuteNonQuery();
+        }
+        var sitzung = new Sitzung(conn);
+        sitzung.Scharf(abbruch, zeitlimit ?? TimeSpan.FromSeconds(5));
+        return sitzung;
     }
 
-    static SqlProblem? Skript(SqliteConnection conn, string sql, CancellationToken? abbruch, TimeSpan? zeitlimit, out SqlTabelle? letzte)
+    /// <summary>Dieselbe Verbindung bleibt offen. Änderungen und offene Transaktionen überleben den nächsten Aufruf.</summary>
+    static SqlLauf FuehreAuf(Sitzung sitzung, string? sql, CancellationToken abbruch, TimeSpan zeitlimit)
+    {
+        abbruch.ThrowIfCancellationRequested();
+        sitzung.AbbruchSetzen(abbruch, zeitlimit);
+        var lauf = Skript(sitzung, sql ?? "", abbruch, zeitlimit, out var tabelle);
+        if (lauf != null) return Fehler(lauf, false);
+        tabelle ??= new SqlTabelle { Kurz = "Ausgeführt." };
+        string text = tabelle.HatSpalten ? Format(tabelle) : tabelle.Kurz;
+        return new SqlLauf { Ausgang = Ausgang.Erfolg, Ausgabe = text, Kurz = tabelle.Kurz, Tabelle = tabelle };
+    }
+
+    static SqlProblem? Skript(Sitzung sitzung, string sql, CancellationToken? abbruch, TimeSpan? zeitlimit, out SqlTabelle? letzte)
     {
         letzte = null;
+        sitzung.ZeitNeu(zeitlimit ?? TimeSpan.FromSeconds(5));
         int geaendertSumme = 0;
         string? letztesKurz = null;
-        foreach (var (text, zeile) in Teile(sql))
+        if (string.IsNullOrWhiteSpace(sql))
         {
-            if (abbruch?.IsCancellationRequested == true)
-                return new SqlProblem("Abbruch", "Abfrage gestoppt.", null, zeile, false, false, false);
-            if (Verboten.IsMatch(Nackt(text)))
-                return new SqlProblem("SQL", "Diese Anweisung ist in SQLLab nicht erlaubt.", "Bleib bei Abfragen und Änderungen an den Tabellen dieser Aufgabe.", zeile, true, false, false);
-            try
-            {
-                using var cmd = conn.CreateCommand();
-                cmd.CommandText = text;
-                cmd.CommandTimeout = Math.Max(1, (int)Math.Ceiling((zeitlimit ?? TimeSpan.FromSeconds(5)).TotalSeconds));
-                using var reader = cmd.ExecuteReader();
-                if (reader.FieldCount > 0)
-                {
-                    var spalten = new List<string>();
-                    for (int i = 0; i < reader.FieldCount; i++) spalten.Add(reader.GetName(i));
-                    var zeilen = new List<string?[]>();
-                    while (reader.Read())
-                    {
-                        if (zeilen.Count >= MaxZeilen)
-                            return new SqlProblem("SQL", "Die Abfrage liefert zu viele Zeilen.", "Grenze das Ergebnis ein.", zeile, false, false, true);
-                        var z = new string?[reader.FieldCount];
-                        for (int i = 0; i < reader.FieldCount; i++) z[i] = Zelle(reader.GetValue(i));
-                        zeilen.Add(z);
-                    }
-                    letzte = new SqlTabelle
-                    {
-                        Spalten = spalten,
-                        Zeilen = zeilen,
-                        Kurz = zeilen.Count == 1 ? "1 Zeile" : $"{zeilen.Count} Zeilen",
-                    };
-                    letztesKurz = letzte.Kurz;
-                }
-                else
-                {
-                    int n = Aenderungen(conn);
-                    geaendertSumme += Math.Max(0, n);
-                    letztesKurz = Kurztext(text, n);
-                    letzte = new SqlTabelle { Kurz = letztesKurz };
-                }
-            }
-            catch (SqliteException ex)
-            {
-                var (typ, anzeige, tipp, z) = Deute(ex, text, zeile);
-                bool zeit = ex.SqliteErrorCode == 9 || anzeige.Contains("interrupted", StringComparison.OrdinalIgnoreCase);
-                return new SqlProblem(typ, anzeige, tipp, z, typ == "Syntax", zeit, false);
-            }
+            letzte = new SqlTabelle { Kurz = "" };
+            return null;
         }
-        if (letzte == null && letztesKurz == null && geaendertSumme == 0)
-            letzte = new SqlTabelle { Kurz = Teile(sql).Count == 0 ? "" : "Ausgeführt." };
+
+        byte[] utf8 = Encoding.UTF8.GetBytes(sql);
+        int pos = 0;
+        int zeile = 1;
+        int waechter = 0;
+        while (pos < utf8.Length)
+        {
+            if (++waechter > 10_000)
+                return new SqlProblem("SQL", "Zu viele Anweisungen.", null, zeile, true, false, false);
+            if (abbruch?.IsCancellationRequested == true || sitzung.NutzerAbbruch)
+                return Stopp(zeile);
+
+            if (!Naechste(sitzung.Db, utf8, ref pos, ref zeile, out var text, out int startZeile, out bool syntax))
+                break;
+            if (text.Length == 0) continue;
+            var fehler = AusfuehrenEine(sitzung, text, startZeile, abbruch, ref letzte, ref geaendertSumme, ref letztesKurz);
+            if (fehler != null) return fehler;
+            if (syntax) break;
+        }
+        if (letzte == null)
+            letzte = new SqlTabelle { Kurz = letztesKurz ?? (geaendertSumme == 0 ? "" : "Ausgeführt.") };
         return null;
     }
 
-    static SqlProblem? Skript(SqliteConnection conn, string sql, CancellationToken? abbruch)
-        => Skript(conn, sql, abbruch, TimeSpan.FromSeconds(5), out _);
+    static SqlProblem? Skript(Sitzung sitzung, string sql, CancellationToken? abbruch)
+        => Skript(sitzung, sql, abbruch, TimeSpan.FromSeconds(5), out _);
+
+    /// <summary>
+    /// Nächste Anweisung über sqlite3_prepare_v2. Semikolons in Texten, Kommentaren und Triggern
+    /// bleiben in derselben Anweisung. Bei einem Prepare-Fehler ist der Rest eine Anweisung.
+    /// </summary>
+    static bool Naechste(sqlite3 db, byte[] utf8, ref int pos, ref int zeile, out string text, out int startZeile, out bool syntaxFehler)
+    {
+        text = "";
+        startZeile = zeile;
+        syntaxFehler = false;
+        while (pos < utf8.Length)
+        {
+            int rc = raw.sqlite3_prepare_v2(db, utf8.AsSpan(pos), out sqlite3_stmt stmt, out ReadOnlySpan<byte> tail);
+            int uebrig = utf8.Length - pos;
+            int consumed = uebrig - tail.Length;
+            if (consumed < 0 || consumed > uebrig) consumed = uebrig;
+            bool leer = rc == raw.SQLITE_OK && (stmt == null || stmt.IsInvalid);
+            try { stmt?.Dispose(); } catch { /* ungültiges Handle */ }
+
+            if (rc != raw.SQLITE_OK || consumed <= 0)
+            {
+                syntaxFehler = rc != raw.SQLITE_OK;
+                string rest = Encoding.UTF8.GetString(utf8, pos, utf8.Length - pos);
+                startZeile = ErsteInhaltszeile(rest, zeile);
+                text = rest.Trim();
+                pos = utf8.Length;
+                zeile += rest.Count(c => c == '\n');
+                return text.Length > 0;
+            }
+
+            string stueck = Encoding.UTF8.GetString(utf8, pos, consumed);
+            startZeile = ErsteInhaltszeile(stueck, zeile);
+            zeile += stueck.Count(c => c == '\n');
+            pos += consumed;
+            // Kommentare und Leerzeilen erzeugen kein Statement. Sie dürfen nicht ausgeführt werden.
+            if (leer) continue;
+            string trim = stueck.Trim();
+            if (trim.Length == 0) continue;
+            text = trim;
+            return true;
+        }
+        return false;
+    }
+
+    static int ErsteInhaltszeile(string text, int zeile)
+    {
+        int z = zeile;
+        foreach (char c in text)
+        {
+            if (c == '\n') { z++; continue; }
+            if (!char.IsWhiteSpace(c)) break;
+        }
+        return z;
+    }
+
+    static SqlProblem Stopp(int zeile) =>
+        new("Abbruch", "Abfrage gestoppt.", null, zeile, false, false, false, true);
+
+    static SqlProblem? AusfuehrenEine(
+        Sitzung sitzung, string text, int zeile, CancellationToken? abbruch,
+        ref SqlTabelle? letzte, ref int geaendertSumme, ref string? letztesKurz)
+    {
+        if (abbruch?.IsCancellationRequested == true || sitzung.NutzerAbbruch)
+            return Stopp(zeile);
+        if (Verboten.IsMatch(Nackt(text)))
+            return new SqlProblem("SQL", "Diese Anweisung ist in SQLLab nicht erlaubt.", "Bleib bei Abfragen und Änderungen an den Tabellen dieser Aufgabe.", zeile, true, false, false);
+        sitzung.HandlerHalten();
+        try
+        {
+            using var cmd = sitzung.Conn.CreateCommand();
+            cmd.CommandText = text;
+            cmd.CommandTimeout = 0;
+            using var reader = cmd.ExecuteReader();
+            if (reader.FieldCount > 0)
+            {
+                var spalten = new List<string>();
+                for (int i = 0; i < reader.FieldCount; i++) spalten.Add(reader.GetName(i));
+                var zeilen = new List<string?[]>();
+                var typen = new List<SqlTyp[]>();
+                long volumen = 0;
+                while (reader.Read())
+                {
+                    if (sitzung.NutzerAbbruch || abbruch?.IsCancellationRequested == true)
+                        return Stopp(zeile);
+                    if (sitzung.Grenze)
+                        return new SqlProblem("Grenze", "Die Abfrage hat das Rechenlimit erreicht.", "Grenze das Ergebnis ein.", zeile, false, false, true);
+                    if (sitzung.ZeitAbgelaufen)
+                        return new SqlProblem("Zeit", "Die Abfrage hat zu lange gebraucht und wurde gestoppt.", "Grenze das Ergebnis ein.", zeile, false, true, false);
+                    if (zeilen.Count >= MaxZeilen)
+                        return new SqlProblem("Grenze", "Die Abfrage liefert zu viele Zeilen.", "Grenze das Ergebnis ein.", zeile, false, false, true);
+                    var z = new string?[reader.FieldCount];
+                    var typ = new SqlTyp[reader.FieldCount];
+                    for (int i = 0; i < reader.FieldCount; i++)
+                    {
+                        object? wert = reader.IsDBNull(i) ? null : reader.GetValue(i);
+                        z[i] = Zelle(wert);
+                        typ[i] = TypVon(wert);
+                        volumen += z[i]?.Length ?? 0;
+                    }
+                    if (volumen > MaxVolumen)
+                        return new SqlProblem("Grenze", "Das Ergebnis ist zu groß.", "Grenze die Abfrage ein.", zeile, false, false, true);
+                    zeilen.Add(z);
+                    typen.Add(typ);
+                }
+                letzte = new SqlTabelle
+                {
+                    Spalten = spalten,
+                    Zeilen = zeilen,
+                    Typen = typen,
+                    Kurz = zeilen.Count == 1 ? "1 Zeile" : $"{zeilen.Count} Zeilen",
+                };
+                letztesKurz = letzte.Kurz;
+            }
+            else
+            {
+                int n = Aenderungen(sitzung.Conn);
+                geaendertSumme += Math.Max(0, n);
+                letztesKurz = Kurztext(text, n);
+                letzte = new SqlTabelle { Kurz = letztesKurz };
+            }
+            return null;
+        }
+        catch (SqliteException ex)
+        {
+            if (sitzung.NutzerAbbruch || abbruch?.IsCancellationRequested == true)
+                return Stopp(zeile);
+            if (sitzung.Grenze)
+                return new SqlProblem("Grenze", "Die Abfrage hat das Rechenlimit erreicht.", "Grenze das Ergebnis ein.", zeile, false, false, true);
+            if (sitzung.ZeitAbgelaufen || ex.SqliteErrorCode == raw.SQLITE_INTERRUPT)
+                return new SqlProblem("Zeit", "Die Abfrage hat zu lange gebraucht und wurde gestoppt.", "Grenze das Ergebnis ein.", zeile, false, true, false);
+            var (typ, anzeige, tipp, z) = Deute(ex, text, zeile);
+            bool zuviel = typ == "Grenze";
+            return new SqlProblem(typ, anzeige, tipp, z, typ == "Syntax", false, zuviel);
+        }
+    }
 
     static int Aenderungen(SqliteConnection conn)
     {
@@ -307,6 +579,37 @@ public static class SqlMotor
             _ => "Ausgeführt.",
         };
     }
+
+    public static SqlTyp TypVon(object? wert)
+    {
+        if (wert is null or DBNull) return SqlTyp.Null;
+        return wert switch
+        {
+            byte or sbyte or short or ushort or int or uint or long or ulong => SqlTyp.Integer,
+            float or double or decimal => SqlTyp.Real,
+            byte[] => SqlTyp.Blob,
+            _ => SqlTyp.Text,
+        };
+    }
+
+    public static SqlTyp TypAusText(string? name) => (name ?? "").Trim().ToLowerInvariant() switch
+    {
+        "null" => SqlTyp.Null,
+        "integer" or "int" => SqlTyp.Integer,
+        "real" or "float" or "double" => SqlTyp.Real,
+        "blob" => SqlTyp.Blob,
+        "text" or "string" => SqlTyp.Text,
+        _ => SqlTyp.Text,
+    };
+
+    public static string TypName(SqlTyp typ) => typ switch
+    {
+        SqlTyp.Null => "NULL",
+        SqlTyp.Integer => "INTEGER",
+        SqlTyp.Real => "REAL",
+        SqlTyp.Blob => "BLOB",
+        _ => "TEXT",
+    };
 
     public static string? Zelle(object? wert)
     {
@@ -399,59 +702,21 @@ public static class SqlMotor
 
     public static List<(string Sql, int Zeile)> Teile(string sql)
     {
-        var liste = new List<(string, int)>();
-        var sb = new StringBuilder();
-        int i = 0, n = sql.Length, start = 0, zeile = 1, startZeile = 1;
-        void NeuZeile(char c) { if (c == '\n') zeile++; }
+        using var sitzung = Oeffnen();
+        return Teile(sitzung.Db, sql);
+    }
 
-        while (i < n)
+    static List<(string Sql, int Zeile)> Teile(sqlite3 db, string sql)
+    {
+        var liste = new List<(string, int)>();
+        if (string.IsNullOrWhiteSpace(sql)) return liste;
+        byte[] utf8 = Encoding.UTF8.GetBytes(sql);
+        int pos = 0, zeile = 1, wache = 0;
+        while (wache++ < 10_000 && Naechste(db, utf8, ref pos, ref zeile, out var text, out int start, out bool syntax))
         {
-            char c = sql[i];
-            if (c == '-' && i + 1 < n && sql[i + 1] == '-')
-            {
-                while (i < n && sql[i] != '\n') { sb.Append(sql[i]); i++; }
-                continue;
-            }
-            if (c == '/' && i + 1 < n && sql[i + 1] == '*')
-            {
-                sb.Append(sql[i]).Append(sql[i + 1]);
-                i += 2;
-                while (i < n && !(sql[i] == '*' && i + 1 < n && sql[i + 1] == '/')) { sb.Append(sql[i]); NeuZeile(sql[i]); i++; }
-                if (i < n) { sb.Append(sql[i]).Append(sql[i + 1]); i += 2; }
-                continue;
-            }
-            if (c is '\'' or '"')
-            {
-                sb.Append(c);
-                i++;
-                while (i < n)
-                {
-                    sb.Append(sql[i]);
-                    if (sql[i] == c && i + 1 < n && sql[i + 1] == c) { sb.Append(sql[i + 1]); i += 2; continue; }
-                    if (sql[i] == c) { i++; break; }
-                    NeuZeile(sql[i]);
-                    i++;
-                }
-                continue;
-            }
-            if (c == ';')
-            {
-                string st = sb.ToString().Trim();
-                if (st.Length > 0) liste.Add((st, startZeile));
-                sb.Clear();
-                i++;
-                start = i;
-                startZeile = zeile;
-                continue;
-            }
-            if (sb.Length == 0 && !char.IsWhiteSpace(c)) startZeile = zeile;
-            if (!(sb.Length == 0 && char.IsWhiteSpace(c))) sb.Append(c);
-            NeuZeile(c);
-            i++;
-            _ = start;
+            if (text.Length > 0) liste.Add((text, start));
+            if (syntax) break;
         }
-        string rest = sb.ToString().Trim();
-        if (rest.Length > 0) liste.Add((rest, startZeile));
         return liste;
     }
 
@@ -459,6 +724,22 @@ public static class SqlMotor
     {
         string m = ex.Message ?? "";
         int z = zeile;
+        switch (ex.SqliteExtendedErrorCode)
+        {
+            case raw.SQLITE_CONSTRAINT_CHECK:
+                return ("CHECK", "Der Wert verletzt eine Regel der Tabelle.", null, z);
+            case raw.SQLITE_CONSTRAINT_FOREIGNKEY:
+                return ("FOREIGN KEY", "Der Verweis passt zu keiner Zeile der anderen Tabelle.", null, z);
+            case raw.SQLITE_CONSTRAINT_NOTNULL:
+                return ("NOT NULL", "In dieser Spalte fehlt ein Wert.", null, z);
+            case raw.SQLITE_CONSTRAINT_PRIMARYKEY:
+            case raw.SQLITE_CONSTRAINT_ROWID:
+                return ("PRIMARY KEY", "Dieser Primärschlüssel ist schon vergeben.", null, z);
+            case raw.SQLITE_CONSTRAINT_UNIQUE:
+                return ("UNIQUE", "Dieser Wert darf in der Spalte nur einmal vorkommen.", null, z);
+        }
+        if (m.Contains("not authorized", StringComparison.OrdinalIgnoreCase) || ex.SqliteErrorCode == raw.SQLITE_AUTH)
+            return ("SQL", "Diese Anweisung ist in SQLLab nicht erlaubt.", "Bleib bei Abfragen und Änderungen an den Tabellen dieser Aufgabe.", z);
         var near = Regex.Match(m, "near \"([^\"]*)\"");
         if (near.Success && near.Groups[1].Value.Length > 0)
         {
@@ -474,9 +755,10 @@ public static class SqlMotor
             string name = NameNach(m, "no such table: ");
             return ("Tabelle", name.Length > 0 ? $"Die Tabelle „{name}“ gibt es hier nicht." : "Diese Tabelle gibt es hier nicht.", "Die Namen stehen links unter „Tabellen“.", z);
         }
-        if (m.Contains("no such column", StringComparison.OrdinalIgnoreCase))
+        if (m.Contains("no such column", StringComparison.OrdinalIgnoreCase) || m.Contains("no column", StringComparison.OrdinalIgnoreCase))
         {
             string name = NameNach(m, "no such column: ");
+            if (name.Length == 0) name = NameNach(m, "named ");
             return ("Spalte", name.Length > 0 ? $"Die Spalte „{name}“ gibt es hier nicht." : "Diese Spalte gibt es hier nicht.", "Schau links, welche Spalten die Tabelle hat.", z);
         }
         if (m.Contains("ambiguous column", StringComparison.OrdinalIgnoreCase))
@@ -489,8 +771,8 @@ public static class SqlMotor
             return ("FOREIGN KEY", "Der Verweis passt zu keiner Zeile der anderen Tabelle.", null, z);
         if (m.Contains("CHECK", StringComparison.OrdinalIgnoreCase))
             return ("CHECK", "Der Wert verletzt eine Regel der Tabelle.", null, z);
-        if (m.Contains("interrupted", StringComparison.OrdinalIgnoreCase))
-            return ("Zeit", "Die Abfrage hat zu lange gebraucht und wurde gestoppt.", "Grenze das Ergebnis ein.", z);
+        if (m.Contains("too many", StringComparison.OrdinalIgnoreCase) && m.Contains("instruction", StringComparison.OrdinalIgnoreCase))
+            return ("Grenze", "Die Abfrage hat das Rechenlimit erreicht.", "Grenze das Ergebnis ein.", z);
         return ("SQL", KurzMeldung(m), null, z);
     }
 
@@ -529,7 +811,7 @@ public static class SqlMotor
         return (nl < 0 ? m : m[..nl]).Trim();
     }
 
-    public static bool Gleich(SqlTabelle erwartet, SqlTabelle ist, bool geordnet, out string erklaerung)
+    public static bool Gleich(SqlTabelle erwartet, SqlTabelle ist, bool geordnet, out string erklaerung, bool typenStreng = false)
     {
         if (erwartet.Spalten.Count != ist.Spalten.Count)
         {
@@ -544,52 +826,137 @@ public static class SqlMotor
                 return false;
             }
         }
+        bool hatTypen = typenStreng && erwartet.Typen.Count == erwartet.Zeilen.Count && ist.Typen.Count == ist.Zeilen.Count;
         if (geordnet)
         {
-            if (!GleichInReihenfolge(erwartet.Zeilen, ist.Zeilen))
-            {
-                erklaerung = erwartet.Zeilen.Count == ist.Zeilen.Count
-                    ? "Die Werte stimmen nicht in dieser Reihenfolge."
-                    : $"Es wurden {erwartet.Zeilen.Count} Zeilen erwartet, dein Ergebnis hat {ist.Zeilen.Count}.";
+            if (!GleichInReihenfolge(erwartet, ist, hatTypen, out erklaerung))
                 return false;
-            }
         }
-        else if (!GleichAlsMenge(erwartet.Zeilen, ist.Zeilen))
-        {
-            erklaerung = erwartet.Zeilen.Count == ist.Zeilen.Count
-                ? "Die Zeilen stimmen nicht mit dem erwarteten Ergebnis überein."
-                : $"Es wurden {erwartet.Zeilen.Count} Zeilen erwartet, dein Ergebnis hat {ist.Zeilen.Count}.";
+        else if (!GleichAlsMenge(erwartet, ist, hatTypen, out erklaerung))
             return false;
-        }
         erklaerung = "";
         return true;
     }
 
-    static bool GleichInReihenfolge(List<string?[]> a, List<string?[]> b)
+    static bool GleichInReihenfolge(SqlTabelle a, SqlTabelle b, bool typen, out string erklaerung)
     {
-        if (a.Count != b.Count) return false;
-        for (int i = 0; i < a.Count; i++)
-            if (!ZeileGleich(a[i], b[i])) return false;
+        erklaerung = "";
+        if (a.Zeilen.Count != b.Zeilen.Count)
+        {
+            erklaerung = $"Es wurden {a.Zeilen.Count} Zeilen erwartet, dein Ergebnis hat {b.Zeilen.Count}.";
+            return false;
+        }
+        for (int i = 0; i < a.Zeilen.Count; i++)
+        {
+            SqlTyp[]? ta = i < a.Typen.Count ? a.Typen[i] : null;
+            SqlTyp[]? tb = i < b.Typen.Count ? b.Typen[i] : null;
+            if (!ZeileGleich(a.Zeilen[i], b.Zeilen[i], ta, tb, typen, out var warum))
+            {
+                erklaerung = a.Zeilen.Count == b.Zeilen.Count && warum.Length > 0
+                    ? warum
+                    : "Die Werte stimmen nicht in dieser Reihenfolge.";
+                return false;
+            }
+        }
         return true;
     }
 
-    static bool GleichAlsMenge(List<string?[]> a, List<string?[]> b)
+    static bool GleichAlsMenge(SqlTabelle a, SqlTabelle b, bool typen, out string erklaerung)
     {
-        if (a.Count != b.Count) return false;
-        var x = a.Select(Schluessel).OrderBy(s => s, StringComparer.Ordinal).ToList();
-        var y = b.Select(Schluessel).OrderBy(s => s, StringComparer.Ordinal).ToList();
-        for (int i = 0; i < x.Count; i++)
-            if (x[i] != y[i]) return false;
+        erklaerung = "";
+        if (a.Zeilen.Count != b.Zeilen.Count)
+        {
+            erklaerung = $"Es wurden {a.Zeilen.Count} Zeilen erwartet, dein Ergebnis hat {b.Zeilen.Count}.";
+            return false;
+        }
+        var x = SchluesselListe(a, false);
+        var y = SchluesselListe(b, false);
+        bool werte = x.SequenceEqual(y);
+        if (!werte && !typen)
+            werte = PaareNumerisch(a, b);
+        if (!werte)
+        {
+            erklaerung = "Die Zeilen stimmen nicht mit dem erwarteten Ergebnis überein.";
+            return false;
+        }
+        if (typen && !SchluesselListe(a, true).SequenceEqual(SchluesselListe(b, true)))
+        {
+            erklaerung = "Die Werte stimmen, die Datentypen aber nicht. NULL ist kein Text, INTEGER kein TEXT.";
+            return false;
+        }
         return true;
     }
 
-    static bool ZeileGleich(string?[] a, string?[] b)
+    static List<string> SchluesselListe(SqlTabelle t, bool mitTyp)
     {
+        var liste = new List<string>(t.Zeilen.Count);
+        for (int i = 0; i < t.Zeilen.Count; i++)
+        {
+            string s = Schluessel(t.Zeilen[i]);
+            if (mitTyp && i < t.Typen.Count)
+                s += "\u001e" + string.Join(",", t.Typen[i].Select(TypName));
+            liste.Add(s);
+        }
+        liste.Sort(StringComparer.Ordinal);
+        return liste;
+    }
+
+    static bool PaareNumerisch(SqlTabelle a, SqlTabelle b)
+    {
+        var benutzt = new bool[b.Zeilen.Count];
+        for (int i = 0; i < a.Zeilen.Count; i++)
+        {
+            bool fand = false;
+            var ta = i < a.Typen.Count ? a.Typen[i] : null;
+            for (int j = 0; j < b.Zeilen.Count; j++)
+            {
+                if (benutzt[j]) continue;
+                var tb = j < b.Typen.Count ? b.Typen[j] : null;
+                if (!ZeileGleich(a.Zeilen[i], b.Zeilen[j], ta, tb, false, out _)) continue;
+                benutzt[j] = true;
+                fand = true;
+                break;
+            }
+            if (!fand) return false;
+        }
+        return true;
+    }
+
+    static bool ZeileGleich(string?[] a, string?[] b, SqlTyp[]? ta, SqlTyp[]? tb, bool streng, out string warum)
+    {
+        warum = "";
         if (a.Length != b.Length) return false;
         for (int i = 0; i < a.Length; i++)
-            if (a[i] != b[i]) return false;
+        {
+            SqlTyp? xa = ta != null && i < ta.Length ? ta[i] : null;
+            SqlTyp? xb = tb != null && i < tb.Length ? tb[i] : null;
+            if (!WertGleich(a[i], b[i], xa, xb, streng))
+            {
+                if (streng && xa is SqlTyp tx && xb is SqlTyp ty && tx != ty && string.Equals(a[i], b[i], StringComparison.Ordinal))
+                    warum = $"Spalte {i + 1} ist {TypName(ty)}, erwartet ist {TypName(tx)}.";
+                return false;
+            }
+        }
         return true;
     }
+
+    static bool WertGleich(string? a, string? b, SqlTyp? ta, SqlTyp? tb, bool streng)
+    {
+        if (a is null || b is null) return a is null && b is null;
+        if (string.Equals(a, b, StringComparison.Ordinal))
+            return !streng || ta is null || tb is null || ta == tb;
+        if (streng) return false;
+        bool numerisch = ta is SqlTyp.Integer or SqlTyp.Real || tb is SqlTyp.Integer or SqlTyp.Real;
+        // '01' bleibt Text und ist nicht die Zahl 1. Nur echte Zahlen werden angeglichen.
+        if (!numerisch || FuehrendeNull(a) || FuehrendeNull(b)) return false;
+        if (double.TryParse(a, NumberStyles.Float, CultureInfo.InvariantCulture, out var da)
+            && double.TryParse(b, NumberStyles.Float, CultureInfo.InvariantCulture, out var db))
+            return Math.Abs(da - db) <= 1e-9 * Math.Max(1, Math.Max(Math.Abs(da), Math.Abs(db)));
+        return false;
+    }
+
+    static bool FuehrendeNull(string s) =>
+        s.Length > 1 && s[0] == '0' && s[1] != '.' && s[1] != 'e' && s[1] != 'E';
 
     static string Schluessel(string?[] zeile) =>
         string.Join("\u001f", zeile.Select(z => z == null ? "\u0000" : "\u0001" + z));
@@ -603,5 +970,387 @@ public static class SqlMotor
             Zeilen = z,
             Kurz = z.Count == 1 ? "1 Zeile" : $"{z.Count} Zeilen",
         };
+    }
+
+    /// <summary>
+    /// Eine Verbindung mit Fortschritts-Handler, Abbruch und Authorizer.
+    /// Der Handler unterbricht sqlite3_step, auch mitten in einer Anweisung.
+    /// </summary>
+    sealed class Sitzung : IDisposable
+    {
+        public SqliteConnection Conn { get; }
+        public sqlite3 Db { get; }
+        int _nutzer;
+        int _zeit;
+        int _grenze;
+        long _ops;
+        TimeSpan _limit = TimeSpan.FromSeconds(5);
+        readonly Stopwatch _uhr = new();
+        CancellationToken _token;
+        CancellationTokenRegistration _reg;
+        readonly delegate_progress _fortschritt;
+        readonly strdelegate_authorizer _autor;
+
+        public bool NutzerAbbruch => Volatile.Read(ref _nutzer) != 0;
+        public bool ZeitAbgelaufen => Volatile.Read(ref _zeit) != 0;
+        public bool Grenze => Volatile.Read(ref _grenze) != 0;
+
+        public Sitzung(SqliteConnection conn)
+        {
+            Conn = conn;
+            Db = conn.Handle ?? throw new InvalidOperationException("Die SQLite-Verbindung ist nicht geöffnet.");
+            _fortschritt = Fortschritt;
+            _autor = Autor;
+        }
+
+        public void Scharf(CancellationToken token, TimeSpan limit)
+        {
+            _token = token;
+            _limit = limit <= TimeSpan.Zero ? TimeSpan.FromSeconds(5) : limit;
+            _uhr.Restart();
+            DbConfig(raw.SQLITE_DBCONFIG_ENABLE_LOAD_EXTENSION, 0);
+            DbConfig(raw.SQLITE_DBCONFIG_DEFENSIVE, 1);
+            DbConfig(raw.SQLITE_DBCONFIG_TRUSTED_SCHEMA, 0);
+            raw.sqlite3_enable_load_extension(Db, 0);
+            raw.sqlite3_limit(Db, raw.SQLITE_LIMIT_LENGTH, 1_000_000);
+            raw.sqlite3_limit(Db, raw.SQLITE_LIMIT_SQL_LENGTH, 200_000);
+            raw.sqlite3_limit(Db, raw.SQLITE_LIMIT_VDBE_OP, 8_000_000);
+            raw.sqlite3_limit(Db, raw.SQLITE_LIMIT_ATTACHED, 0);
+            raw.sqlite3_limit(Db, raw.SQLITE_LIMIT_TRIGGER_DEPTH, 16);
+            raw.sqlite3_set_authorizer(Db, _autor, this);
+            HandlerHalten();
+            _reg = token.Register(static s => ((Sitzung)s!).Abbrechen(), this);
+        }
+
+        public void AbbruchSetzen(CancellationToken token, TimeSpan limit)
+        {
+            _reg.Dispose();
+            Volatile.Write(ref _nutzer, 0);
+            _token = token;
+            ZeitNeu(limit);
+            if (token.CanBeCanceled)
+                _reg = token.Register(static s => ((Sitzung)s!).Abbrechen(), this);
+        }
+
+        public void ZeitNeu(TimeSpan limit)
+        {
+            _limit = limit <= TimeSpan.Zero ? TimeSpan.FromSeconds(5) : limit;
+            Volatile.Write(ref _zeit, 0);
+            Volatile.Write(ref _grenze, 0);
+            Interlocked.Exchange(ref _ops, 0);
+            _uhr.Restart();
+        }
+
+        public void HandlerHalten() => raw.sqlite3_progress_handler(Db, VmSchritt, _fortschritt, this);
+
+        void Abbrechen()
+        {
+            Volatile.Write(ref _nutzer, 1);
+            try { raw.sqlite3_interrupt(Db); } catch { /* Verbindung schon zu */ }
+        }
+
+        int Fortschritt(object _)
+        {
+            long ops = Interlocked.Add(ref _ops, VmSchritt);
+            if (_token.IsCancellationRequested || Volatile.Read(ref _nutzer) != 0)
+            {
+                Volatile.Write(ref _nutzer, 1);
+                return 1;
+            }
+            if (_uhr.Elapsed > _limit)
+            {
+                Volatile.Write(ref _zeit, 1);
+                return 1;
+            }
+            if (ops > MaxVmSchritte)
+            {
+                Volatile.Write(ref _grenze, 1);
+                return 1;
+            }
+            return 0;
+        }
+
+        int Autor(object _, int action, string? p0, string? p1, string? db, string? inner)
+        {
+            if (action is raw.SQLITE_ATTACH or raw.SQLITE_DETACH) return raw.SQLITE_DENY;
+            if (action == raw.SQLITE_PRAGMA && string.Equals(p0, "writable_schema", StringComparison.OrdinalIgnoreCase))
+                return raw.SQLITE_DENY;
+            if (action == raw.SQLITE_FUNCTION && Gefaehrlich(p0)) return raw.SQLITE_DENY;
+            return raw.SQLITE_OK;
+        }
+
+        static bool Gefaehrlich(string? name) =>
+            name != null && (
+                name.Equals("load_extension", StringComparison.OrdinalIgnoreCase)
+                || name.Equals("readfile", StringComparison.OrdinalIgnoreCase)
+                || name.Equals("writefile", StringComparison.OrdinalIgnoreCase)
+                || name.Equals("edit", StringComparison.OrdinalIgnoreCase)
+                || name.Equals("fts3_tokenizer", StringComparison.OrdinalIgnoreCase));
+
+        void DbConfig(int op, int val) => raw.sqlite3_db_config(Db, op, val, out int _);
+
+        public void Dispose()
+        {
+            _reg.Dispose();
+            try { raw.sqlite3_progress_handler(Db, 0, _fortschritt, this); } catch { /* schon geschlossen */ }
+            Conn.Dispose();
+        }
+    }
+
+    /// <summary>
+    /// Dauerhafte SQLite-Datei für die Datenbankwerkstatt. Der Lernmodus benutzt sie nicht.
+    /// Die Verbindung bleibt offen, damit eine Transaktion über mehrere Ausführungen reicht.
+    /// </summary>
+    public sealed class DauerDatenbank : IDisposable
+    {
+        Sitzung _sitzung;
+        bool _zu;
+
+        public string Pfad { get; }
+        public string AnfangsPfad => Pfad + ".anfang";
+        public bool TransaktionOffen => !_zu && raw.sqlite3_get_autocommit(_sitzung.Db) == 0;
+
+        DauerDatenbank(Sitzung sitzung, string pfad)
+        {
+            _sitzung = sitzung;
+            Pfad = pfad;
+        }
+
+        public static DauerDatenbank Oeffnen(string pfad)
+        {
+            if (string.IsNullOrWhiteSpace(pfad)) throw new ArgumentException("Der Datenbankpfad fehlt.", nameof(pfad));
+            string voll = Path.GetFullPath(pfad);
+            string ordner = Path.GetDirectoryName(voll)!;
+            try { Directory.CreateDirectory(ordner); }
+            catch (Exception ex)
+            {
+                throw new IOException($"Die Werkstatt kann unter „{ordner}“ nicht angelegt werden. Der Ordner ist nicht beschreibbar.", ex);
+            }
+            bool neu = !File.Exists(voll);
+            var cs = new SqliteConnectionStringBuilder { DataSource = voll, Mode = SqliteOpenMode.ReadWriteCreate, Pooling = false };
+            DauerDatenbank db;
+            try { db = new DauerDatenbank(OeffnenQuelle(cs.ToString(), default, TimeSpan.FromSeconds(8)), voll); }
+            catch (Exception ex) when (ex is not IOException)
+            {
+                throw new IOException($"Die Datei „{voll}“ lässt sich nicht öffnen.", ex);
+            }
+            if (neu) db.AnfangSichern();
+            return db;
+        }
+
+        public SqlLauf Ausfuehren(string? sql, CancellationToken abbruch, TimeSpan zeitlimit) =>
+            FuehreAuf(_sitzung, sql, abbruch, zeitlimit);
+
+        public IReadOnlyList<SqlTabelleInfo> Schema() => SchemaLesen(_sitzung.Conn);
+
+        public (IReadOnlyList<SqlTabelleInfo> Tabellen, IReadOnlyList<SqlObjektInfo> Objekte) Katalog() => KatalogLesen(_sitzung.Conn);
+
+        /// <summary>Letzte Dateisicherung, die vor einem Ersetzen geschrieben wurde.</summary>
+        public string? LetzteSicherung { get; private set; }
+
+        /// <summary>Schreibt eine neue Sicherungsdatei neben der Datenbank. Vorhandene Sicherungen bleiben liegen.</summary>
+        public string SicherungSchreiben()
+        {
+            string ordner = Path.GetDirectoryName(Pfad)!;
+            string basis = Path.GetFileName(Pfad) + "." + DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
+            string ziel = Path.Combine(ordner, basis + ".sicherung");
+            for (int i = 2; File.Exists(ziel); i++)
+                ziel = Path.Combine(ordner, basis + "-" + i + ".sicherung");
+            KopierenNach(ziel);
+            return ziel;
+        }
+
+        /// <summary>CREATE- und INSERT-Skript. NULL bleibt NULL, ein leerer Text bleibt ein leerer Text.</summary>
+        public string AlsSql()
+        {
+            var (tabellen, objekte) = Katalog();
+            var namen = ElternZuerst(_sitzung.Conn, tabellen.Select(t => t.Name).ToList());
+            var sb = new StringBuilder();
+            sb.AppendLine("PRAGMA foreign_keys = OFF;");
+            foreach (var name in namen)
+            {
+                string? create = CreateSql(_sitzung.Conn, "table", name);
+                if (!string.IsNullOrWhiteSpace(create))
+                    sb.AppendLine(create.Trim().TrimEnd(';') + ";");
+            }
+            foreach (var art in new[] { "index", "view", "trigger" })
+            {
+                foreach (var objekt in objekte.Where(o => o.Art == art).OrderBy(o => o.Name, StringComparer.Ordinal))
+                    if (!string.IsNullOrWhiteSpace(objekt.Sql))
+                        sb.AppendLine(objekt.Sql.Trim().TrimEnd(';') + ";");
+            }
+            foreach (var name in namen)
+                Inserts(_sitzung.Conn, name, sb);
+            sb.AppendLine("PRAGMA foreign_keys = ON;");
+            return sb.ToString();
+        }
+
+        /// <summary>Ersetzt den Inhalt durch eine andere SQLite-Datei. Die Quelldatei wird nicht verändert.</summary>
+        public void DateiUebernehmen(string quelle)
+        {
+            if (string.IsNullOrWhiteSpace(quelle)) throw new ArgumentException("Die Quelldatei fehlt.", nameof(quelle));
+            string voll = Path.GetFullPath(quelle);
+            if (!File.Exists(voll)) throw new FileNotFoundException("Die Datei gibt es nicht.", voll);
+            if (string.Equals(voll, Path.GetFullPath(Pfad), StringComparison.OrdinalIgnoreCase))
+                throw new IOException("Die geöffnete Werkstatt kann nicht sich selbst ersetzen.");
+            if (TransaktionOffen) Ausfuehren("ROLLBACK", CancellationToken.None, TimeSpan.FromSeconds(5));
+            var cs = new SqliteConnectionStringBuilder { DataSource = voll, Mode = SqliteOpenMode.ReadOnly, Pooling = false };
+            using (var src = new SqliteConnection(cs.ToString()))
+            {
+                src.Open();
+                src.BackupDatabase(_sitzung.Conn);
+            }
+            using var pragma = _sitzung.Conn.CreateCommand();
+            pragma.CommandTimeout = 0;
+            pragma.CommandText = "PRAGMA foreign_keys = ON";
+            pragma.ExecuteNonQuery();
+            _sitzung.HandlerHalten();
+            AnfangSichern();
+        }
+
+        /// <summary>Speichert den jetzigen Stand als Anfang, auf den <see cref="AufAnfang"/> zurücksetzt.</summary>
+        public void AnfangSichern()
+        {
+            using var ziel = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = AnfangsPfad, Mode = SqliteOpenMode.ReadWriteCreate, Pooling = false }.ToString());
+            ziel.Open();
+            _sitzung.Conn.BackupDatabase(ziel);
+        }
+
+        /// <summary>Ersetzt den Inhalt durch die Anfangssicherung. Eine offene Transaktion wird vorher zurückgenommen.</summary>
+        public void AufAnfang()
+        {
+            if (!File.Exists(AnfangsPfad)) throw new FileNotFoundException("Es gibt noch keine Anfangssicherung.", AnfangsPfad);
+            if (TransaktionOffen) Ausfuehren("ROLLBACK", CancellationToken.None, TimeSpan.FromSeconds(5));
+            using var quelle = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = AnfangsPfad, Mode = SqliteOpenMode.ReadOnly, Pooling = false }.ToString());
+            quelle.Open();
+            quelle.BackupDatabase(_sitzung.Conn);
+            using var pragma = _sitzung.Conn.CreateCommand();
+            pragma.CommandTimeout = 0;
+            pragma.CommandText = "PRAGMA foreign_keys = ON";
+            pragma.ExecuteNonQuery();
+            _sitzung.HandlerHalten();
+        }
+
+        /// <summary>Ersetzt den gesamten Inhalt und macht diesen Stand zum neuen Anfang. Die Quelldatei bleibt unberührt.</summary>
+        public SqlLauf InhaltErsetzen(string sql)
+        {
+            LetzteSicherung = SicherungSchreiben();
+            if (TransaktionOffen) Ausfuehren("ROLLBACK", CancellationToken.None, TimeSpan.FromSeconds(5));
+            Ausfuehren("PRAGMA foreign_keys = OFF", CancellationToken.None, TimeSpan.FromSeconds(5));
+            var objekte = new List<(string Typ, string Name)>();
+            using (var cmd = _sitzung.Conn.CreateCommand())
+            {
+                cmd.CommandTimeout = 0;
+                cmd.CommandText = "SELECT type, name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'";
+                using var r = cmd.ExecuteReader();
+                while (r.Read()) objekte.Add((r.GetString(0), r.GetString(1)));
+            }
+            foreach (var (typ, name) in objekte.OrderBy(o => o.Typ switch { "trigger" => 0, "view" => 1, "index" => 2, _ => 3 }))
+            {
+                string art = typ switch { "view" => "VIEW", "trigger" => "TRIGGER", "index" => "INDEX", _ => "TABLE" };
+                string zitiert = "\"" + name.Replace("\"", "\"\"") + "\"";
+                var drop = Ausfuehren("DROP " + art + " IF EXISTS " + zitiert, CancellationToken.None, TimeSpan.FromSeconds(8));
+                if (drop.Ausgang != Ausgang.Erfolg) return drop;
+            }
+            Ausfuehren("PRAGMA foreign_keys = ON", CancellationToken.None, TimeSpan.FromSeconds(5));
+            var lauf = Ausfuehren(sql, CancellationToken.None, TimeSpan.FromSeconds(20));
+            if (lauf.Ausgang == Ausgang.Erfolg) AnfangSichern();
+            return lauf;
+        }
+
+        public void Dispose()
+        {
+            if (_zu) return;
+            _zu = true;
+            _sitzung.Dispose();
+        }
+
+        void KopierenNach(string ziel)
+        {
+            using var conn = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = ziel, Mode = SqliteOpenMode.ReadWriteCreate, Pooling = false }.ToString());
+            conn.Open();
+            _sitzung.Conn.BackupDatabase(conn);
+        }
+
+        static string? CreateSql(SqliteConnection conn, string art, string name)
+        {
+            using var cmd = conn.CreateCommand();
+            cmd.CommandTimeout = 0;
+            cmd.CommandText = "SELECT sql FROM sqlite_master WHERE type = $art AND name = $name";
+            cmd.Parameters.AddWithValue("$art", art);
+            cmd.Parameters.AddWithValue("$name", name);
+            return cmd.ExecuteScalar() as string;
+        }
+
+        static void Inserts(SqliteConnection conn, string tabelle, StringBuilder sb)
+        {
+            var spalten = new List<string>();
+            using (var info = conn.CreateCommand())
+            {
+                info.CommandTimeout = 0;
+                info.CommandText = "PRAGMA table_info(" + Zitat(tabelle) + ")";
+                using var ir = info.ExecuteReader();
+                while (ir.Read()) spalten.Add(ir.GetString(1));
+            }
+            if (spalten.Count == 0) return;
+            using var cmd = conn.CreateCommand();
+            cmd.CommandTimeout = 0;
+            cmd.CommandText = "SELECT " + string.Join(", ", spalten.Select(ZitatIdent)) + " FROM " + ZitatIdent(tabelle);
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                var werte = new string[spalten.Count];
+                for (int i = 0; i < spalten.Count; i++) werte[i] = SqlLiteral(reader, i);
+                sb.Append("INSERT INTO ").Append(ZitatIdent(tabelle)).Append(" (");
+                sb.Append(string.Join(", ", spalten.Select(ZitatIdent)));
+                sb.Append(") VALUES (");
+                sb.Append(string.Join(", ", werte));
+                sb.AppendLine(");");
+            }
+        }
+
+        static string SqlLiteral(SqliteDataReader reader, int i)
+        {
+            if (reader.IsDBNull(i)) return "NULL";
+            var typ = reader.GetFieldType(i);
+            if (typ == typeof(long) || typ == typeof(int) || typ == typeof(short) || typ == typeof(byte))
+                return reader.GetInt64(i).ToString(CultureInfo.InvariantCulture);
+            if (typ == typeof(double) || typ == typeof(float) || typ == typeof(decimal))
+                return reader.GetDouble(i).ToString("G17", CultureInfo.InvariantCulture);
+            if (typ == typeof(byte[]))
+                return "X'" + Convert.ToHexString(reader.GetFieldValue<byte[]>(i)) + "'";
+            return "'" + reader.GetString(i).Replace("'", "''") + "'";
+        }
+
+        static List<string> ElternZuerst(SqliteConnection conn, IReadOnlyList<string> tabellen)
+        {
+            var deps = tabellen.ToDictionary(t => t, _ => new HashSet<string>(StringComparer.OrdinalIgnoreCase), StringComparer.OrdinalIgnoreCase);
+            foreach (var name in tabellen)
+            {
+                using var fk = conn.CreateCommand();
+                fk.CommandTimeout = 0;
+                fk.CommandText = "PRAGMA foreign_key_list(" + Zitat(name) + ")";
+                using var r = fk.ExecuteReader();
+                while (r.Read())
+                {
+                    string eltern = r.GetString(2);
+                    if (deps.ContainsKey(eltern) && !eltern.Equals(name, StringComparison.OrdinalIgnoreCase))
+                        deps[name].Add(eltern);
+                }
+            }
+            var fertig = new List<string>();
+            var offen = new HashSet<string>(tabellen, StringComparer.OrdinalIgnoreCase);
+            while (offen.Count > 0)
+            {
+                var frei = offen.Where(n => deps[n].All(d => fertig.Contains(d, StringComparer.OrdinalIgnoreCase))).OrderBy(n => n, StringComparer.Ordinal).ToList();
+                if (frei.Count == 0) frei.Add(offen.OrderBy(n => n, StringComparer.Ordinal).First());
+                foreach (var name in frei)
+                {
+                    fertig.Add(name);
+                    offen.Remove(name);
+                }
+            }
+            return fertig;
+        }
     }
 }

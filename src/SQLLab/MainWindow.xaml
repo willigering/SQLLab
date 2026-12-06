@@ -54,6 +54,8 @@
                         <local:NavReiter x:Name="NavUebungen" Style="{StaticResource NavKnopf}" GroupName="Nav" Tag="&#xE73A;" Content="Übungen" Checked="Nav_Checked" Geschlossen="Nav_Geschlossen" />
                         <local:NavReiter x:Name="NavFreieAufgaben" Style="{StaticResource NavKnopf}" GroupName="Nav" Tag="&#xE7C1;" Content="Freie Aufgaben" Checked="Nav_Checked" Geschlossen="Nav_Geschlossen" />
                         <local:NavReiter x:Name="NavEditor" Style="{StaticResource NavKnopf}" GroupName="Nav" Tag="&#xE943;" Content="Code-Editor" Checked="Nav_Checked" Geschlossen="Nav_Geschlossen" />
+                        <local:NavReiter x:Name="NavWerkstatt" Style="{StaticResource NavKnopf}" GroupName="Nav" Tag="&#xE9D9;" Content="Werkstatt" ToolTip="Dauerhafte Datenbank, getrennt vom Lernmodus" Checked="Nav_Checked" Geschlossen="Nav_Geschlossen" />
+                        <local:NavReiter x:Name="NavPruefung" Style="{StaticResource NavKnopf}" GroupName="Nav" Tag="&#xE8D7;" Content="Prüfung" ToolTip="Übungssimulation, keine offizielle IHK-Prüfung" Checked="Nav_Checked" Geschlossen="Nav_Geschlossen" />
                         <local:NavReiter x:Name="NavNotizen" Style="{StaticResource NavKnopf}" GroupName="Nav" Tag="&#xE70B;" Content="Code-Notizen" Checked="Nav_Checked" Geschlossen="Nav_Geschlossen" />
                         <local:NavReiter x:Name="NavProjekte" Style="{StaticResource NavKnopf}" GroupName="Nav" Tag="&#xE8B7;" Content="Projekte" Checked="Nav_Checked" Geschlossen="Nav_Geschlossen" />
                         <local:NavReiter x:Name="NavEinstellungen" Style="{StaticResource NavKnopf}" GroupName="Nav" Tag="&#xE713;" Content="Einstellungen" Checked="Nav_Checked" Geschlossen="Nav_Geschlossen" />
@@ -325,22 +327,32 @@
                                     <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
                                 <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock x:Name="StatusZeile" Text="Bereit. Klick auf „Ausführen“ oder drück F5." Foreground="{StaticResource TextGedimmt}" FontSize="11.5" Margin="2,0,0,6" TextWrapping="Wrap" />
-                                    <Button Grid.Column="1" VerticalAlignment="Top" Margin="6,-6,0,0" Style="{StaticResource IconKnopf}" Content="&#xE74D;" ToolTip="Ausgabe leeren" Click="AusgabeLeeren_Click" />
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock x:Name="StatusZeile" Text="Bereit. Klick auf „Ausführen“ oder drück F5." Foreground="{StaticResource TextGedimmt}" FontSize="11.5" Margin="2,0,0,6" TextWrapping="Wrap" />
+                                        <Button Grid.Column="1" VerticalAlignment="Top" Margin="6,-6,0,0" Style="{StaticResource IconKnopf}" Content="&#xE74D;" ToolTip="Ausgabe leeren" Click="AusgabeLeeren_Click" />
+                                    </Grid>
+                                    <WrapPanel x:Name="ErgebnisReiter" Grid.Row="1" Margin="0,0,0,6" Visibility="Collapsed" />
                                 </Grid>
                                 <DataGrid Grid.Row="1" x:Name="ErgebnisGitter" Visibility="Collapsed"
-                                          AutoGenerateColumns="True" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False"
-                                          CanUserSortColumns="False" CanUserReorderColumns="False" HeadersVisibility="Column"
+                                          AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False"
+                                          CanUserSortColumns="True" CanUserReorderColumns="False" HeadersVisibility="Column"
                                           GridLinesVisibility="Horizontal" Background="#12161C" Foreground="#D8DCE4" BorderThickness="0"
                                           RowBackground="#12161C" AlternatingRowBackground="#161C26"
                                           HorizontalGridLinesBrush="#232A36" RowHeight="28"
                                           FontFamily="{StaticResource CodeSchrift}" FontSize="12"
+                                          EnableRowVirtualization="True" EnableColumnVirtualization="True"
+                                          VirtualizingPanel.IsVirtualizing="True"
                                           VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
-                                          SelectionMode="Extended" SelectionUnit="FullRow">
+                                          SelectionMode="Extended" SelectionUnit="CellOrRowHeader" ClipboardCopyMode="ExcludeHeader"
+                                          CopyingRowClipboardContent="ErgebnisKopieren">
                                     <DataGrid.Resources>
                                         <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#1A3A5C" />
                                         <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#D8DCE4" />

@@ -7,8 +7,8 @@ using Xunit.Abstractions;
 namespace SQLLab.Tests;
 
 /// <summary>
-/// Der JavaScript-Kurs (27 Lektionen in 5 Stufen). Regeln von Willi: 8 Übungen je Lektion, Startcode ohne Lösungszeile
-/// (nur „// Schreib hier deinen Code“), Musterlösung besteht die eigene Prüfung, Startcode nicht.
+/// Der SQL-Kurs (32 Lektionen in 6 Stufen). Regeln: 8 Übungen je Lektion, Startcode ohne Lösungszeile
+/// (nur „-- Schreib hier deine Abfrage“), Musterlösung besteht die eigene Prüfung, Startcode nicht.
 /// </summary>
 public class LektionenTests
 {
@@ -27,8 +27,8 @@ public class LektionenTests
     [Fact]
     public void Kurs_ist_vollstaendig()
     {
-        Assert.Equal(24, Kurs.Lektionen.Count);
-        Assert.Equal(5, Kurs.Stufen.Count);
+        Assert.Equal(32, Kurs.Lektionen.Count);
+        Assert.Equal(6, Kurs.Stufen.Count);
         Assert.True(Kurs.Begriffe.Count >= 50);
         Assert.All(Kurs.Stufen, s => Assert.Contains(Kurs.Lektionen, l => l.Stufe == s.Nummer));
         foreach (var l in Kurs.Lektionen)
@@ -105,7 +105,7 @@ public class LektionenTests
         var a = Finde(id);
         var r = await AufgabenPruefer.PruefenAsync(a, a.Startcode);
         Assert.False(r.Bestanden, id + ": der Startcode darf die Aufgabe noch nicht lösen");
-        Assert.NotEqual(Ausgang.Kompilierfehler, r.Lauf?.Ausgang);   // der Startcode selbst ist gültiges JavaScript
+        Assert.NotEqual(Ausgang.Kompilierfehler, r.Lauf?.Ausgang);   // der Startcode selbst ist gültiges SQL
     }
 
     /// <summary>Wer die erwartete Ausgabe nur abtippt, obwohl gerechnet werden soll, besteht nicht. Bei mehreren Tests
@@ -158,6 +158,18 @@ public class LektionenTests
                     fehler.Add($"{a.Id}: die Ausgabe zu Eingabe «{string.Join(" | ", kandidat.Eingabe)}» besteht alle Tests");
         }
         Assert.True(fehler.Count == 0, string.Join(Environment.NewLine, fehler));
+    }
+
+    /// <summary>Abfragen laufen gegen mehrere Datenlagen. Die Prüfabfrage wird zusätzlich mit anderen
+    /// Literalen gestellt, wenn die Beispieldaten das Ergebnis nicht ändern.</summary>
+    [Fact]
+    public void Aufgaben_haben_mehrere_Datenlagen()
+    {
+        var alle = Kurs.Lektionen.SelectMany(l => l.Aufgaben).Concat(FreieAufgabenLader.Laden().Alle).ToList();
+        int drei = alle.Count(a => a.Tests.Count(t => !t.ErwarteFehler) >= 3);
+        int eine = alle.Count(a => a.Tests.Count(t => !t.ErwarteFehler) < 2);
+        Assert.True(drei >= 285, drei + " Aufgaben mit mindestens drei Datenlagen");
+        Assert.True(eine <= 0, eine + " Aufgaben mit nur einer Datenlage");
     }
 
     [Fact]

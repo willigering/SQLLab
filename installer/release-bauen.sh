@@ -12,7 +12,10 @@ dotnet publish "$ROOT/src/SQLLab/SQLLab.csproj" -c Release -r win-x64 --self-con
 rm -f "$PUB"/*.pdb
 cp "$ROOT/installer/LIESMICH-App.txt" "$PUB/LIESMICH.txt"
 cp "$ROOT/LICENSE" "$ROOT/THIRD-PARTY-NOTICES.txt" "$PUB/"
-python3 - "$PUB" "$OUT" <<'PY'
+if python3 -c "import sys" >/dev/null 2>&1; then PY=python3
+elif python -c "import sys" >/dev/null 2>&1; then PY=python
+else echo "python3 fehlt" >&2; exit 1; fi
+"$PY" - "$PUB" "$OUT" <<'PY'
 import sys, zipfile, os
 pub, out = sys.argv[1], sys.argv[2]
 with zipfile.ZipFile(os.path.join(out, 'SQLLab-Windows.zip'), 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:

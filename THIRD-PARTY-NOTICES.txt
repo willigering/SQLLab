@@ -14,6 +14,7 @@ under its own license. The complete license texts are reproduced in this file.
 - AvalonEdit 6.3.0.90 – MIT
 - .NET-Laufzeit 10 (self-contained) – MIT
 - Microsoft.Data.Sqlite 10.0.15 – MIT
+- SQLitePCLRaw.core 2.1.13 – Apache License 2.0
 - SQLite (eingebettet über SQLitePCLRaw) – gemeinfrei
 - JetBrains Mono NL 2.304 (JetBrains Mono) – SIL Open Font License 1.1
 
@@ -111,7 +112,15 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-4. SQLite
+4. SQLitePCLRaw.core 2.1.13
+   Lizenz:    Apache License 2.0
+   Copyright: Copyright (c) Eric Sink, SourceGear
+   Quelle:    https://github.com/ericsink/SQLitePCL.raw
+   Der vollständige Apache-2.0-Text steht in Anhang A.
+==============================================================================
+
+==============================================================================
+5. SQLite
    Lizenz:    gemeinfrei (Public Domain)
    Quelle:    https://sqlite.org/copyright.html
 ==============================================================================
@@ -124,7 +133,7 @@ May you find forgiveness for yourself and forgive others.
 May you share freely, never taking more than you give.
 
 ==============================================================================
-5. JetBrains Mono NL (Schrift, eingebettet: Regular, Italic, SemiBold, Bold)
+6. JetBrains Mono NL (Schrift, eingebettet: Regular, Italic, SemiBold, Bold)
    Version:   2.304 (JetBrains Mono)
    Lizenz:    SIL Open Font License 1.1
    Copyright: Copyright 2020 The JetBrains Mono Project Authors

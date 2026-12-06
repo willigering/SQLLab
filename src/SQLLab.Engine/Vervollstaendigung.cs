@@ -72,7 +72,7 @@ public sealed class Vorschlag
         _ => "",
     };
 
-    /// <summary>Signatur/Beschreibung (Quickinfo), z. B. „print(*values, sep=' ', …)“ plus erste Zeile der Hilfe.</summary>
+    /// <summary>Signatur oder Beschreibung für die Quickinfo.</summary>
     public Task<string> BeschreibungAsync(CancellationToken abbruch = default) => Liste.BeschreibungAsync(this, abbruch);
 
     public override string ToString() => Anzeige;

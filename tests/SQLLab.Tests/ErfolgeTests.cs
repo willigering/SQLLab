@@ -211,15 +211,15 @@ public class ErfolgeTests
         var leerQuiz = Stand(f => f.QuizPunkte["l02"] = 0);
         Assert.DoesNotContain("quiz", Erreicht(leerQuiz, kurs));
     }
-    /// <summary>Texte der Stufen-Erfolge müssen zu den fünf Stufen des eingebauten Kurses passen
-    /// (nicht mehr z. B. „Stufe 3 (Methoden)“, wenn die Stufe „Daten &amp; Funktionen“ heißt).</summary>
+    /// <summary>Texte der Stufen-Erfolge müssen zu den sechs Stufen des eingebauten Kurses passen
+    /// (nicht mehr z. B. „Stufe 3 (Methoden)“, wenn die Stufe „Verbinden“ heißt).</summary>
     [Fact]
     public void Stufen_Erfolge_nennen_die_echten_Stufen_des_eingebauten_Kurses()
     {
         var kurs = KursLader.Laden();
-        Assert.Equal(5, kurs.Stufen.Count);
-        Assert.Equal(24, kurs.Lektionen.Count);
-        var erwartet = new[] { "Grundlagen", "Zusammenfassen", "Verbinden", "Ändern", "Projekte" };
+        Assert.Equal(6, kurs.Stufen.Count);
+        Assert.Equal(32, kurs.Lektionen.Count);
+        var erwartet = new[] { "Grundlagen", "Zusammenfassen", "Verbinden", "Ändern", "Projekte", "Fachinformatik" };
         Assert.Equal(erwartet, kurs.Stufen.OrderBy(s => s.Nummer).Select(s => s.Titel).ToArray());
         foreach (var stufe in kurs.Stufen)
         {

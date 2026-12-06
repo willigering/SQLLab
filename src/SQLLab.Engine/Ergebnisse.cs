@@ -32,7 +32,7 @@ public sealed class Laufergebnis
     public string? FehlerTyp { get; init; }
     public int? FehlerZeile { get; init; }
     public string? Tipp { get; init; }
-    /// <summary>Bei Laufzeitfehlern: aufgeräumter Python-Traceback (nur Zeilen aus dem Code des Nutzers).</summary>
+    /// <summary>Bei Laufzeitfehlern: zusätzlicher Fehlertext, falls die Ausführung einen mitliefert.</summary>
     public string? Traceback { get; init; }
     public TimeSpan Dauer { get; init; }
     /// <summary>Das Programm wollte mehr Eingaben lesen, als vorhanden waren.</summary>

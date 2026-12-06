@@ -73,6 +73,9 @@ public partial class MainWindow : Window
         ausgabeTimer.Tick += (_, _) => AusgabeFlush();
         toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4.5) };
         toastTimer.Tick += (_, _) => ToastAusblenden();
+        var werkstattSicherung = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
+        werkstattSicherung.Tick += (_, _) => { if (IstWerkstattEditor()) SpeichereEditor(); };
+        werkstattSicherung.Start();
 
         bekannteErfolge = Erfolge.Erreicht(fortschritt, kurs);
 
@@ -92,10 +95,17 @@ public partial class MainWindow : Window
                 e.Cancel = true;
                 return;
             }
+            // Zuerst abbrechen, sonst wartet die Transaktionsfrage hinter der laufenden Abfrage.
+            try { laufCts?.Cancel(); } catch { }
+            if (!WerkstattSchliessenPruefen())
+            {
+                e.Cancel = true;
+                return;
+            }
             SpeichereEditor();
             matrixSpeichern?.Stop();
             fortschritt.Speichern();
-            try { laufCts?.Cancel(); } catch { }
+            WerkstattBeenden();
             Vervollstaendigung.Standard.Dispose();   // Jedi-Hintergrundprozess beenden
         };
 
@@ -151,8 +161,14 @@ public partial class MainWindow : Window
     {
         if (DialogService.IstOffen) return;   // Dialog bekommt Enter/Esc selbst
         if (e.Key == Key.F5 && Keyboard.Modifiers == ModifierKeys.Shift) { Stoppen(); e.Handled = true; }
-        else if (e.Key == Key.F5) { _ = Ausfuehren(); e.Handled = true; }
-        else if (e.Key == Key.F6) { _ = Pruefen(); e.Handled = true; }
+        else if (e.Key == Key.F5) { if (AusfuehrenKnopf.IsEnabled) _ = Ausfuehren(); e.Handled = true; }
+        else if (e.Key == Key.F6)
+        {
+            if (PruefenKnopf.IsEnabled && PruefenKnopf.Visibility == Visibility.Visible) _ = Pruefen();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.Control && IstWerkstattEditor())
+        { _ = WerkstattAktuelleAnweisung(); e.Handled = true; }
         else if (e.Key == Key.S && Keyboard.Modifiers == ModifierKeys.Control && notizSeite?.IsKeyboardFocusWithin != true)
         { Speichern(); e.Handled = true; }
     }
@@ -518,12 +534,14 @@ public partial class MainWindow : Window
         return zeilen;
     }
 
-    async Task Ausfuehren()
+    async Task Ausfuehren(string nur = null)
     {
         if (laeuft) return;
+        if (!AusfuehrenKnopf.IsEnabled) return;
         SpeichereEditor();
-        string code = Editor.Text;
-        if (fortschritt.ExternesTerminal)
+        bool werkstatt = IstWerkstattEditor();
+        string code = string.IsNullOrWhiteSpace(nur) ? Editor.Text : nur;
+        if (fortschritt.ExternesTerminal && !werkstatt)
         {
             await ImTerminalAusfuehren(code);
             return;
@@ -537,8 +555,42 @@ public partial class MainWindow : Window
 
         var uhr = Stopwatch.StartNew();
         Laufergebnis r;
+        var seiten = new List<(string Titel, SqlTabelle Tabelle)>();
         try
         {
+            if (werkstatt)
+            {
+                var token = laufCts.Token;
+                var limit = TimeSpan.FromSeconds(fortschritt.Zeitlimit);
+                var teile = SqlMotor.Teile(code);
+                if (teile.Count == 0) teile.Add((code, 1));
+                var paket = await Werkstatt(db =>
+                {
+                    SqlMotor.SqlLauf letzter = null;
+                    var gesammelt = new List<(string, SqlTabelle)>();
+                    int? fehlerZeile = null;
+                    foreach (var teil in teile)
+                    {
+                        var lauf = db.Ausfuehren(teil.Sql, token, limit);
+                        letzter = lauf;
+                        if (lauf.Tabelle is { HatSpalten: true })
+                            gesammelt.Add(("Zeile " + teil.Zeile, lauf.Tabelle));
+                        if (lauf.Ausgang != Ausgang.Erfolg)
+                        {
+                            fehlerZeile = lauf.FehlerZeile is int z ? teil.Zeile + z - 1 : teil.Zeile;
+                            break;
+                        }
+                    }
+                    letzter ??= new SqlMotor.SqlLauf { Ausgang = Ausgang.Erfolg, Kurz = "Nichts auszuführen." };
+                    return (WerkstattLauf(letzter, uhr.Elapsed, fehlerZeile), db.Katalog(), db.TransaktionOffen, gesammelt);
+                });
+                r = paket.Item1;
+                seiten = paket.Item4;
+                SqlKontext.AusListe(paket.Item2.Tabellen, paket.Item2.Objekte);
+                ZeichneSchema();
+                WerkstattStatus(paket.Item3);
+            }
+            else
             r = await CodeAusfuehrer.AusfuehrenAsync(code, new Laufoptionen
             {
                 Eingabe = eingaben,
@@ -567,6 +619,8 @@ public partial class MainWindow : Window
         fortschritt.Ausfuehrungen++;
         if (editorSchluessel == "spielwiese") fortschritt.SpielwieseLaeufe++;
         ZeigeLaufergebnis(r, uhr.Elapsed);
+        if (seiten.Count > 0) ErgebnisSeitenSetzen(seiten);
+        if (werkstatt && r.Ausgang == Ausgang.Erfolg) WerkstattVerlaufMerken(code);
         fortschritt.Speichern();
         PruefeErfolge();
     }
@@ -579,7 +633,7 @@ public partial class MainWindow : Window
             AusgabeFlush();
             TabAusgabe.IsChecked = true;
             EingabeZeile.Visibility = Visibility.Visible;
-            Status("⌨ Dein Programm wartet auf eine Eingabe (input) – tippe sie unten ein und drück Enter.", "Akzent");
+            Status("⌨ Es wird eine Eingabe erwartet – tippe sie unten ein und drück Enter.", "Akzent");
             InteraktivBox.Focus();
         });
         try { return q.Take(token); }
@@ -714,7 +768,7 @@ public partial class MainWindow : Window
                 LaufMeldungZeigen($"Laufzeitfehler{(r.FehlerZeile is int z2 ? $" in Zeile {z2}" : "")}: {r.FehlerText}" + (r.Tipp != null ? $"\nTipp: {r.Tipp}" : ""), false);
                 if (!string.IsNullOrEmpty(r.Traceback))
                 {
-                    // Wie in einer echten Python-Konsole: der (aufgeräumte) Traceback steht unter der Ausgabe.
+                    // Der Fehlertext steht unter der Ausgabe.
                     if (AusgabeBox.Text.Length > 0 && !AusgabeBox.Text.EndsWith('\n')) AusgabeBox.AppendText(Environment.NewLine);
                     AusgabeBox.AppendText(r.Traceback.Replace("\n", Environment.NewLine) + Environment.NewLine);
                     AusgabeBox.ScrollToEnd();

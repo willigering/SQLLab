@@ -16,7 +16,7 @@ public partial class MainWindow
     /// </summary>
     void KiBereichAnhaengen(StackPanel ziel, Pruefergebnis r, Aufgabe aufgabe, string code)
     {
-        if (r.Bestanden || r.Lauf?.Ausgang == Ausgang.Abgebrochen) return;
+        if (pruefungAktiv || r.Bestanden || r.Lauf?.Ausgang == Ausgang.Abgebrochen) return;
 
         var bereich = new StackPanel { Margin = new Thickness(0, 14, 0, 0) };
         var leiste = new WrapPanel();
@@ -135,7 +135,7 @@ public partial class MainWindow
         hilfeKnopf = Ui.Knopf("KI um Hilfe bitten", (_, _) => Fragen(false), false, "");
         leiste.Children.Add(hilfeKnopf);
         bereich.Children.Add(leiste);
-        bereich.Children.Add(Ui.Text("Aufgabe, dein Code und die Ausgabe werden zur Auswertung an eine KI (OpenAI) gesendet.", 10.5, "TextGedimmt", rand: new Thickness(0, 6, 0, 0)));
+        bereich.Children.Add(Ui.Text("Aufgabe, dein Code und die Ausgabe werden zur Auswertung an eine KI (OpenAI) gesendet. Der Inhalt der Datenbank wird nicht mitgesendet.", 10.5, "TextGedimmt", rand: new Thickness(0, 6, 0, 0)));
         bereich.Children.Add(meldung);
         bereich.Children.Add(antworten);
         ziel.Children.Add(bereich);
@@ -146,6 +146,7 @@ public partial class MainWindow
     /// </summary>
     void KiErklaerBereichAnhaengen(StackPanel ziel, Aufgabe aufgabe)
     {
+        if (pruefungAktiv) return;
         var bereich = new StackPanel { Margin = new Thickness(0, 4, 0, 14) };
         var antworten = new StackPanel();
         var meldung = Ui.Text("", 11.5, "TextGedimmt", rand: new Thickness(0, 6, 0, 0));

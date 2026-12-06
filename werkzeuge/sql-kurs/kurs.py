@@ -13,8 +13,8 @@ sys.path.insert(0, HIER)
 DATEN = os.path.normpath(os.path.join(HIER, "..", "..", "src", "SQLLab.Engine", "Daten"))
 AUSGABE = os.path.normpath(os.path.join(HIER, "..", "..", "src", "SQLLab.Engine", "Inhalte"))
 
-from baukasten import STARTCODE, block  # noqa: E402
-import stufe1, stufe2, stufe3, stufe4, stufe5, freie  # noqa: E402,E401
+from baukasten import STARTCODE, T, block  # noqa: E402
+import stufe1, stufe2, stufe3, stufe4, stufe5, stufe6, freie  # noqa: E402,E401
 
 STAGES = [
     {"number": 1, "title": "Grundlagen"},
@@ -22,9 +22,10 @@ STAGES = [
     {"number": 3, "title": "Verbinden"},
     {"number": 4, "title": "Ändern"},
     {"number": 5, "title": "Projekte"},
+    {"number": 6, "title": "Fachinformatik"},
 ]
-LESSONS = stufe1.LESSONS + stufe2.LESSONS + stufe3.LESSONS + stufe4.LESSONS + stufe5.LESSONS
-GLOSSARY = stufe1.GLOSSARY + stufe2.GLOSSARY + stufe3.GLOSSARY + stufe4.GLOSSARY + stufe5.GLOSSARY
+LESSONS = stufe1.LESSONS + stufe2.LESSONS + stufe3.LESSONS + stufe4.LESSONS + stufe5.LESSONS + stufe6.LESSONS
+GLOSSARY = stufe1.GLOSSARY + stufe2.GLOSSARY + stufe3.GLOSSARY + stufe4.GLOSSARY + stufe5.GLOSSARY + stufe6.GLOSSARY
 
 VERRAETER = [
     ("SELECT", r"\bSELECT\b"), ("FROM", r"\bFROM\b"), ("WHERE", r"\bWHERE\b"),
@@ -119,6 +120,8 @@ def zelle(v):
 
 def lauf(setup, sql, probe=""):
     conn = sqlite3.connect(":memory:")
+    # Autocommit, damit BEGIN, COMMIT und ROLLBACK in den Lösungen wirklich steuern.
+    conn.isolation_level = None
     conn.execute("PRAGMA foreign_keys = ON")
     try:
         conn.executescript(aufloesen(setup))
@@ -193,7 +196,358 @@ def pruefe_text(text, wo, fehler):
             fehler.append(f"{wo}: „{name}“ im Text")
 
 
+def zitat(name):
+    return '"' + str(name).replace('"', '""') + '"'
+
+
+def literal(wert):
+    if wert is None:
+        return "NULL"
+    if isinstance(wert, bool):
+        return "1" if wert else "0"
+    if isinstance(wert, int):
+        return str(wert)
+    if isinstance(wert, float):
+        return format(wert, ".15g")
+    if isinstance(wert, bytes):
+        return "X'" + wert.hex() + "'"
+    return "'" + str(wert).replace("'", "''") + "'"
+
+
+def tabellen_info(conn):
+    namen = [r[0] for r in conn.execute(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")]
+    info = {}
+    for name in namen:
+        info[name] = {
+            "cols": conn.execute(f"PRAGMA table_info({zitat(name)})").fetchall(),
+            "fks": conn.execute(f"PRAGMA foreign_key_list({zitat(name)})").fetchall(),
+        }
+    return info
+
+
+def eltern_zuerst(info):
+    deps = {n: set() for n in info}
+    for name, meta in info.items():
+        for fk in meta["fks"]:
+            eltern = fk[2]
+            if eltern in deps and eltern != name:
+                deps[name].add(eltern)
+    fertig, offen = [], set(info)
+    while offen:
+        frei = sorted(n for n in offen if deps[n] <= set(fertig))
+        if not frei:
+            frei = [sorted(offen)[0]]
+        for name in frei:
+            fertig.append(name)
+            offen.remove(name)
+    return fertig
+
+
+def insert_zusatz(conn, info, reihe, kennung, text_aendern):
+    teile = []
+    for name in reihe:
+        cols = info[name]["cols"]
+        if not cols:
+            continue
+        row = conn.execute(f"SELECT * FROM {zitat(name)} LIMIT 1").fetchone()
+        werte = list(row) if row is not None else [None] * len(cols)
+        for cid, cname, typ, notnull, _dflt, pk in cols:
+            typu = (typ or "").upper()
+            if pk:
+                if row is None or "INT" in typu or typu == "":
+                    mx = conn.execute(f"SELECT COALESCE(MAX({zitat(cname)}), 0) FROM {zitat(name)}").fetchone()[0]
+                    try:
+                        werte[cid] = int(mx) + kennung
+                    except (TypeError, ValueError):
+                        werte[cid] = f"{werte[cid] or 'Z'}{kennung}"
+                else:
+                    werte[cid] = f"{werte[cid]} {kennung}"
+            elif text_aendern and any(art in typu for art in ("CHAR", "TEXT", "CLOB")):
+                if werte[cid] is None and notnull:
+                    werte[cid] = f"Zusatz{kennung}"
+                elif werte[cid] is not None:
+                    werte[cid] = str(werte[cid]) + " Zusatz"
+            elif werte[cid] is None and notnull:
+                werte[cid] = 0 if "INT" in typu or "REAL" in typu or "FLOA" in typu or "DOUB" in typu else f"Zusatz{kennung}"
+        spalten = ", ".join(zitat(c[1]) for c in cols)
+        literale = ", ".join(literal(v) for v in werte)
+        teile.append(f"INSERT INTO {zitat(name)} ({spalten}) VALUES ({literale});")
+    return "\n".join(teile)
+
+
+def sql_leer(reihe):
+    teile = ["PRAGMA foreign_keys = OFF;"]
+    teile.extend(f"DELETE FROM {zitat(name)};" for name in reversed(reihe))
+    teile.append("PRAGMA foreign_keys = ON;")
+    return "\n".join(teile)
+
+
+def sql_eine_weg(reihe):
+    teile = ["PRAGMA foreign_keys = OFF;"]
+    teile.extend(
+        f"DELETE FROM {zitat(name)} WHERE rowid = (SELECT MAX(rowid) FROM {zitat(name)});"
+        for name in reversed(reihe))
+    teile.append("PRAGMA foreign_keys = ON;")
+    return "\n".join(teile)
+
+
+def sql_nulls(conn, info, reihe):
+    teile = []
+    for name in reihe:
+        if conn.execute(f"SELECT 1 FROM {zitat(name)} LIMIT 1").fetchone() is None:
+            continue
+        ziel = [c for c in info[name]["cols"] if not c[5] and not c[3]]
+        if not ziel:
+            continue
+        sets = ", ".join(f"{zitat(c[1])} = NULL" for c in ziel)
+        teile.append(
+            f"UPDATE {zitat(name)} SET {sets} WHERE rowid = (SELECT rowid FROM {zitat(name)} LIMIT 1);")
+    return "\n".join(teile)
+
+
+def sql_grenze(info, reihe, wert):
+    teile = []
+    for name in reihe:
+        fk = {f[3] for f in info[name]["fks"]}
+        nums = [c for c in info[name]["cols"] if not c[5] and c[1] not in fk and "INT" in (c[2] or "").upper()]
+        if not nums:
+            continue
+        sets = ", ".join(f"{zitat(c[1])} = {int(wert)}" for c in nums)
+        teile.append(
+            f"UPDATE {zitat(name)} SET {sets} WHERE rowid = (SELECT rowid FROM {zitat(name)} LIMIT 1);")
+    return "\n".join(teile)
+
+
+def sql_fk_null(info, reihe):
+    teile = []
+    for name in reihe:
+        spalten = {c[1]: c for c in info[name]["cols"]}
+        ziel = []
+        for fk in info[name]["fks"]:
+            col = spalten.get(fk[3])
+            if col is not None and not col[3] and fk[3] not in ziel:
+                ziel.append(fk[3])
+        if not ziel:
+            continue
+        sets = ", ".join(f"{zitat(n)} = NULL" for n in ziel)
+        teile.append(
+            f"UPDATE {zitat(name)} SET {sets} WHERE rowid = (SELECT rowid FROM {zitat(name)} LIMIT 1);")
+    return "\n".join(teile)
+
+
+def sql_leertext(info, reihe):
+    teile = []
+    for name in reihe:
+        cols = [c for c in info[name]["cols"]
+                if not c[5] and any(art in (c[2] or "").upper() for art in ("CHAR", "TEXT", "CLOB"))]
+        if not cols:
+            continue
+        sets = ", ".join(f"{zitat(c[1])} = ''" for c in cols)
+        teile.append(
+            f"UPDATE {zitat(name)} SET {sets} WHERE rowid = (SELECT rowid FROM {zitat(name)} LIMIT 1);")
+    return "\n".join(teile)
+
+
+def kandidaten(setup):
+    conn = sqlite3.connect(":memory:")
+    conn.execute("PRAGMA foreign_keys = ON")
+    try:
+        conn.executescript(aufloesen(setup))
+        info = tabellen_info(conn)
+        if not info:
+            return []
+        reihe = eltern_zuerst(info)
+        liste = [
+            sql_leer(reihe),
+            insert_zusatz(conn, info, reihe, 1, True),
+            sql_eine_weg(reihe),
+            sql_nulls(conn, info, reihe),
+            sql_grenze(info, reihe, -1),
+            sql_grenze(info, reihe, 0),
+            insert_zusatz(conn, info, reihe, 1, False),
+            sql_fk_null(info, reihe),
+            insert_zusatz(conn, info, reihe, 2, True),
+            sql_leertext(info, reihe),
+        ]
+        return [sql for sql in liste if sql.strip()]
+    except sqlite3.Error:
+        return []
+    finally:
+        conn.close()
+
+
+def weitere_daten(aufgabe):
+    """Ergänzt bis zu drei unterschiedliche Datenlagen.
+
+    Eine Lage zählt nur, wenn die Musterlösung und jede bereits akzeptierte Alternative
+    dasselbe Ergebnis liefern. So bleiben gleichwertige Formulierungen gültig, und eine
+    fest eingetragene Ergebnisliste fällt durch.
+    """
+    tests = aufgabe.get("_tests") or []
+    erfolgreiche = [t for t in tests if not t.get("error")]
+    if len(erfolgreiche) >= 3 or not erfolgreiche:
+        return
+    basis = erfolgreiche[0]
+    probe = basis.get("probe") or ""
+    vorhandene = []
+    for t in erfolgreiche:
+        probe_t = t.get("probe") or ""
+        ok_t, sp_t, ze_t, _, _, _ = lauf(t["setup"], aufgabe["solution"], probe_t)
+        if ok_t:
+            vorhandene.append((sp_t, ze_t))
+    if not vorhandene:
+        return
+    geordnet = hat_order(probe if probe.strip() else aufgabe["solution"])
+    for sql in kandidaten(basis["setup"]):
+        if len([t for t in tests if not t.get("error")]) >= 3:
+            break
+        setup = basis["setup"].rstrip() + "\n" + sql
+        ok2, sp2, ze2, _, _, _ = lauf(setup, aufgabe["solution"], probe)
+        if not ok2:
+            continue
+        if any(gleich(alt_sp, alt_ze, sp2, ze2, False) for alt_sp, alt_ze in vorhandene):
+            continue
+        if any(not alternativ_passt(setup, probe, sp2, ze2, code, geordnet) for code in aufgabe.get("alternatives") or []):
+            continue
+        tests.append(T(setup, probe))
+        vorhandene.append((sp2, ze2))
+
+
+def alternativ_passt(setup, probe, sp, ze, code, geordnet):
+    ok, sp2, ze2, _, _, _ = lauf(setup, code, probe)
+    return ok and gleich(sp, ze, sp2, ze2, geordnet)
+
+
+def scan_literale(sql):
+    """Zeichenketten und ganze Zahlen außerhalb von Kommentaren und Texten."""
+    strings, ints = [], []
+    i, n = 0, len(sql)
+    while i < n:
+        c = sql[i]
+        if c == "-" and i + 1 < n and sql[i + 1] == "-":
+            while i < n and sql[i] != "\n":
+                i += 1
+            continue
+        if c == "/" and i + 1 < n and sql[i + 1] == "*":
+            i += 2
+            while i < n and not (sql[i] == "*" and i + 1 < n and sql[i + 1] == "/"):
+                i += 1
+            if i < n:
+                i += 2
+            continue
+        if c == "'":
+            start = i
+            i += 1
+            while i < n:
+                if sql[i] == "'" and i + 1 < n and sql[i + 1] == "'":
+                    i += 2
+                    continue
+                if sql[i] == "'":
+                    strings.append((start, i + 1))
+                    i += 1
+                    break
+                i += 1
+            continue
+        if c == '"':
+            i += 1
+            while i < n:
+                if sql[i] == '"' and i + 1 < n and sql[i + 1] == '"':
+                    i += 2
+                    continue
+                if sql[i] == '"':
+                    i += 1
+                    break
+                i += 1
+            continue
+        if c.isdigit() and (i == 0 or not (sql[i - 1].isalnum() or sql[i - 1] == "_")):
+            start = i
+            while i < n and sql[i].isdigit():
+                i += 1
+            if i < n and (sql[i].isalpha() or sql[i] in "._"):
+                continue
+            ints.append((start, i, int(sql[start:i])))
+            continue
+        i += 1
+    return strings, ints
+
+
+def probe_varianten(probe):
+    """Andere Prüfabfragen: ein Text bekommt ein x, eine Zahl einen Aufschlag.
+
+    Die Nutzerlösung bleibt dieselbe. Nur die Prüfung danach sieht andere Werte.
+    """
+    strings, ints = scan_literale(probe)
+    varianten = []
+    gesehen = set()
+
+    def dazu(text):
+        if text and text != probe and text not in gesehen:
+            gesehen.add(text)
+            varianten.append(text)
+
+    for start, ende in strings[:4]:
+        dazu(probe[:ende - 1] + "x" + probe[ende - 1:])
+    for start, ende, wert in ints[:3]:
+        for delta in (1, 7):
+            dazu(probe[:start] + str(wert + delta) + probe[ende:])
+    gezaehlt = zaehl_probe(probe)
+    if gezaehlt:
+        dazu(gezaehlt)
+    return varianten
+
+
+def zaehl_probe(probe):
+    """Zählt die Zeilen der letzten Lese-Anweisung. Die Nutzerlösung bleibt dieselbe."""
+    teile = [a.strip() for a in probe.split(";") if a.strip()]
+    if not teile:
+        return None
+    letzte = teile[-1]
+    if re.search(r"\bselect\b", nackt(letzte), re.I) is None:
+        return None
+    teile[-1] = "SELECT COUNT(*) AS sqllab_zahl FROM (" + letzte + ")"
+    return ";\n".join(teile)
+
+
+def weitere_proben(aufgabe):
+    """Weitere erfolgreiche Datenlagen, wenn die Beispieldaten das Prüfergebnis nicht ändern.
+
+    Eine Lage bleibt nur, wenn die Musterlösung läuft, das Ergebnis neu ist und jede
+    bereits akzeptierte Alternative dasselbe liefert.
+    """
+    tests = aufgabe.get("_tests") or []
+    erfolgreiche = [t for t in tests if not t.get("error")]
+    if len(erfolgreiche) >= 3 or not erfolgreiche:
+        return
+    basis = erfolgreiche[0]
+    probe = basis.get("probe") or ""
+    if not probe.strip():
+        return
+    vorhandene = []
+    for t in erfolgreiche:
+        ok_t, sp_t, ze_t, _, _, _ = lauf(t["setup"], aufgabe["solution"], t.get("probe") or "")
+        if ok_t:
+            vorhandene.append((sp_t, ze_t))
+    if not vorhandene:
+        return
+    for neue in probe_varianten(probe):
+        if len([t for t in tests if not t.get("error")]) >= 3:
+            break
+        geordnet = hat_order(neue)
+        ok2, sp2, ze2, _, _, _ = lauf(basis["setup"], aufgabe["solution"], neue)
+        if not ok2:
+            continue
+        if any(gleich(alt_sp, alt_ze, sp2, ze2, False) for alt_sp, alt_ze in vorhandene):
+            continue
+        if any(not alternativ_passt(basis["setup"], neue, sp2, ze2, code, geordnet) for code in aufgabe.get("alternatives") or []):
+            continue
+        tests.append(T(basis["setup"], neue))
+        vorhandene.append((sp2, ze2))
+
+
 def fertig(aufgabe, fehler):
+    weitere_daten(aufgabe)
+    weitere_proben(aufgabe)
     tests = []
     ergebnisse = []
     for t in aufgabe.pop("_tests"):
@@ -318,7 +672,13 @@ def main():
     n_auf = sum(len(l["exercises"]) for l in LESSONS)
     n_quiz = sum(len(l["quiz"]) for l in LESSONS)
     n_frei = sum(len(s["exercises"]) for s in katalog["levels"])
+    alle = [a for l in LESSONS for a in l["exercises"]] + [a for s in katalog["levels"] for a in s["exercises"]]
+    verteilung = {}
+    for a in alle:
+        n = len([t for t in a["tests"] if not t.get("expectError")])
+        verteilung[n] = verteilung.get(n, 0) + 1
     print(f"{len(LESSONS)} Lektionen, {n_auf} Aufgaben, {n_quiz} Quizfragen, {len(GLOSSARY)} Begriffe, {n_frei} freie Aufgaben")
+    print("Erfolgreiche Testdatensätze:", ", ".join(f"{n}→{verteilung[n]}" for n in sorted(verteilung)))
     return 0
 
 

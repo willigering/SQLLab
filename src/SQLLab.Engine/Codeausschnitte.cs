@@ -12,7 +12,7 @@ public sealed record AusschnittVerweis(int Nummer) : AusschnittTeil;
 public sealed record AusschnittEnde : AusschnittTeil;
 
 /// <summary>
-/// Ein Codeausschnitt (Snippet) wie in Visual Studio, z. B. „pr“ + Tab Tab → print()
+/// Ein Codeausschnitt (Snippet) wie in Visual Studio, z. B. „sel“ + Tab Tab → SELECT.
 /// Vorlage: ${1:i} = Feld 1 mit Vorgabe „i“, $1 = noch einmal Feld 1, $0 = Cursor am Ende, \t = eine Einrückung.
 /// </summary>
 public sealed class Codeausschnitt
@@ -77,7 +77,7 @@ public sealed class Codeausschnitt
     }
 }
 
-/// <summary>Die eingebauten Codeausschnitte für JavaScript (Kürzel + Tab Tab).</summary>
+/// <summary>Die eingebauten SQL-Codeausschnitte (Kürzel + Tab Tab).</summary>
 public static class Codeausschnitte
 {
     public static readonly IReadOnlyList<Codeausschnitt> Alle = new List<Codeausschnitt>

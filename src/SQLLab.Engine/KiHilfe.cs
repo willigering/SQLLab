@@ -6,7 +6,7 @@ using System.Text.Json.Nodes;
 namespace SQLLab.Engine;
 
 /// <summary>Was an die KI-Hilfe gesendet wird: Aufgabe, Code des Nutzers, erwartete und tatsächliche Ausgabe, Meldung der Prüfung.</summary>
-public sealed record KiAnfrage(string Aufgabe, string Code, string Erwartet, string Ausgabe, string Meldung, bool MitLoesung, string AppVersion, int Stufe = 1, string Bisher = "", string Modus = null, string Frage = "");
+public sealed record KiAnfrage(string Aufgabe, string Code, string Erwartet, string Ausgabe, string Meldung, bool MitLoesung, string AppVersion, int Stufe = 1, string Bisher = "", string? Modus = null, string Frage = "");
 
 public sealed record KiErgebnis(bool Erfolg, string Text, IReadOnlyList<int>? Zeilen = null);
 
@@ -31,10 +31,25 @@ public static class KiHilfe
         return t[..ende] + "\n[… gekürzt]";
     }
 
-    /// <summary>JSON wie vom Server erwartet: task, code, expected, actual, message, mode ("hint", "solution", "explain" oder "ask"), question (Nachfrage), level (Nummer des Hinweises), previous (bisherige Hinweise), appVersion, website (Honeypot, leer).</summary>
-    public static string Json(KiAnfrage a) => new JsonObject
+    /// <summary>Text der Hinweisstufe. Die Datenbank selbst wird nicht mitgeschickt.</summary>
+    public static string Stufentext(int stufe) => Math.Clamp(stufe, 1, 5) switch
     {
-        ["task"] = Kuerzen("Programmiersprache: " + Produkt.Sprache + "\n" + a.Aufgabe, MaxText),
+        1 => "Hinweisstufe 1: Gib nur einen kurzen Denkanstoß. Nenne keine Lösung und kein fertiges SQL.",
+        2 => "Hinweisstufe 2: Nenne das passende SQL-Konzept. Schreibe noch keine fertige Abfrage.",
+        3 => "Hinweisstufe 3: Beschreibe die nötigen Teile in Worten, ohne die vollständige Lösung.",
+        4 => "Hinweisstufe 4: Zeige ein kurzes Muster mit anderen Tabellennamen, nicht die Lösung dieser Aufgabe.",
+        _ => "Hinweisstufe 5: Zeige die Struktur der Lösung und ersetze konkrete Werte durch Platzhalter.",
+    };
+
+    /// <summary>JSON wie vom Server erwartet: task, code, expected, actual, message, mode ("hint", "solution", "explain" oder "ask"), question (Nachfrage), level (Nummer des Hinweises), previous (bisherige Hinweise), appVersion, website (Honeypot, leer). Kein Datenbankinhalt.</summary>
+    public static string Json(KiAnfrage a)
+    {
+        string modus = a.Modus ?? (a.MitLoesung ? "solution" : "hint");
+        string kopf = "Programmiersprache: " + Produkt.Sprache + "\n";
+        if (modus == "hint") kopf += Stufentext(a.Stufe) + "\n";
+        return new JsonObject
+        {
+        ["task"] = Kuerzen(kopf + a.Aufgabe, MaxText),
         ["code"] = Kuerzen(a.Code, MaxCode),
         ["expected"] = Kuerzen(a.Erwartet, MaxText),
         ["actual"] = Kuerzen(a.Ausgabe, MaxText),
@@ -47,7 +62,8 @@ public static class KiHilfe
         ["website"] = "",
         ["language"] = Produkt.SprachKennung,
         ["app"] = Produkt.Name,
-    }.ToJsonString();
+        }.ToJsonString();
+    }
 
     public static HttpRequestMessage Anfrage(KiAnfrage a, string url = Endpunkt)
     {

@@ -23,6 +23,8 @@ FROM schueler
         string neu = sender == NavUebungen ? "uebungen"
             : sender == NavFreieAufgaben ? "freie"
             : sender == NavEditor ? "editor"
+            : sender == NavWerkstatt ? "werkstatt"
+            : sender == NavPruefung ? "pruefung"
             : sender == NavNotizen ? "notizen"
             : sender == NavProjekte ? "projekte"
             : sender == NavCompiler ? "compiler"
@@ -82,6 +84,8 @@ FROM schueler
             case "uebungen": SeiteUebungen(); break;
             case "freie": SeiteFreieAufgaben(); break;
             case "editor": SeiteSpielwiese(); break;
+            case "werkstatt": SeiteWerkstatt(); break;
+            case "pruefung": SeitePruefung(); break;
             case "projekte": SeiteProjekte(); break;
             case "compiler": SeiteCompiler(); break;
             case "begriffe": SeiteBegriffe(); break;

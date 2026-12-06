@@ -7,7 +7,7 @@
       "exercises": [
         {
           "title": "Vornamen",
-          "task": "Zeige die Vornamen aller Schülerinnen und Schüler.\n\n```\nvorname\n-------\nLena\nTim\nAyla\nJonas\nMara\nEli\nNoel\n```",
+          "task": "Zeige die Vornamen aller Schülerinnen und Schüler.\n\n```\nvorname\n-------\nLena\nTim\nAyla\nJonas\nMara\nEli\nNoel\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT vorname\nFROM schueler\n",
           "hint": "Nur die Vornamen, die Nachnamen bleiben draußen.",
           "requirements": [],
@@ -52,6 +52,53 @@
                 ]
               ],
               "expected": "vorname\n-------\nLena\nTim\nAyla\nJonas\nMara\nEli\nNoel\n\n7 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "schule\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"note\";\nDELETE FROM \"schueler\";\nDELETE FROM \"klasse\";\nDELETE FROM \"fach\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "vorname"
+              ],
+              "rows": [],
+              "expected": "vorname\n-------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "schule\nINSERT INTO \"fach\" (\"id\", \"name\") VALUES (4, 'Mathe Zusatz');\nINSERT INTO \"klasse\" (\"id\", \"name\", \"raum\") VALUES (4, '7a Zusatz', 'R12 Zusatz');\nINSERT INTO \"schueler\" (\"id\", \"vorname\", \"nachname\", \"klasse_id\", \"geburt\") VALUES (8, 'Lena Zusatz', 'Berg Zusatz', 1, '2012-04-03 Zusatz');\nINSERT INTO \"note\" (\"id\", \"schueler_id\", \"fach_id\", \"punkte\") VALUES (11, 1, 1, 12);",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "vorname"
+              ],
+              "rows": [
+                [
+                  "Lena"
+                ],
+                [
+                  "Tim"
+                ],
+                [
+                  "Ayla"
+                ],
+                [
+                  "Jonas"
+                ],
+                [
+                  "Mara"
+                ],
+                [
+                  "Eli"
+                ],
+                [
+                  "Noel"
+                ],
+                [
+                  "Lena Zusatz"
+                ]
+              ],
+              "expected": "vorname\n-----------\nLena\nTim\nAyla\nJonas\nMara\nEli\nNoel\nLena Zusatz\n\n8 Zeilen",
               "input": []
             }
           ],
@@ -104,6 +151,17 @@
                 ]
               ],
               "expected": "name\n---------\nTim Kraft\nMia Kurz\n\n2 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "shop\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"position\";\nDELETE FROM \"bestellung\";\nDELETE FROM \"kunde\";\nDELETE FROM \"artikel\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name"
+              ],
+              "rows": [],
+              "expected": "name\n----\n\n\n0 Zeilen",
               "input": []
             }
           ],
@@ -162,13 +220,25 @@
               ],
               "expected": "name  | preis\n------+------\nLampe | 12\nMappe | 4\n\n2 Zeilen",
               "input": []
+            },
+            {
+              "setup": "shop\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"position\";\nDELETE FROM \"bestellung\";\nDELETE FROM \"kunde\";\nDELETE FROM \"artikel\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name",
+                "preis"
+              ],
+              "rows": [],
+              "expected": "name | preis\n-----+------\n\n\n0 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Viele Tore",
-          "task": "Zeige Name und Tore aller Spieler mit mehr als 3 Toren.\n\n```\nname         | tore\n-------------+-----\nMara Hoff    | 7\nNoel Schwarz | 5\nAyla Demir   | 4\n```",
+          "task": "Zeige Name und Tore aller Spieler mit mehr als 3 Toren.\n\n```\nname         | tore\n-------------+-----\nMara Hoff    | 7\nNoel Schwarz | 5\nAyla Demir   | 4\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT name, tore\nFROM spieler\nWHERE tore > 3\n",
           "hint": "Genau 3 Tore reichen nicht, es müssen mehr sein.",
           "requirements": [],
@@ -206,13 +276,54 @@
               ],
               "expected": "name         | tore\n-------------+-----\nMara Hoff    | 7\nNoel Schwarz | 5\nAyla Demir   | 4\n\n3 Zeilen",
               "input": []
+            },
+            {
+              "setup": "fussball\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"spieler\";\nDELETE FROM \"spiel\";\nDELETE FROM \"verein\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name",
+                "tore"
+              ],
+              "rows": [],
+              "expected": "name | tore\n-----+-----\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "fussball\nINSERT INTO \"verein\" (\"id\", \"name\", \"stadt\") VALUES (4, 'FC Lage Zusatz', 'Lage Zusatz');\nINSERT INTO \"spiel\" (\"id\", \"heim_id\", \"gast_id\", \"heim_tore\", \"gast_tore\", \"datum\") VALUES (5, 1, 2, 2, 1, '2024-08-10 Zusatz');\nINSERT INTO \"spieler\" (\"id\", \"name\", \"verein_id\", \"position\", \"tore\") VALUES (7, 'Mara Hoff Zusatz', 1, 'Sturm Zusatz', 7);",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name",
+                "tore"
+              ],
+              "rows": [
+                [
+                  "Mara Hoff",
+                  "7"
+                ],
+                [
+                  "Noel Schwarz",
+                  "5"
+                ],
+                [
+                  "Ayla Demir",
+                  "4"
+                ],
+                [
+                  "Mara Hoff Zusatz",
+                  "7"
+                ]
+              ],
+              "expected": "name             | tore\n-----------------+-----\nMara Hoff        | 7\nNoel Schwarz     | 5\nAyla Demir       | 4\nMara Hoff Zusatz | 7\n\n4 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Ältere Bücher",
-          "task": "Zeige Titel und Jahr aller Bücher, die vor 2018 erschienen sind.\n\n```\ntitel      | jahr\n-----------+-----\nKiebitz    | 2015\nOhne Namen | 2010\n```",
+          "task": "Zeige Titel und Jahr aller Bücher, die vor 2018 erschienen sind.\n\n```\ntitel      | jahr\n-----------+-----\nKiebitz    | 2015\nOhne Namen | 2010\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT titel, jahr\nFROM buch\nWHERE jahr < 2018\n",
           "hint": "Das Jahr 2018 selbst gehört nicht mehr dazu.",
           "requirements": [],
@@ -246,13 +357,42 @@
               ],
               "expected": "titel      | jahr\n-----------+-----\nKiebitz    | 2015\nOhne Namen | 2010\n\n2 Zeilen",
               "input": []
+            },
+            {
+              "setup": "bibliothek\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"ausleihe\";\nDELETE FROM \"buch\";\nDELETE FROM \"autor\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "titel",
+                "jahr"
+              ],
+              "rows": [],
+              "expected": "titel | jahr\n------+-----\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "bibliothek\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"ausleihe\" WHERE rowid = (SELECT MAX(rowid) FROM \"ausleihe\");\nDELETE FROM \"buch\" WHERE rowid = (SELECT MAX(rowid) FROM \"buch\");\nDELETE FROM \"autor\" WHERE rowid = (SELECT MAX(rowid) FROM \"autor\");\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "titel",
+                "jahr"
+              ],
+              "rows": [
+                [
+                  "Kiebitz",
+                  "2015"
+                ]
+              ],
+              "expected": "titel   | jahr\n--------+-----\nKiebitz | 2015\n\n1 Zeile",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Klassenräume",
-          "task": "Zeige Name und Raum aller Klassen.\n\n```\nname | raum\n-----+-----\n7a   | R12\n7b   | R14\n8a   | R21\n```",
+          "task": "Zeige Name und Raum aller Klassen.\n\n```\nname | raum\n-----+-----\n7a   | R12\n7b   | R14\n8a   | R21\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT name, raum\nFROM klasse\n",
           "hint": "Zu jeder Klasse gehören Name und Raum.",
           "requirements": [],
@@ -290,13 +430,54 @@
               ],
               "expected": "name | raum\n-----+-----\n7a   | R12\n7b   | R14\n8a   | R21\n\n3 Zeilen",
               "input": []
+            },
+            {
+              "setup": "schule\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"note\";\nDELETE FROM \"schueler\";\nDELETE FROM \"klasse\";\nDELETE FROM \"fach\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name",
+                "raum"
+              ],
+              "rows": [],
+              "expected": "name | raum\n-----+-----\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "schule\nINSERT INTO \"fach\" (\"id\", \"name\") VALUES (4, 'Mathe Zusatz');\nINSERT INTO \"klasse\" (\"id\", \"name\", \"raum\") VALUES (4, '7a Zusatz', 'R12 Zusatz');\nINSERT INTO \"schueler\" (\"id\", \"vorname\", \"nachname\", \"klasse_id\", \"geburt\") VALUES (8, 'Lena Zusatz', 'Berg Zusatz', 1, '2012-04-03 Zusatz');\nINSERT INTO \"note\" (\"id\", \"schueler_id\", \"fach_id\", \"punkte\") VALUES (11, 1, 1, 12);",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name",
+                "raum"
+              ],
+              "rows": [
+                [
+                  "7a",
+                  "R12"
+                ],
+                [
+                  "7b",
+                  "R14"
+                ],
+                [
+                  "8a",
+                  "R21"
+                ],
+                [
+                  "7a Zusatz",
+                  "R12 Zusatz"
+                ]
+              ],
+              "expected": "name      | raum\n----------+-----------\n7a        | R12\n7b        | R14\n8a        | R21\n7a Zusatz | R12 Zusatz\n\n4 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Schwache Noten",
-          "task": "Zeige die Schülernummer und die Punkte aller Noten unter 10.\n\n```\nschueler_id | punkte\n------------+-------\n2           | 8\n4           | 6\n6           | 9\n```",
+          "task": "Zeige die Schülernummer und die Punkte aller Noten unter 10.\n\n```\nschueler_id | punkte\n------------+-------\n2           | 8\n4           | 6\n6           | 9\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT schueler_id, punkte\nFROM note\nWHERE punkte < 10\n",
           "hint": "10 Punkte gehören nicht dazu, nur weniger.",
           "requirements": [],
@@ -333,6 +514,47 @@
                 ]
               ],
               "expected": "schueler_id | punkte\n------------+-------\n2           | 8\n4           | 6\n6           | 9\n\n3 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "schule\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"note\";\nDELETE FROM \"schueler\";\nDELETE FROM \"klasse\";\nDELETE FROM \"fach\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "schueler_id",
+                "punkte"
+              ],
+              "rows": [],
+              "expected": "schueler_id | punkte\n------------+-------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "schule\nUPDATE \"note\" SET \"punkte\" = -1 WHERE rowid = (SELECT rowid FROM \"note\" LIMIT 1);",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "schueler_id",
+                "punkte"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "-1"
+                ],
+                [
+                  "2",
+                  "8"
+                ],
+                [
+                  "4",
+                  "6"
+                ],
+                [
+                  "6",
+                  "9"
+                ]
+              ],
+              "expected": "schueler_id | punkte\n------------+-------\n1           | -1\n2           | 8\n4           | 6\n6           | 9\n\n4 Zeilen",
               "input": []
             }
           ],
@@ -386,13 +608,24 @@
               ],
               "expected": "name\n-----------\nTuS Herford\nSV Enger\n\n2 Zeilen",
               "input": []
+            },
+            {
+              "setup": "fussball\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"spieler\";\nDELETE FROM \"spiel\";\nDELETE FROM \"verein\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name"
+              ],
+              "rows": [],
+              "expected": "name\n----\n\n\n0 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Offene Ausleihen",
-          "task": "Zeige den Lesernamen und die Buchnummer aller Ausleihen, die noch nicht zurück sind.\n\n```\nleser | buch_id\n------+--------\nOmar  | 1\nLea   | 5\n```",
+          "task": "Zeige den Lesernamen und die Buchnummer aller Ausleihen, die noch nicht zurück sind.\n\n```\nleser | buch_id\n------+--------\nOmar  | 1\nLea   | 5\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT leser, buch_id\nFROM ausleihe\nWHERE bis IS NULL\n",
           "hint": "Noch nicht zurück: das Rückgabedatum ist ein leeres Feld.",
           "requirements": [],
@@ -426,13 +659,50 @@
               ],
               "expected": "leser | buch_id\n------+--------\nOmar  | 1\nLea   | 5\n\n2 Zeilen",
               "input": []
+            },
+            {
+              "setup": "bibliothek\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"ausleihe\";\nDELETE FROM \"buch\";\nDELETE FROM \"autor\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "leser",
+                "buch_id"
+              ],
+              "rows": [],
+              "expected": "leser | buch_id\n------+--------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "bibliothek\nUPDATE \"buch\" SET \"autor_id\" = NULL, \"jahr\" = NULL WHERE rowid = (SELECT rowid FROM \"buch\" LIMIT 1);\nUPDATE \"ausleihe\" SET \"bis\" = NULL WHERE rowid = (SELECT rowid FROM \"ausleihe\" LIMIT 1);",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "leser",
+                "buch_id"
+              ],
+              "rows": [
+                [
+                  "Mira",
+                  "1"
+                ],
+                [
+                  "Omar",
+                  "1"
+                ],
+                [
+                  "Lea",
+                  "5"
+                ]
+              ],
+              "expected": "leser | buch_id\n------+--------\nMira  | 1\nOmar  | 1\nLea   | 5\n\n3 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Die drei kürzesten Bücher",
-          "task": "Zeige Titel und Seitenzahl der drei kürzesten Bücher. Das kürzeste Buch steht zuerst.\n\n```\ntitel      | seiten\n-----------+-------\nOhne Namen | 90\nSalz       | 150\nNachtzug   | 180\n```",
+          "task": "Zeige Titel und Seitenzahl der drei kürzesten Bücher. Das kürzeste Buch steht zuerst.\n\n```\ntitel      | seiten\n-----------+-------\nOhne Namen | 90\nSalz       | 150\nNachtzug   | 180\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT titel, seiten\nFROM buch\nORDER BY seiten, titel\nLIMIT 3\n",
           "hint": "Die kleinste Seitenzahl steht in der ersten Zeile, und es bleiben genau drei Bücher.",
           "requirements": [],
@@ -470,13 +740,50 @@
               ],
               "expected": "titel      | seiten\n-----------+-------\nOhne Namen | 90\nSalz       | 150\nNachtzug   | 180\n\n3 Zeilen",
               "input": []
+            },
+            {
+              "setup": "bibliothek\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"ausleihe\";\nDELETE FROM \"buch\";\nDELETE FROM \"autor\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "titel",
+                "seiten"
+              ],
+              "rows": [],
+              "expected": "titel | seiten\n------+-------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "bibliothek\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"ausleihe\" WHERE rowid = (SELECT MAX(rowid) FROM \"ausleihe\");\nDELETE FROM \"buch\" WHERE rowid = (SELECT MAX(rowid) FROM \"buch\");\nDELETE FROM \"autor\" WHERE rowid = (SELECT MAX(rowid) FROM \"autor\");\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "titel",
+                "seiten"
+              ],
+              "rows": [
+                [
+                  "Salz",
+                  "150"
+                ],
+                [
+                  "Nachtzug",
+                  "180"
+                ],
+                [
+                  "Moos",
+                  "210"
+                ]
+              ],
+              "expected": "titel    | seiten\n---------+-------\nSalz     | 150\nNachtzug | 180\nMoos     | 210\n\n3 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Fächer",
-          "task": "Zeige die Namen aller Fächer.\n\n```\nname\n-------\nMathe\nDeutsch\nSport\n```",
+          "task": "Zeige die Namen aller Fächer.\n\n```\nname\n-------\nMathe\nDeutsch\nSport\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT name\nFROM fach\n",
           "hint": "Es genügt der Name, die Nummer bleibt draußen.",
           "requirements": [],
@@ -510,13 +817,48 @@
               ],
               "expected": "name\n-------\nMathe\nDeutsch\nSport\n\n3 Zeilen",
               "input": []
+            },
+            {
+              "setup": "schule\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"note\";\nDELETE FROM \"schueler\";\nDELETE FROM \"klasse\";\nDELETE FROM \"fach\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name"
+              ],
+              "rows": [],
+              "expected": "name\n----\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "schule\nINSERT INTO \"fach\" (\"id\", \"name\") VALUES (4, 'Mathe Zusatz');\nINSERT INTO \"klasse\" (\"id\", \"name\", \"raum\") VALUES (4, '7a Zusatz', 'R12 Zusatz');\nINSERT INTO \"schueler\" (\"id\", \"vorname\", \"nachname\", \"klasse_id\", \"geburt\") VALUES (8, 'Lena Zusatz', 'Berg Zusatz', 1, '2012-04-03 Zusatz');\nINSERT INTO \"note\" (\"id\", \"schueler_id\", \"fach_id\", \"punkte\") VALUES (11, 1, 1, 12);",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name"
+              ],
+              "rows": [
+                [
+                  "Mathe"
+                ],
+                [
+                  "Deutsch"
+                ],
+                [
+                  "Sport"
+                ],
+                [
+                  "Mathe Zusatz"
+                ]
+              ],
+              "expected": "name\n------------\nMathe\nDeutsch\nSport\nMathe Zusatz\n\n4 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Schüler der 8a",
-          "task": "Zeige Vorname und Nachname aller Schülerinnen und Schüler der Klasse 8a.\n\n```\nvorname | nachname\n--------+---------\nMara    | Hoff\nEli     | Nguyen\n```",
+          "task": "Zeige Vorname und Nachname aller Schülerinnen und Schüler der Klasse 8a.\n\n```\nvorname | nachname\n--------+---------\nMara    | Hoff\nEli     | Nguyen\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT vorname, nachname\nFROM schueler\nWHERE klasse_id = 3\n",
           "hint": "Die Klasse 8a hat die Nummer 3.",
           "requirements": [],
@@ -550,13 +892,25 @@
               ],
               "expected": "vorname | nachname\n--------+---------\nMara    | Hoff\nEli     | Nguyen\n\n2 Zeilen",
               "input": []
+            },
+            {
+              "setup": "schule\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"note\";\nDELETE FROM \"schueler\";\nDELETE FROM \"klasse\";\nDELETE FROM \"fach\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "vorname",
+                "nachname"
+              ],
+              "rows": [],
+              "expected": "vorname | nachname\n--------+---------\n\n\n0 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Preise absteigend",
-          "task": "Zeige Name und Preis aller Artikel. Der teuerste Artikel steht zuerst.\n\n```\nname     | preis\n---------+------\nRucksack | 35\nLampe    | 12\nHeft     | 2\nStift    | 1\n```",
+          "task": "Zeige Name und Preis aller Artikel. Der teuerste Artikel steht zuerst.\n\n```\nname     | preis\n---------+------\nRucksack | 35\nLampe    | 12\nHeft     | 2\nStift    | 1\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT name, preis\nFROM artikel\nORDER BY preis DESC, name\n",
           "hint": "Der höchste Preis steht in der ersten Zeile, der kleinste in der letzten.",
           "requirements": [],
@@ -598,13 +952,58 @@
               ],
               "expected": "name     | preis\n---------+------\nRucksack | 35\nLampe    | 12\nHeft     | 2\nStift    | 1\n\n4 Zeilen",
               "input": []
+            },
+            {
+              "setup": "shop\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"position\";\nDELETE FROM \"bestellung\";\nDELETE FROM \"kunde\";\nDELETE FROM \"artikel\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "name",
+                "preis"
+              ],
+              "rows": [],
+              "expected": "name | preis\n-----+------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "shop\nINSERT INTO \"artikel\" (\"id\", \"name\", \"preis\", \"lager\") VALUES (5, 'Heft Zusatz', 2, 40);\nINSERT INTO \"kunde\" (\"id\", \"name\", \"stadt\") VALUES (5, 'Lena Berg Zusatz', 'Lage Zusatz');\nINSERT INTO \"bestellung\" (\"id\", \"kunde_id\", \"datum\") VALUES (5, 1, '2024-09-01 Zusatz');\nINSERT INTO \"position\" (\"id\", \"bestellung_id\", \"artikel_id\", \"menge\") VALUES (7, 1, 1, 3);",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "name",
+                "preis"
+              ],
+              "rows": [
+                [
+                  "Rucksack",
+                  "35"
+                ],
+                [
+                  "Lampe",
+                  "12"
+                ],
+                [
+                  "Heft",
+                  "2"
+                ],
+                [
+                  "Heft Zusatz",
+                  "2"
+                ],
+                [
+                  "Stift",
+                  "1"
+                ]
+              ],
+              "expected": "name        | preis\n------------+------\nRucksack    | 35\nLampe       | 12\nHeft        | 2\nHeft Zusatz | 2\nStift       | 1\n\n5 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Leser alphabetisch",
-          "task": "Zeige alle Leserinnen und Leser alphabetisch. Jeder Name kommt nur einmal vor.\n\n```\nleser\n-----\nLea\nMira\nOmar\n```",
+          "task": "Zeige alle Leserinnen und Leser alphabetisch. Jeder Name kommt nur einmal vor.\n\n```\nleser\n-----\nLea\nMira\nOmar\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT DISTINCT leser\nFROM ausleihe\nORDER BY leser\n",
           "hint": "Wiederholte Namen werden zu einer Zeile, und A steht oben.",
           "requirements": [],
@@ -638,6 +1037,41 @@
               ],
               "expected": "leser\n-----\nLea\nMira\nOmar\n\n3 Zeilen",
               "input": []
+            },
+            {
+              "setup": "bibliothek\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"ausleihe\";\nDELETE FROM \"buch\";\nDELETE FROM \"autor\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "leser"
+              ],
+              "rows": [],
+              "expected": "leser\n-----\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "bibliothek\nINSERT INTO \"autor\" (\"id\", \"name\") VALUES (4, 'Anna Frei Zusatz');\nINSERT INTO \"buch\" (\"id\", \"titel\", \"autor_id\", \"jahr\", \"seiten\") VALUES (7, 'Der Fluss Zusatz', 1, 2018, 240);\nINSERT INTO \"ausleihe\" (\"id\", \"buch_id\", \"leser\", \"von\", \"bis\") VALUES (6, 1, 'Mira Zusatz', '2024-01-10 Zusatz', '2024-01-20 Zusatz');",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "leser"
+              ],
+              "rows": [
+                [
+                  "Lea"
+                ],
+                [
+                  "Mira"
+                ],
+                [
+                  "Mira Zusatz"
+                ],
+                [
+                  "Omar"
+                ]
+              ],
+              "expected": "leser\n-----------\nLea\nMira\nMira Zusatz\nOmar\n\n4 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
@@ -651,7 +1085,7 @@
       "exercises": [
         {
           "title": "Schüler je Klasse",
-          "task": "Zeige zu jeder Klasse den Namen und die Anzahl der Schülerinnen und Schüler.\n\n```\nklasse | anzahl\n-------+-------\n7a     | 2\n7b     | 2\n8a     | 2\n```",
+          "task": "Zeige zu jeder Klasse den Namen und die Anzahl der Schülerinnen und Schüler.\n\n```\nklasse | anzahl\n-------+-------\n7a     | 2\n7b     | 2\n8a     | 2\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT k.name AS klasse, COUNT(*) AS anzahl\nFROM klasse AS k\nJOIN schueler AS s ON s.klasse_id = k.id\nGROUP BY k.id\n",
           "hint": "Jede der drei Klassen kommt einmal vor. Wer keine Klasse hat, zählt hier nicht mit.",
           "requirements": [],
@@ -689,13 +1123,50 @@
               ],
               "expected": "klasse | anzahl\n-------+-------\n7a     | 2\n7b     | 2\n8a     | 2\n\n3 Zeilen",
               "input": []
+            },
+            {
+              "setup": "schule\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"note\";\nDELETE FROM \"schueler\";\nDELETE FROM \"klasse\";\nDELETE FROM \"fach\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "klasse",
+                "anzahl"
+              ],
+              "rows": [],
+              "expected": "klasse | anzahl\n-------+-------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "schule\nINSERT INTO \"fach\" (\"id\", \"name\") VALUES (4, 'Mathe Zusatz');\nINSERT INTO \"klasse\" (\"id\", \"name\", \"raum\") VALUES (4, '7a Zusatz', 'R12 Zusatz');\nINSERT INTO \"schueler\" (\"id\", \"vorname\", \"nachname\", \"klasse_id\", \"geburt\") VALUES (8, 'Lena Zusatz', 'Berg Zusatz', 1, '2012-04-03 Zusatz');\nINSERT INTO \"note\" (\"id\", \"schueler_id\", \"fach_id\", \"punkte\") VALUES (11, 1, 1, 12);",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "klasse",
+                "anzahl"
+              ],
+              "rows": [
+                [
+                  "7a",
+                  "3"
+                ],
+                [
+                  "7b",
+                  "2"
+                ],
+                [
+                  "8a",
+                  "2"
+                ]
+              ],
+              "expected": "klasse | anzahl\n-------+-------\n7a     | 3\n7b     | 2\n8a     | 2\n\n3 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Bücher je Autor",
-          "task": "Zeige zu jedem Autor den Namen und die Anzahl seiner Bücher.\n\n```\nautor     | anzahl\n----------+-------\nAnna Frei | 2\nKurt Holm | 2\nLea Soto  | 1\n```",
+          "task": "Zeige zu jedem Autor den Namen und die Anzahl seiner Bücher.\n\n```\nautor     | anzahl\n----------+-------\nAnna Frei | 2\nKurt Holm | 2\nLea Soto  | 1\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT a.name AS autor, COUNT(b.id) AS anzahl\nFROM autor AS a\nJOIN buch AS b ON b.autor_id = a.id\nGROUP BY a.id\n",
           "hint": "Jeder Autor hat mindestens ein Buch. Das Buch ohne Autor gehört in keine Autorzeile.",
           "requirements": [],
@@ -733,13 +1204,50 @@
               ],
               "expected": "autor     | anzahl\n----------+-------\nAnna Frei | 2\nKurt Holm | 2\nLea Soto  | 1\n\n3 Zeilen",
               "input": []
+            },
+            {
+              "setup": "bibliothek\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"ausleihe\";\nDELETE FROM \"buch\";\nDELETE FROM \"autor\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "autor",
+                "anzahl"
+              ],
+              "rows": [],
+              "expected": "autor | anzahl\n------+-------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "bibliothek\nINSERT INTO \"autor\" (\"id\", \"name\") VALUES (4, 'Anna Frei Zusatz');\nINSERT INTO \"buch\" (\"id\", \"titel\", \"autor_id\", \"jahr\", \"seiten\") VALUES (7, 'Der Fluss Zusatz', 1, 2018, 240);\nINSERT INTO \"ausleihe\" (\"id\", \"buch_id\", \"leser\", \"von\", \"bis\") VALUES (6, 1, 'Mira Zusatz', '2024-01-10 Zusatz', '2024-01-20 Zusatz');",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "autor",
+                "anzahl"
+              ],
+              "rows": [
+                [
+                  "Anna Frei",
+                  "3"
+                ],
+                [
+                  "Kurt Holm",
+                  "2"
+                ],
+                [
+                  "Lea Soto",
+                  "1"
+                ]
+              ],
+              "expected": "autor     | anzahl\n----------+-------\nAnna Frei | 3\nKurt Holm | 2\nLea Soto  | 1\n\n3 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Umsatz je Bestellung",
-          "task": "Zeige zu jeder Bestellung die Nummer und den Umsatz. Der Umsatz ist die Summe aus Menge mal Preis aller Positionen dieser Bestellung.\n\n```\nbestellung | umsatz\n-----------+-------\n1          | 8\n2          | 35\n3          | 32\n4          | 4\n```",
+          "task": "Zeige zu jeder Bestellung die Nummer und den Umsatz. Der Umsatz ist die Summe aus Menge mal Preis aller Positionen dieser Bestellung.\n\n```\nbestellung | umsatz\n-----------+-------\n1          | 8\n2          | 35\n3          | 32\n4          | 4\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT p.bestellung_id AS bestellung, SUM(p.menge * a.preis) AS umsatz\nFROM position AS p\nJOIN artikel AS a ON a.id = p.artikel_id\nGROUP BY p.bestellung_id\n",
           "hint": "Vier Bestellungen ergeben vier Zeilen. Menge und Preis werden malgenommen und je Bestellung zusammengezählt.",
           "requirements": [],
@@ -780,6 +1288,47 @@
                 ]
               ],
               "expected": "bestellung | umsatz\n-----------+-------\n1          | 8\n2          | 35\n3          | 32\n4          | 4\n\n4 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "shop\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"position\";\nDELETE FROM \"bestellung\";\nDELETE FROM \"kunde\";\nDELETE FROM \"artikel\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "bestellung",
+                "umsatz"
+              ],
+              "rows": [],
+              "expected": "bestellung | umsatz\n-----------+-------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "shop\nINSERT INTO \"artikel\" (\"id\", \"name\", \"preis\", \"lager\") VALUES (5, 'Heft Zusatz', 2, 40);\nINSERT INTO \"kunde\" (\"id\", \"name\", \"stadt\") VALUES (5, 'Lena Berg Zusatz', 'Lage Zusatz');\nINSERT INTO \"bestellung\" (\"id\", \"kunde_id\", \"datum\") VALUES (5, 1, '2024-09-01 Zusatz');\nINSERT INTO \"position\" (\"id\", \"bestellung_id\", \"artikel_id\", \"menge\") VALUES (7, 1, 1, 3);",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "bestellung",
+                "umsatz"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "14"
+                ],
+                [
+                  "2",
+                  "35"
+                ],
+                [
+                  "3",
+                  "32"
+                ],
+                [
+                  "4",
+                  "4"
+                ]
+              ],
+              "expected": "bestellung | umsatz\n-----------+-------\n1          | 14\n2          | 35\n3          | 32\n4          | 4\n\n4 Zeilen",
               "input": []
             }
           ],
@@ -834,13 +1383,24 @@
               ],
               "expected": "name\n-----------\nJonas Vogel\nMia Kurz\n\n2 Zeilen",
               "input": []
+            },
+            {
+              "setup": "shop\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"position\";\nDELETE FROM \"bestellung\";\nDELETE FROM \"kunde\";\nDELETE FROM \"artikel\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name"
+              ],
+              "rows": [],
+              "expected": "name\n----\n\n\n0 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Spiele des FC Lage",
-          "task": "Zeige Datum, Heimverein, Gastverein, Heimtore und Gasttore aller Spiele, in denen der FC Lage mitspielt, als Heim oder als Gast.\n\n```\ndatum      | heim        | gast         | heim_tore | gast_tore\n-----------+-------------+--------------+-----------+----------\n2024-08-10 | FC Lage     | SC Bielefeld | 2         | 1\n2024-08-17 | TuS Herford | FC Lage      | 0         | 0\n2024-09-01 | FC Lage     | TuS Herford  | 1         | 4\n```",
+          "task": "Zeige Datum, Heimverein, Gastverein, Heimtore und Gasttore aller Spiele, in denen der FC Lage mitspielt, als Heim oder als Gast.\n\n```\ndatum      | heim        | gast         | heim_tore | gast_tore\n-----------+-------------+--------------+-----------+----------\n2024-08-10 | FC Lage     | SC Bielefeld | 2         | 1\n2024-08-17 | TuS Herford | FC Lage      | 0         | 0\n2024-09-01 | FC Lage     | TuS Herford  | 1         | 4\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT s.datum, h.name AS heim, g.name AS gast, s.heim_tore, s.gast_tore\nFROM spiel AS s\nJOIN verein AS h ON h.id = s.heim_id\nJOIN verein AS g ON g.id = s.gast_id\nWHERE s.heim_id = 1 OR s.gast_id = 1\n",
           "hint": "Der FC Lage spielt dreimal mit, einmal nur als Gast. Beide Vereinsnamen gehören in die Zeile.",
           "requirements": [],
@@ -890,13 +1450,72 @@
               ],
               "expected": "datum      | heim        | gast         | heim_tore | gast_tore\n-----------+-------------+--------------+-----------+----------\n2024-08-10 | FC Lage     | SC Bielefeld | 2         | 1\n2024-08-17 | TuS Herford | FC Lage      | 0         | 0\n2024-09-01 | FC Lage     | TuS Herford  | 1         | 4\n\n3 Zeilen",
               "input": []
+            },
+            {
+              "setup": "fussball\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"spieler\";\nDELETE FROM \"spiel\";\nDELETE FROM \"verein\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "datum",
+                "heim",
+                "gast",
+                "heim_tore",
+                "gast_tore"
+              ],
+              "rows": [],
+              "expected": "datum | heim | gast | heim_tore | gast_tore\n------+------+------+-----------+----------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "fussball\nINSERT INTO \"verein\" (\"id\", \"name\", \"stadt\") VALUES (4, 'FC Lage Zusatz', 'Lage Zusatz');\nINSERT INTO \"spiel\" (\"id\", \"heim_id\", \"gast_id\", \"heim_tore\", \"gast_tore\", \"datum\") VALUES (5, 1, 2, 2, 1, '2024-08-10 Zusatz');\nINSERT INTO \"spieler\" (\"id\", \"name\", \"verein_id\", \"position\", \"tore\") VALUES (7, 'Mara Hoff Zusatz', 1, 'Sturm Zusatz', 7);",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "datum",
+                "heim",
+                "gast",
+                "heim_tore",
+                "gast_tore"
+              ],
+              "rows": [
+                [
+                  "2024-08-10",
+                  "FC Lage",
+                  "SC Bielefeld",
+                  "2",
+                  "1"
+                ],
+                [
+                  "2024-08-17",
+                  "TuS Herford",
+                  "FC Lage",
+                  "0",
+                  "0"
+                ],
+                [
+                  "2024-09-01",
+                  "FC Lage",
+                  "TuS Herford",
+                  "1",
+                  "4"
+                ],
+                [
+                  "2024-08-10 Zusatz",
+                  "FC Lage",
+                  "SC Bielefeld",
+                  "2",
+                  "1"
+                ]
+              ],
+              "expected": "datum             | heim        | gast         | heim_tore | gast_tore\n------------------+-------------+--------------+-----------+----------\n2024-08-10        | FC Lage     | SC Bielefeld | 2         | 1\n2024-08-17        | TuS Herford | FC Lage      | 0         | 0\n2024-09-01        | FC Lage     | TuS Herford  | 1         | 4\n2024-08-10 Zusatz | FC Lage     | SC Bielefeld | 2         | 1\n\n4 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Buch und Autor",
-          "task": "Zeige zu jedem Buch den Titel und den Autorennamen. Fehlt der Autor, bleibt der Name ein leeres Feld.\n\n```\ntitel      | autor\n-----------+----------\nDer Fluss  | Anna Frei\nNachtzug   | Anna Frei\nKiebitz    | Kurt Holm\nSalz       | Kurt Holm\nMoos       | Lea Soto\nOhne Namen | NULL\n```",
+          "task": "Zeige zu jedem Buch den Titel und den Autorennamen. Fehlt der Autor, bleibt der Name ein leeres Feld.\n\n```\ntitel      | autor\n-----------+----------\nDer Fluss  | Anna Frei\nNachtzug   | Anna Frei\nKiebitz    | Kurt Holm\nSalz       | Kurt Holm\nMoos       | Lea Soto\nOhne Namen | NULL\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT b.titel, a.name AS autor\nFROM buch AS b\nLEFT JOIN autor AS a ON a.id = b.autor_id\n",
           "hint": "Ein Buch hat keinen Autor. Diese Zeile darf nicht verschwinden.",
           "requirements": [],
@@ -946,13 +1565,66 @@
               ],
               "expected": "titel      | autor\n-----------+----------\nDer Fluss  | Anna Frei\nNachtzug   | Anna Frei\nKiebitz    | Kurt Holm\nSalz       | Kurt Holm\nMoos       | Lea Soto\nOhne Namen | NULL\n\n6 Zeilen",
               "input": []
+            },
+            {
+              "setup": "bibliothek\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"ausleihe\";\nDELETE FROM \"buch\";\nDELETE FROM \"autor\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "titel",
+                "autor"
+              ],
+              "rows": [],
+              "expected": "titel | autor\n------+------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "bibliothek\nINSERT INTO \"autor\" (\"id\", \"name\") VALUES (4, 'Anna Frei Zusatz');\nINSERT INTO \"buch\" (\"id\", \"titel\", \"autor_id\", \"jahr\", \"seiten\") VALUES (7, 'Der Fluss Zusatz', 1, 2018, 240);\nINSERT INTO \"ausleihe\" (\"id\", \"buch_id\", \"leser\", \"von\", \"bis\") VALUES (6, 1, 'Mira Zusatz', '2024-01-10 Zusatz', '2024-01-20 Zusatz');",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "titel",
+                "autor"
+              ],
+              "rows": [
+                [
+                  "Der Fluss",
+                  "Anna Frei"
+                ],
+                [
+                  "Nachtzug",
+                  "Anna Frei"
+                ],
+                [
+                  "Kiebitz",
+                  "Kurt Holm"
+                ],
+                [
+                  "Salz",
+                  "Kurt Holm"
+                ],
+                [
+                  "Moos",
+                  "Lea Soto"
+                ],
+                [
+                  "Ohne Namen",
+                  null
+                ],
+                [
+                  "Der Fluss Zusatz",
+                  "Anna Frei"
+                ]
+              ],
+              "expected": "titel            | autor\n-----------------+----------\nDer Fluss        | Anna Frei\nNachtzug         | Anna Frei\nKiebitz          | Kurt Holm\nSalz             | Kurt Holm\nMoos             | Lea Soto\nOhne Namen       | NULL\nDer Fluss Zusatz | Anna Frei\n\n7 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Spieler und Verein",
-          "task": "Zeige zu jedem Spieler den Namen und den Vereinsnamen. Fehlt der Verein, bleibt der Name ein leeres Feld.\n\n```\nspieler      | verein\n-------------+-------------\nMara Hoff    | FC Lage\nEli Nguyen   | FC Lage\nNoel Schwarz | SC Bielefeld\nJonas Vogel  | SC Bielefeld\nAyla Demir   | TuS Herford\nTim Kraft    | NULL\n```",
+          "task": "Zeige zu jedem Spieler den Namen und den Vereinsnamen. Fehlt der Verein, bleibt der Name ein leeres Feld.\n\n```\nspieler      | verein\n-------------+-------------\nMara Hoff    | FC Lage\nEli Nguyen   | FC Lage\nNoel Schwarz | SC Bielefeld\nJonas Vogel  | SC Bielefeld\nAyla Demir   | TuS Herford\nTim Kraft    | NULL\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT s.name AS spieler, v.name AS verein\nFROM spieler AS s\nLEFT JOIN verein AS v ON v.id = s.verein_id\n",
           "hint": "Ein Spieler hat keinen Verein. Seine Zeile bleibt, das Vereinsfeld ist leer.",
           "requirements": [],
@@ -1002,13 +1674,66 @@
               ],
               "expected": "spieler      | verein\n-------------+-------------\nMara Hoff    | FC Lage\nEli Nguyen   | FC Lage\nNoel Schwarz | SC Bielefeld\nJonas Vogel  | SC Bielefeld\nAyla Demir   | TuS Herford\nTim Kraft    | NULL\n\n6 Zeilen",
               "input": []
+            },
+            {
+              "setup": "fussball\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"spieler\";\nDELETE FROM \"spiel\";\nDELETE FROM \"verein\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "spieler",
+                "verein"
+              ],
+              "rows": [],
+              "expected": "spieler | verein\n--------+-------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "fussball\nINSERT INTO \"verein\" (\"id\", \"name\", \"stadt\") VALUES (4, 'FC Lage Zusatz', 'Lage Zusatz');\nINSERT INTO \"spiel\" (\"id\", \"heim_id\", \"gast_id\", \"heim_tore\", \"gast_tore\", \"datum\") VALUES (5, 1, 2, 2, 1, '2024-08-10 Zusatz');\nINSERT INTO \"spieler\" (\"id\", \"name\", \"verein_id\", \"position\", \"tore\") VALUES (7, 'Mara Hoff Zusatz', 1, 'Sturm Zusatz', 7);",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "spieler",
+                "verein"
+              ],
+              "rows": [
+                [
+                  "Mara Hoff",
+                  "FC Lage"
+                ],
+                [
+                  "Eli Nguyen",
+                  "FC Lage"
+                ],
+                [
+                  "Noel Schwarz",
+                  "SC Bielefeld"
+                ],
+                [
+                  "Jonas Vogel",
+                  "SC Bielefeld"
+                ],
+                [
+                  "Ayla Demir",
+                  "TuS Herford"
+                ],
+                [
+                  "Tim Kraft",
+                  null
+                ],
+                [
+                  "Mara Hoff Zusatz",
+                  "FC Lage"
+                ]
+              ],
+              "expected": "spieler          | verein\n-----------------+-------------\nMara Hoff        | FC Lage\nEli Nguyen       | FC Lage\nNoel Schwarz     | SC Bielefeld\nJonas Vogel      | SC Bielefeld\nAyla Demir       | TuS Herford\nTim Kraft        | NULL\nMara Hoff Zusatz | FC Lage\n\n7 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Nie ausgeliehen",
-          "task": "Zeige die Titel aller Bücher, die noch nie ausgeliehen wurden.\n\n```\ntitel\n----------\nSalz\nOhne Namen\n```",
+          "task": "Zeige die Titel aller Bücher, die noch nie ausgeliehen wurden.\n\n```\ntitel\n----------\nSalz\nOhne Namen\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT titel\nFROM buch\nWHERE id NOT IN (SELECT buch_id FROM ausleihe)\n",
           "hint": "Es sind die Bücher, die in keiner Ausleihe vorkommen.",
           "requirements": [],
@@ -1039,13 +1764,45 @@
               ],
               "expected": "titel\n----------\nSalz\nOhne Namen\n\n2 Zeilen",
               "input": []
+            },
+            {
+              "setup": "bibliothek\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"ausleihe\";\nDELETE FROM \"buch\";\nDELETE FROM \"autor\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "titel"
+              ],
+              "rows": [],
+              "expected": "titel\n-----\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "bibliothek\nINSERT INTO \"autor\" (\"id\", \"name\") VALUES (4, 'Anna Frei Zusatz');\nINSERT INTO \"buch\" (\"id\", \"titel\", \"autor_id\", \"jahr\", \"seiten\") VALUES (7, 'Der Fluss Zusatz', 1, 2018, 240);\nINSERT INTO \"ausleihe\" (\"id\", \"buch_id\", \"leser\", \"von\", \"bis\") VALUES (6, 1, 'Mira Zusatz', '2024-01-10 Zusatz', '2024-01-20 Zusatz');",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "titel"
+              ],
+              "rows": [
+                [
+                  "Salz"
+                ],
+                [
+                  "Ohne Namen"
+                ],
+                [
+                  "Der Fluss Zusatz"
+                ]
+              ],
+              "expected": "titel\n----------------\nSalz\nOhne Namen\nDer Fluss Zusatz\n\n3 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Noten mit Namen",
-          "task": "Zeige Vorname, Nachname, Fach und Punkte aller Noten unter 10.\n\n```\nvorname | nachname | fach  | punkte\n--------+----------+-------+-------\nTim     | Kraft    | Mathe | 8\nJonas   | Vogel    | Mathe | 6\nEli     | Nguyen   | Sport | 9\n```",
+          "task": "Zeige Vorname, Nachname, Fach und Punkte aller Noten unter 10.\n\n```\nvorname | nachname | fach  | punkte\n--------+----------+-------+-------\nTim     | Kraft    | Mathe | 8\nJonas   | Vogel    | Mathe | 6\nEli     | Nguyen   | Sport | 9\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT s.vorname, s.nachname, f.name AS fach, n.punkte\nFROM note AS n\nJOIN schueler AS s ON s.id = n.schueler_id\nJOIN fach AS f ON f.id = n.fach_id\nWHERE n.punkte < 10\n",
           "hint": "Die 10 selbst bleibt draußen. Drei Noten sind schwächer.",
           "requirements": [],
@@ -1091,13 +1848,54 @@
               ],
               "expected": "vorname | nachname | fach  | punkte\n--------+----------+-------+-------\nTim     | Kraft    | Mathe | 8\nJonas   | Vogel    | Mathe | 6\nEli     | Nguyen   | Sport | 9\n\n3 Zeilen",
               "input": []
+            },
+            {
+              "setup": "schule\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"note\";\nDELETE FROM \"schueler\";\nDELETE FROM \"klasse\";\nDELETE FROM \"fach\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "vorname",
+                "nachname",
+                "fach",
+                "punkte"
+              ],
+              "rows": [],
+              "expected": "vorname | nachname | fach | punkte\n--------+----------+------+-------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "schule\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"note\" WHERE rowid = (SELECT MAX(rowid) FROM \"note\");\nDELETE FROM \"schueler\" WHERE rowid = (SELECT MAX(rowid) FROM \"schueler\");\nDELETE FROM \"klasse\" WHERE rowid = (SELECT MAX(rowid) FROM \"klasse\");\nDELETE FROM \"fach\" WHERE rowid = (SELECT MAX(rowid) FROM \"fach\");\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "vorname",
+                "nachname",
+                "fach",
+                "punkte"
+              ],
+              "rows": [
+                [
+                  "Tim",
+                  "Kraft",
+                  "Mathe",
+                  "8"
+                ],
+                [
+                  "Jonas",
+                  "Vogel",
+                  "Mathe",
+                  "6"
+                ]
+              ],
+              "expected": "vorname | nachname | fach  | punkte\n--------+----------+-------+-------\nTim     | Kraft    | Mathe | 8\nJonas   | Vogel    | Mathe | 6\n\n2 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Ausleihen je Buch",
-          "task": "Zeige zu jedem Buch den Titel und die Anzahl der Ausleihen. Bücher ohne Ausleihe stehen mit der Anzahl 0 in der Liste.\n\n```\ntitel      | anzahl\n-----------+-------\nDer Fluss  | 2\nNachtzug   | 1\nKiebitz    | 1\nSalz       | 0\nMoos       | 1\nOhne Namen | 0\n```",
+          "task": "Zeige zu jedem Buch den Titel und die Anzahl der Ausleihen. Bücher ohne Ausleihe stehen mit der Anzahl 0 in der Liste.\n\n```\ntitel      | anzahl\n-----------+-------\nDer Fluss  | 2\nNachtzug   | 1\nKiebitz    | 1\nSalz       | 0\nMoos       | 1\nOhne Namen | 0\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT b.titel, COUNT(a.id) AS anzahl\nFROM buch AS b\nLEFT JOIN ausleihe AS a ON a.buch_id = b.id\nGROUP BY b.id\n",
           "hint": "Zwei Bücher wurden nie verliehen. Bei ihnen ist die Anzahl 0, die Zeile bleibt trotzdem.",
           "requirements": [],
@@ -1147,13 +1945,66 @@
               ],
               "expected": "titel      | anzahl\n-----------+-------\nDer Fluss  | 2\nNachtzug   | 1\nKiebitz    | 1\nSalz       | 0\nMoos       | 1\nOhne Namen | 0\n\n6 Zeilen",
               "input": []
+            },
+            {
+              "setup": "bibliothek\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"ausleihe\";\nDELETE FROM \"buch\";\nDELETE FROM \"autor\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "titel",
+                "anzahl"
+              ],
+              "rows": [],
+              "expected": "titel | anzahl\n------+-------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "bibliothek\nINSERT INTO \"autor\" (\"id\", \"name\") VALUES (4, 'Anna Frei Zusatz');\nINSERT INTO \"buch\" (\"id\", \"titel\", \"autor_id\", \"jahr\", \"seiten\") VALUES (7, 'Der Fluss Zusatz', 1, 2018, 240);\nINSERT INTO \"ausleihe\" (\"id\", \"buch_id\", \"leser\", \"von\", \"bis\") VALUES (6, 1, 'Mira Zusatz', '2024-01-10 Zusatz', '2024-01-20 Zusatz');",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "titel",
+                "anzahl"
+              ],
+              "rows": [
+                [
+                  "Der Fluss",
+                  "3"
+                ],
+                [
+                  "Nachtzug",
+                  "1"
+                ],
+                [
+                  "Kiebitz",
+                  "1"
+                ],
+                [
+                  "Salz",
+                  "0"
+                ],
+                [
+                  "Moos",
+                  "1"
+                ],
+                [
+                  "Ohne Namen",
+                  "0"
+                ],
+                [
+                  "Der Fluss Zusatz",
+                  "0"
+                ]
+              ],
+              "expected": "titel            | anzahl\n-----------------+-------\nDer Fluss        | 3\nNachtzug         | 1\nKiebitz          | 1\nSalz             | 0\nMoos             | 1\nOhne Namen       | 0\nDer Fluss Zusatz | 0\n\n7 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Tore je Verein",
-          "task": "Zeige zu jedem Verein den Namen und die Summe der Tore seiner Spieler.\n\n```\nverein       | tore\n-------------+-----\nFC Lage      | 9\nSC Bielefeld | 5\nTuS Herford  | 4\n```",
+          "task": "Zeige zu jedem Verein den Namen und die Summe der Tore seiner Spieler.\n\n```\nverein       | tore\n-------------+-----\nFC Lage      | 9\nSC Bielefeld | 5\nTuS Herford  | 4\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT v.name AS verein, SUM(s.tore) AS tore\nFROM verein AS v\nJOIN spieler AS s ON s.verein_id = v.id\nGROUP BY v.id\n",
           "hint": "Tore von Spielern ohne Verein zählen nicht mit. Es geht um die Summe der Tore, nicht um die Anzahl der Spieler.",
           "requirements": [],
@@ -1191,13 +2042,50 @@
               ],
               "expected": "verein       | tore\n-------------+-----\nFC Lage      | 9\nSC Bielefeld | 5\nTuS Herford  | 4\n\n3 Zeilen",
               "input": []
+            },
+            {
+              "setup": "fussball\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"spieler\";\nDELETE FROM \"spiel\";\nDELETE FROM \"verein\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "verein",
+                "tore"
+              ],
+              "rows": [],
+              "expected": "verein | tore\n-------+-----\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "fussball\nINSERT INTO \"verein\" (\"id\", \"name\", \"stadt\") VALUES (4, 'FC Lage Zusatz', 'Lage Zusatz');\nINSERT INTO \"spiel\" (\"id\", \"heim_id\", \"gast_id\", \"heim_tore\", \"gast_tore\", \"datum\") VALUES (5, 1, 2, 2, 1, '2024-08-10 Zusatz');\nINSERT INTO \"spieler\" (\"id\", \"name\", \"verein_id\", \"position\", \"tore\") VALUES (7, 'Mara Hoff Zusatz', 1, 'Sturm Zusatz', 7);",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "verein",
+                "tore"
+              ],
+              "rows": [
+                [
+                  "FC Lage",
+                  "16"
+                ],
+                [
+                  "SC Bielefeld",
+                  "5"
+                ],
+                [
+                  "TuS Herford",
+                  "4"
+                ]
+              ],
+              "expected": "verein       | tore\n-------------+-----\nFC Lage      | 16\nSC Bielefeld | 5\nTuS Herford  | 4\n\n3 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Noten je Fach",
-          "task": "Zeige zu jedem Fach den Namen und die Anzahl der Noten.\n\n```\nfach    | anzahl\n--------+-------\nMathe   | 5\nDeutsch | 3\nSport   | 2\n```",
+          "task": "Zeige zu jedem Fach den Namen und die Anzahl der Noten.\n\n```\nfach    | anzahl\n--------+-------\nMathe   | 5\nDeutsch | 3\nSport   | 2\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT f.name AS fach, COUNT(n.id) AS anzahl\nFROM fach AS f\nJOIN note AS n ON n.fach_id = f.id\nGROUP BY f.id\n",
           "hint": "Mathe, Deutsch und Sport haben nicht gleich viele Noten.",
           "requirements": [],
@@ -1235,13 +2123,50 @@
               ],
               "expected": "fach    | anzahl\n--------+-------\nMathe   | 5\nDeutsch | 3\nSport   | 2\n\n3 Zeilen",
               "input": []
+            },
+            {
+              "setup": "schule\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"note\";\nDELETE FROM \"schueler\";\nDELETE FROM \"klasse\";\nDELETE FROM \"fach\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "fach",
+                "anzahl"
+              ],
+              "rows": [],
+              "expected": "fach | anzahl\n-----+-------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "schule\nINSERT INTO \"fach\" (\"id\", \"name\") VALUES (4, 'Mathe Zusatz');\nINSERT INTO \"klasse\" (\"id\", \"name\", \"raum\") VALUES (4, '7a Zusatz', 'R12 Zusatz');\nINSERT INTO \"schueler\" (\"id\", \"vorname\", \"nachname\", \"klasse_id\", \"geburt\") VALUES (8, 'Lena Zusatz', 'Berg Zusatz', 1, '2012-04-03 Zusatz');\nINSERT INTO \"note\" (\"id\", \"schueler_id\", \"fach_id\", \"punkte\") VALUES (11, 1, 1, 12);",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "fach",
+                "anzahl"
+              ],
+              "rows": [
+                [
+                  "Mathe",
+                  "6"
+                ],
+                [
+                  "Deutsch",
+                  "3"
+                ],
+                [
+                  "Sport",
+                  "2"
+                ]
+              ],
+              "expected": "fach    | anzahl\n--------+-------\nMathe   | 6\nDeutsch | 3\nSport   | 2\n\n3 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Lange Bücher",
-          "task": "Zeige Titel und Seitenzahl aller Bücher, die mehr Seiten haben als der Durchschnitt aller Bücher.\n\n```\ntitel     | seiten\n----------+-------\nDer Fluss | 240\nKiebitz   | 320\nMoos      | 210\n```",
+          "task": "Zeige Titel und Seitenzahl aller Bücher, die mehr Seiten haben als der Durchschnitt aller Bücher.\n\n```\ntitel     | seiten\n----------+-------\nDer Fluss | 240\nKiebitz   | 320\nMoos      | 210\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT titel, seiten\nFROM buch\nWHERE seiten > (SELECT AVG(seiten) FROM buch)\n",
           "hint": "Der Durchschnitt gilt für alle sechs Bücher. Ein Buch mit genau diesem Schnitt käme nicht vor.",
           "requirements": [],
@@ -1279,13 +2204,54 @@
               ],
               "expected": "titel     | seiten\n----------+-------\nDer Fluss | 240\nKiebitz   | 320\nMoos      | 210\n\n3 Zeilen",
               "input": []
+            },
+            {
+              "setup": "bibliothek\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"ausleihe\";\nDELETE FROM \"buch\";\nDELETE FROM \"autor\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "titel",
+                "seiten"
+              ],
+              "rows": [],
+              "expected": "titel | seiten\n------+-------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "bibliothek\nINSERT INTO \"autor\" (\"id\", \"name\") VALUES (4, 'Anna Frei Zusatz');\nINSERT INTO \"buch\" (\"id\", \"titel\", \"autor_id\", \"jahr\", \"seiten\") VALUES (7, 'Der Fluss Zusatz', 1, 2018, 240);\nINSERT INTO \"ausleihe\" (\"id\", \"buch_id\", \"leser\", \"von\", \"bis\") VALUES (6, 1, 'Mira Zusatz', '2024-01-10 Zusatz', '2024-01-20 Zusatz');",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "titel",
+                "seiten"
+              ],
+              "rows": [
+                [
+                  "Der Fluss",
+                  "240"
+                ],
+                [
+                  "Kiebitz",
+                  "320"
+                ],
+                [
+                  "Moos",
+                  "210"
+                ],
+                [
+                  "Der Fluss Zusatz",
+                  "240"
+                ]
+              ],
+              "expected": "titel            | seiten\n-----------------+-------\nDer Fluss        | 240\nKiebitz          | 320\nMoos             | 210\nDer Fluss Zusatz | 240\n\n4 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Umsatz je Kunde",
-          "task": "Zeige zu jedem Kunden mit Bestellung den Namen und den Umsatz. Der Umsatz ist Menge mal Preis über alle seine Positionen.\n\n```\nkunde      | umsatz\n-----------+-------\nLena Berg  | 43\nTim Kraft  | 32\nAyla Demir | 4\n```",
+          "task": "Zeige zu jedem Kunden mit Bestellung den Namen und den Umsatz. Der Umsatz ist Menge mal Preis über alle seine Positionen.\n\n```\nkunde      | umsatz\n-----------+-------\nLena Berg  | 43\nTim Kraft  | 32\nAyla Demir | 4\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT k.name AS kunde, SUM(p.menge * a.preis) AS umsatz\nFROM kunde AS k\nJOIN bestellung AS b ON b.kunde_id = k.id\nJOIN position AS p ON p.bestellung_id = b.id\nJOIN artikel AS a ON a.id = p.artikel_id\nGROUP BY k.id\n",
           "hint": "Wer nichts bestellt hat, kommt nicht vor. Zwei Bestellungen derselben Person zählen zusammen.",
           "requirements": [],
@@ -1323,6 +2289,43 @@
               ],
               "expected": "kunde      | umsatz\n-----------+-------\nLena Berg  | 43\nTim Kraft  | 32\nAyla Demir | 4\n\n3 Zeilen",
               "input": []
+            },
+            {
+              "setup": "shop\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"position\";\nDELETE FROM \"bestellung\";\nDELETE FROM \"kunde\";\nDELETE FROM \"artikel\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "kunde",
+                "umsatz"
+              ],
+              "rows": [],
+              "expected": "kunde | umsatz\n------+-------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "shop\nINSERT INTO \"artikel\" (\"id\", \"name\", \"preis\", \"lager\") VALUES (5, 'Heft Zusatz', 2, 40);\nINSERT INTO \"kunde\" (\"id\", \"name\", \"stadt\") VALUES (5, 'Lena Berg Zusatz', 'Lage Zusatz');\nINSERT INTO \"bestellung\" (\"id\", \"kunde_id\", \"datum\") VALUES (5, 1, '2024-09-01 Zusatz');\nINSERT INTO \"position\" (\"id\", \"bestellung_id\", \"artikel_id\", \"menge\") VALUES (7, 1, 1, 3);",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "kunde",
+                "umsatz"
+              ],
+              "rows": [
+                [
+                  "Lena Berg",
+                  "49"
+                ],
+                [
+                  "Tim Kraft",
+                  "32"
+                ],
+                [
+                  "Ayla Demir",
+                  "4"
+                ]
+              ],
+              "expected": "kunde      | umsatz\n-----------+-------\nLena Berg  | 49\nTim Kraft  | 32\nAyla Demir | 4\n\n3 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
@@ -1336,7 +2339,7 @@
       "exercises": [
         {
           "title": "Neuer Schüler",
-          "task": "Trage einen neuen Schüler ein: Nummer 8, Vorname Max, Nachname Brandt, Klasse 8a, Geburtstag 2011-03-03.\n\n```\nvorname | nachname | klasse_id | geburt\n--------+----------+-----------+-----------\nMax     | Brandt   | 3         | 2011-03-03\n```",
+          "task": "Trage einen neuen Schüler ein: Nummer 8, Vorname Max, Nachname Brandt, Klasse 8a, Geburtstag 2011-03-03.\n\n```\nvorname | nachname | klasse_id | geburt\n--------+----------+-----------+-----------\nMax     | Brandt   | 3         | 2011-03-03\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "INSERT INTO schueler (id, vorname, nachname, klasse_id, geburt)\nVALUES (8, 'Max', 'Brandt', 3, '2011-03-03')\n",
           "hint": "Die Klasse 8a hat die Nummer 3. Die Nummer 8 ist noch frei.",
           "requirements": [],
@@ -1370,13 +2373,42 @@
               ],
               "expected": "vorname | nachname | klasse_id | geburt\n--------+----------+-----------+-----------\nMax     | Brandt   | 3         | 2011-03-03\n\n1 Zeile",
               "input": []
+            },
+            {
+              "setup": "schule",
+              "probe": "SELECT vorname, nachname, klasse_id, geburt FROM schueler WHERE id = 9",
+              "ordered": false,
+              "columns": [
+                "vorname",
+                "nachname",
+                "klasse_id",
+                "geburt"
+              ],
+              "rows": [],
+              "expected": "vorname | nachname | klasse_id | geburt\n--------+----------+-----------+-------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "schule",
+              "probe": "SELECT COUNT(*) AS sqllab_zahl FROM (SELECT vorname, nachname, klasse_id, geburt FROM schueler WHERE id = 8)",
+              "ordered": false,
+              "columns": [
+                "sqllab_zahl"
+              ],
+              "rows": [
+                [
+                  "1"
+                ]
+              ],
+              "expected": "sqllab_zahl\n-----------\n1\n\n1 Zeile",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Lampe wieder da",
-          "task": "Im Lager der Lampe liegen jetzt 15 Stück. Ändere nur diesen Bestand.\n\n```\nname     | lager\n---------+------\nHeft     | 40\nStift    | 100\nRucksack | 8\nLampe    | 15\n```",
+          "task": "Im Lager der Lampe liegen jetzt 15 Stück. Ändere nur diesen Bestand.\n\n```\nname     | lager\n---------+------\nHeft     | 40\nStift    | 100\nRucksack | 8\nLampe    | 15\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "UPDATE artikel\nSET lager = 15\nWHERE name = 'Lampe'\n",
           "hint": "Nur die Lampe, und nur die Lagermenge. Preis und die anderen Artikel bleiben gleich.",
           "requirements": [],
@@ -1418,13 +2450,58 @@
               ],
               "expected": "name     | lager\n---------+------\nHeft     | 40\nStift    | 100\nRucksack | 8\nLampe    | 15\n\n4 Zeilen",
               "input": []
+            },
+            {
+              "setup": "shop\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"position\";\nDELETE FROM \"bestellung\";\nDELETE FROM \"kunde\";\nDELETE FROM \"artikel\";\nPRAGMA foreign_keys = ON;",
+              "probe": "SELECT name, lager FROM artikel ORDER BY id",
+              "ordered": true,
+              "columns": [
+                "name",
+                "lager"
+              ],
+              "rows": [],
+              "expected": "name | lager\n-----+------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "shop\nINSERT INTO \"artikel\" (\"id\", \"name\", \"preis\", \"lager\") VALUES (5, 'Heft Zusatz', 2, 40);\nINSERT INTO \"kunde\" (\"id\", \"name\", \"stadt\") VALUES (5, 'Lena Berg Zusatz', 'Lage Zusatz');\nINSERT INTO \"bestellung\" (\"id\", \"kunde_id\", \"datum\") VALUES (5, 1, '2024-09-01 Zusatz');\nINSERT INTO \"position\" (\"id\", \"bestellung_id\", \"artikel_id\", \"menge\") VALUES (7, 1, 1, 3);",
+              "probe": "SELECT name, lager FROM artikel ORDER BY id",
+              "ordered": true,
+              "columns": [
+                "name",
+                "lager"
+              ],
+              "rows": [
+                [
+                  "Heft",
+                  "40"
+                ],
+                [
+                  "Stift",
+                  "100"
+                ],
+                [
+                  "Rucksack",
+                  "8"
+                ],
+                [
+                  "Lampe",
+                  "15"
+                ],
+                [
+                  "Heft Zusatz",
+                  "40"
+                ]
+              ],
+              "expected": "name        | lager\n------------+------\nHeft        | 40\nStift       | 100\nRucksack    | 8\nLampe       | 15\nHeft Zusatz | 40\n\n5 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Ausleihe entfernen",
-          "task": "Entferne die Ausleihe, bei der Omar sein Buch noch nicht zurückgegeben hat. Seine bereits zurückgegebene Ausleihe bleibt bestehen.\n\n```\nid | leser | buch_id\n---+-------+--------\n1  | Mira  | 1\n3  | Mira  | 3\n4  | Lea   | 5\n5  | Omar  | 2\n```",
+          "task": "Entferne die Ausleihe, bei der Omar sein Buch noch nicht zurückgegeben hat. Seine bereits zurückgegebene Ausleihe bleibt bestehen.\n\n```\nid | leser | buch_id\n---+-------+--------\n1  | Mira  | 1\n3  | Mira  | 3\n4  | Lea   | 5\n5  | Omar  | 2\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "DELETE FROM ausleihe\nWHERE leser = 'Omar' AND bis IS NULL\n",
           "hint": "Omar hat zwei Ausleihen. Nur die mit leerem Rückgabedatum fällt weg.",
           "requirements": [],
@@ -1471,13 +2548,65 @@
               ],
               "expected": "id | leser | buch_id\n---+-------+--------\n1  | Mira  | 1\n3  | Mira  | 3\n4  | Lea   | 5\n5  | Omar  | 2\n\n4 Zeilen",
               "input": []
+            },
+            {
+              "setup": "bibliothek\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"ausleihe\";\nDELETE FROM \"buch\";\nDELETE FROM \"autor\";\nPRAGMA foreign_keys = ON;",
+              "probe": "SELECT id, leser, buch_id FROM ausleihe ORDER BY id",
+              "ordered": true,
+              "columns": [
+                "id",
+                "leser",
+                "buch_id"
+              ],
+              "rows": [],
+              "expected": "id | leser | buch_id\n---+-------+--------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "bibliothek\nINSERT INTO \"autor\" (\"id\", \"name\") VALUES (4, 'Anna Frei Zusatz');\nINSERT INTO \"buch\" (\"id\", \"titel\", \"autor_id\", \"jahr\", \"seiten\") VALUES (7, 'Der Fluss Zusatz', 1, 2018, 240);\nINSERT INTO \"ausleihe\" (\"id\", \"buch_id\", \"leser\", \"von\", \"bis\") VALUES (6, 1, 'Mira Zusatz', '2024-01-10 Zusatz', '2024-01-20 Zusatz');",
+              "probe": "SELECT id, leser, buch_id FROM ausleihe ORDER BY id",
+              "ordered": true,
+              "columns": [
+                "id",
+                "leser",
+                "buch_id"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "Mira",
+                  "1"
+                ],
+                [
+                  "3",
+                  "Mira",
+                  "3"
+                ],
+                [
+                  "4",
+                  "Lea",
+                  "5"
+                ],
+                [
+                  "5",
+                  "Omar",
+                  "2"
+                ],
+                [
+                  "6",
+                  "Mira Zusatz",
+                  "1"
+                ]
+              ],
+              "expected": "id | leser       | buch_id\n---+-------------+--------\n1  | Mira        | 1\n3  | Mira        | 3\n4  | Lea         | 5\n5  | Omar        | 2\n6  | Mira Zusatz | 1\n\n5 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Tabelle Fahrt",
-          "task": "Lege eine neue Tabelle fahrt an. Sie braucht eine eindeutige Nummer id, ein Pflichtfeld ziel für den Text und eine Pflichtzahl plaetze. Trage die Fahrt 1 nach Bielefeld mit 20 Plätzen ein.\n\n```\nid | ziel      | plaetze\n---+-----------+--------\n1  | Bielefeld | 20\n```",
+          "task": "Lege eine neue Tabelle fahrt an. Sie braucht eine eindeutige Nummer id, ein Pflichtfeld ziel für den Text und eine Pflichtzahl plaetze. Trage die Fahrt 1 nach Bielefeld mit 20 Plätzen ein.\n\n```\nid | ziel      | plaetze\n---+-----------+--------\n1  | Bielefeld | 20\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "CREATE TABLE fahrt (\n  id INTEGER PRIMARY KEY,\n  ziel TEXT NOT NULL,\n  plaetze INTEGER NOT NULL\n);\nINSERT INTO fahrt (id, ziel, plaetze) VALUES (1, 'Bielefeld', 20)\n",
           "hint": "Ohne Ziel oder ohne Plätze darf keine Zeile entstehen. Die Nummer gibt es nur einmal.",
           "requirements": [],
@@ -1509,13 +2638,28 @@
               ],
               "expected": "id | ziel      | plaetze\n---+-----------+--------\n1  | Bielefeld | 20\n\n1 Zeile",
               "input": []
+            },
+            {
+              "setup": "schule",
+              "probe": "SELECT COUNT(*) AS sqllab_zahl FROM (SELECT id, ziel, plaetze FROM fahrt)",
+              "ordered": false,
+              "columns": [
+                "sqllab_zahl"
+              ],
+              "rows": [
+                [
+                  "1"
+                ]
+              ],
+              "expected": "sqllab_zahl\n-----------\n1\n\n1 Zeile",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Regel für Punkte",
-          "task": "Lege eine neue Tabelle hausaufgabe an. Sie braucht eine eindeutige Nummer id, ein Pflichtfeld titel für den Text und eine Pflichtzahl punkte. Punkte dürfen nur von 0 bis 15 liegen. Trage die Nummer 1 mit dem Titel Bruchrechnung und 12 Punkten ein.\n\n```\nid | titel         | punkte\n---+---------------+-------\n1  | Bruchrechnung | 12\n```",
+          "task": "Lege eine neue Tabelle hausaufgabe an. Sie braucht eine eindeutige Nummer id, ein Pflichtfeld titel für den Text und eine Pflichtzahl punkte. Punkte dürfen nur von 0 bis 15 liegen. Trage die Nummer 1 mit dem Titel Bruchrechnung und 12 Punkten ein.\n\n```\nid | titel         | punkte\n---+---------------+-------\n1  | Bruchrechnung | 12\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "CREATE TABLE hausaufgabe (\n  id INTEGER PRIMARY KEY,\n  titel TEXT NOT NULL,\n  punkte INTEGER NOT NULL CHECK (punkte >= 0 AND punkte <= 15)\n);\nINSERT INTO hausaufgabe (id, titel, punkte) VALUES (1, 'Bruchrechnung', 12)\n",
           "hint": "12 ist erlaubt. Mehr als 15 oder weniger als 0 darf die Tabelle nicht annehmen.",
           "requirements": [],
@@ -1557,13 +2701,28 @@
               "rows": [],
               "expected": "abgelehnt",
               "input": []
+            },
+            {
+              "setup": "schule",
+              "probe": "SELECT COUNT(*) AS sqllab_zahl FROM (SELECT id, titel, punkte FROM hausaufgabe)",
+              "ordered": false,
+              "columns": [
+                "sqllab_zahl"
+              ],
+              "rows": [
+                [
+                  "1"
+                ]
+              ],
+              "expected": "sqllab_zahl\n-----------\n1\n\n1 Zeile",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Regel für Briefe",
-          "task": "Lege eine neue Tabelle brief an. Sie braucht eine eindeutige Nummer id, eine Pflicht-Schülernummer schueler_id, die zu einem vorhandenen Schüler gehören muss, und ein Pflichtfeld inhalt für den Text. Trage den Brief 1 für Schüler 1 mit dem Inhalt Hallo ein.\n\n```\nid | schueler_id | inhalt\n---+-------------+-------\n1  | 1           | Hallo\n```",
+          "task": "Lege eine neue Tabelle brief an. Sie braucht eine eindeutige Nummer id, eine Pflicht-Schülernummer schueler_id, die zu einem vorhandenen Schüler gehören muss, und ein Pflichtfeld inhalt für den Text. Trage den Brief 1 für Schüler 1 mit dem Inhalt Hallo ein.\n\n```\nid | schueler_id | inhalt\n---+-------------+-------\n1  | 1           | Hallo\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "CREATE TABLE brief (\n  id INTEGER PRIMARY KEY,\n  schueler_id INTEGER NOT NULL,\n  inhalt TEXT NOT NULL,\n  FOREIGN KEY (schueler_id) REFERENCES schueler(id)\n);\nINSERT INTO brief (id, schueler_id, inhalt) VALUES (1, 1, 'Hallo')\n",
           "hint": "Die Schüler-Nummer muss es wirklich geben. Eine erfundene Nummer darf nicht hinein.",
           "requirements": [],
@@ -1605,13 +2764,28 @@
               "rows": [],
               "expected": "abgelehnt",
               "input": []
+            },
+            {
+              "setup": "schule",
+              "probe": "SELECT COUNT(*) AS sqllab_zahl FROM (SELECT id, schueler_id, inhalt FROM brief)",
+              "ordered": false,
+              "columns": [
+                "sqllab_zahl"
+              ],
+              "rows": [
+                [
+                  "1"
+                ]
+              ],
+              "expected": "sqllab_zahl\n-----------\n1\n\n1 Zeile",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Nummer der Bücher",
-          "task": "Nummeriere alle Bücher vom kürzesten zum längsten. Das kürzeste bekommt die Nummer 1. Zeige Titel, Seitenzahl und diese Nummer. Die kleinste Nummer steht zuerst.\n\n```\ntitel      | seiten | nr\n-----------+--------+---\nOhne Namen | 90     | 1\nSalz       | 150    | 2\nNachtzug   | 180    | 3\nMoos       | 210    | 4\nDer Fluss  | 240    | 5\nKiebitz    | 320    | 6\n```",
+          "task": "Nummeriere alle Bücher vom kürzesten zum längsten. Das kürzeste bekommt die Nummer 1. Zeige Titel, Seitenzahl und diese Nummer. Die kleinste Nummer steht zuerst.\n\n```\ntitel      | seiten | nr\n-----------+--------+---\nOhne Namen | 90     | 1\nSalz       | 150    | 2\nNachtzug   | 180    | 3\nMoos       | 210    | 4\nDer Fluss  | 240    | 5\nKiebitz    | 320    | 6\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT titel, seiten, ROW_NUMBER() OVER (ORDER BY seiten, id) AS nr\nFROM buch\nORDER BY seiten, id\n",
           "hint": "Das kürzeste Buch bekommt die Nummer 1, das längste die letzte Nummer.",
           "requirements": [],
@@ -1668,13 +2842,75 @@
               ],
               "expected": "titel      | seiten | nr\n-----------+--------+---\nOhne Namen | 90     | 1\nSalz       | 150    | 2\nNachtzug   | 180    | 3\nMoos       | 210    | 4\nDer Fluss  | 240    | 5\nKiebitz    | 320    | 6\n\n6 Zeilen",
               "input": []
+            },
+            {
+              "setup": "bibliothek\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"ausleihe\";\nDELETE FROM \"buch\";\nDELETE FROM \"autor\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "titel",
+                "seiten",
+                "nr"
+              ],
+              "rows": [],
+              "expected": "titel | seiten | nr\n------+--------+---\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "bibliothek\nINSERT INTO \"autor\" (\"id\", \"name\") VALUES (4, 'Anna Frei Zusatz');\nINSERT INTO \"buch\" (\"id\", \"titel\", \"autor_id\", \"jahr\", \"seiten\") VALUES (7, 'Der Fluss Zusatz', 1, 2018, 240);\nINSERT INTO \"ausleihe\" (\"id\", \"buch_id\", \"leser\", \"von\", \"bis\") VALUES (6, 1, 'Mira Zusatz', '2024-01-10 Zusatz', '2024-01-20 Zusatz');",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "titel",
+                "seiten",
+                "nr"
+              ],
+              "rows": [
+                [
+                  "Ohne Namen",
+                  "90",
+                  "1"
+                ],
+                [
+                  "Salz",
+                  "150",
+                  "2"
+                ],
+                [
+                  "Nachtzug",
+                  "180",
+                  "3"
+                ],
+                [
+                  "Moos",
+                  "210",
+                  "4"
+                ],
+                [
+                  "Der Fluss",
+                  "240",
+                  "5"
+                ],
+                [
+                  "Der Fluss Zusatz",
+                  "240",
+                  "6"
+                ],
+                [
+                  "Kiebitz",
+                  "320",
+                  "7"
+                ]
+              ],
+              "expected": "titel            | seiten | nr\n-----------------+--------+---\nOhne Namen       | 90     | 1\nSalz             | 150    | 2\nNachtzug         | 180    | 3\nMoos             | 210    | 4\nDer Fluss        | 240    | 5\nDer Fluss Zusatz | 240    | 6\nKiebitz          | 320    | 7\n\n7 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Rang der Noten",
-          "task": "Die höchste Punktzahl bekommt den Rang 1. Gleiche Punkte teilen sich denselben Rang, und der nächste Rang lässt eine Lücke. Zeige Vorname, Fach, Punkte und Rang. Die höchste Punktzahl steht in der ersten Zeile. Zwei Noten haben 10 Punkte.\n\n```\nvorname | fach    | punkte | rang\n--------+---------+--------+-----\nAyla    | Mathe   | 15     | 1\nTim     | Deutsch | 14     | 2\nMara    | Deutsch | 13     | 3\nLena    | Mathe   | 12     | 4\nLena    | Deutsch | 11     | 5\nAyla    | Sport   | 10     | 6\nMara    | Mathe   | 10     | 6\nEli     | Sport   | 9      | 8\nTim     | Mathe   | 8      | 9\nJonas   | Mathe   | 6      | 10\n```",
+          "task": "Die höchste Punktzahl bekommt den Rang 1. Gleiche Punkte teilen sich denselben Rang, und der nächste Rang lässt eine Lücke. Zeige Vorname, Fach, Punkte und Rang. Die höchste Punktzahl steht in der ersten Zeile. Zwei Noten haben 10 Punkte.\n\n```\nvorname | fach    | punkte | rang\n--------+---------+--------+-----\nAyla    | Mathe   | 15     | 1\nTim     | Deutsch | 14     | 2\nMara    | Deutsch | 13     | 3\nLena    | Mathe   | 12     | 4\nLena    | Deutsch | 11     | 5\nAyla    | Sport   | 10     | 6\nMara    | Mathe   | 10     | 6\nEli     | Sport   | 9      | 8\nTim     | Mathe   | 8      | 9\nJonas   | Mathe   | 6      | 10\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT s.vorname, f.name AS fach, n.punkte,\n       RANK() OVER (ORDER BY n.punkte DESC) AS rang\nFROM note AS n\nJOIN schueler AS s ON s.id = n.schueler_id\nJOIN fach AS f ON f.id = n.fach_id\nORDER BY n.punkte DESC, s.vorname, f.name\n",
           "hint": "Die beiden Noten mit 10 Punkten haben denselben Rang. Die Note direkt dahinter liegt um zwei Schritte weiter, nicht um einen.",
           "requirements": [],
@@ -1762,13 +2998,108 @@
               ],
               "expected": "vorname | fach    | punkte | rang\n--------+---------+--------+-----\nAyla    | Mathe   | 15     | 1\nTim     | Deutsch | 14     | 2\nMara    | Deutsch | 13     | 3\nLena    | Mathe   | 12     | 4\nLena    | Deutsch | 11     | 5\nAyla    | Sport   | 10     | 6\nMara    | Mathe   | 10     | 6\nEli     | Sport   | 9      | 8\nTim     | Mathe   | 8      | 9\nJonas   | Mathe   | 6      | 10\n\n10 Zeilen",
               "input": []
+            },
+            {
+              "setup": "schule\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"note\";\nDELETE FROM \"schueler\";\nDELETE FROM \"klasse\";\nDELETE FROM \"fach\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "vorname",
+                "fach",
+                "punkte",
+                "rang"
+              ],
+              "rows": [],
+              "expected": "vorname | fach | punkte | rang\n--------+------+--------+-----\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "schule\nINSERT INTO \"fach\" (\"id\", \"name\") VALUES (4, 'Mathe Zusatz');\nINSERT INTO \"klasse\" (\"id\", \"name\", \"raum\") VALUES (4, '7a Zusatz', 'R12 Zusatz');\nINSERT INTO \"schueler\" (\"id\", \"vorname\", \"nachname\", \"klasse_id\", \"geburt\") VALUES (8, 'Lena Zusatz', 'Berg Zusatz', 1, '2012-04-03 Zusatz');\nINSERT INTO \"note\" (\"id\", \"schueler_id\", \"fach_id\", \"punkte\") VALUES (11, 1, 1, 12);",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "vorname",
+                "fach",
+                "punkte",
+                "rang"
+              ],
+              "rows": [
+                [
+                  "Ayla",
+                  "Mathe",
+                  "15",
+                  "1"
+                ],
+                [
+                  "Tim",
+                  "Deutsch",
+                  "14",
+                  "2"
+                ],
+                [
+                  "Mara",
+                  "Deutsch",
+                  "13",
+                  "3"
+                ],
+                [
+                  "Lena",
+                  "Mathe",
+                  "12",
+                  "4"
+                ],
+                [
+                  "Lena",
+                  "Mathe",
+                  "12",
+                  "4"
+                ],
+                [
+                  "Lena",
+                  "Deutsch",
+                  "11",
+                  "6"
+                ],
+                [
+                  "Ayla",
+                  "Sport",
+                  "10",
+                  "7"
+                ],
+                [
+                  "Mara",
+                  "Mathe",
+                  "10",
+                  "7"
+                ],
+                [
+                  "Eli",
+                  "Sport",
+                  "9",
+                  "9"
+                ],
+                [
+                  "Tim",
+                  "Mathe",
+                  "8",
+                  "10"
+                ],
+                [
+                  "Jonas",
+                  "Mathe",
+                  "6",
+                  "11"
+                ]
+              ],
+              "expected": "vorname | fach    | punkte | rang\n--------+---------+--------+-----\nAyla    | Mathe   | 15     | 1\nTim     | Deutsch | 14     | 2\nMara    | Deutsch | 13     | 3\nLena    | Mathe   | 12     | 4\nLena    | Mathe   | 12     | 4\nLena    | Deutsch | 11     | 6\nAyla    | Sport   | 10     | 7\nMara    | Mathe   | 10     | 7\nEli     | Sport   | 9      | 9\nTim     | Mathe   | 8      | 10\nJonas   | Mathe   | 6      | 11\n\n11 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Punktsumme je Schüler",
-          "task": "Zeige zu jeder Note den Vornamen, das Fach, die Punkte und die Punktsumme dieser Schülerin oder dieses Schülers. Die Summe ist in allen Zeilen derselben Person gleich.\n\n```\nvorname | fach    | punkte | summe\n--------+---------+--------+------\nLena    | Mathe   | 12     | 23\nLena    | Deutsch | 11     | 23\nTim     | Mathe   | 8      | 22\nTim     | Deutsch | 14     | 22\nAyla    | Mathe   | 15     | 25\nAyla    | Sport   | 10     | 25\nJonas   | Mathe   | 6      | 6\nMara    | Deutsch | 13     | 23\nMara    | Mathe   | 10     | 23\nEli     | Sport   | 9      | 9\n```",
+          "task": "Zeige zu jeder Note den Vornamen, das Fach, die Punkte und die Punktsumme dieser Schülerin oder dieses Schülers. Die Summe ist in allen Zeilen derselben Person gleich.\n\n```\nvorname | fach    | punkte | summe\n--------+---------+--------+------\nLena    | Mathe   | 12     | 23\nLena    | Deutsch | 11     | 23\nTim     | Mathe   | 8      | 22\nTim     | Deutsch | 14     | 22\nAyla    | Mathe   | 15     | 25\nAyla    | Sport   | 10     | 25\nJonas   | Mathe   | 6      | 6\nMara    | Deutsch | 13     | 23\nMara    | Mathe   | 10     | 23\nEli     | Sport   | 9      | 9\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT s.vorname, f.name AS fach, n.punkte,\n       SUM(n.punkte) OVER (PARTITION BY s.id) AS summe\nFROM note AS n\nJOIN schueler AS s ON s.id = n.schueler_id\nJOIN fach AS f ON f.id = n.fach_id\n",
           "hint": "Zwei Noten derselben Person tragen dieselbe Summe, nämlich beide Punktzahlen zusammen.",
           "requirements": [],
@@ -1856,13 +3187,108 @@
               ],
               "expected": "vorname | fach    | punkte | summe\n--------+---------+--------+------\nLena    | Mathe   | 12     | 23\nLena    | Deutsch | 11     | 23\nTim     | Mathe   | 8      | 22\nTim     | Deutsch | 14     | 22\nAyla    | Mathe   | 15     | 25\nAyla    | Sport   | 10     | 25\nJonas   | Mathe   | 6      | 6\nMara    | Deutsch | 13     | 23\nMara    | Mathe   | 10     | 23\nEli     | Sport   | 9      | 9\n\n10 Zeilen",
               "input": []
+            },
+            {
+              "setup": "schule\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"note\";\nDELETE FROM \"schueler\";\nDELETE FROM \"klasse\";\nDELETE FROM \"fach\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "vorname",
+                "fach",
+                "punkte",
+                "summe"
+              ],
+              "rows": [],
+              "expected": "vorname | fach | punkte | summe\n--------+------+--------+------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "schule\nINSERT INTO \"fach\" (\"id\", \"name\") VALUES (4, 'Mathe Zusatz');\nINSERT INTO \"klasse\" (\"id\", \"name\", \"raum\") VALUES (4, '7a Zusatz', 'R12 Zusatz');\nINSERT INTO \"schueler\" (\"id\", \"vorname\", \"nachname\", \"klasse_id\", \"geburt\") VALUES (8, 'Lena Zusatz', 'Berg Zusatz', 1, '2012-04-03 Zusatz');\nINSERT INTO \"note\" (\"id\", \"schueler_id\", \"fach_id\", \"punkte\") VALUES (11, 1, 1, 12);",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "vorname",
+                "fach",
+                "punkte",
+                "summe"
+              ],
+              "rows": [
+                [
+                  "Lena",
+                  "Mathe",
+                  "12",
+                  "35"
+                ],
+                [
+                  "Lena",
+                  "Deutsch",
+                  "11",
+                  "35"
+                ],
+                [
+                  "Lena",
+                  "Mathe",
+                  "12",
+                  "35"
+                ],
+                [
+                  "Tim",
+                  "Mathe",
+                  "8",
+                  "22"
+                ],
+                [
+                  "Tim",
+                  "Deutsch",
+                  "14",
+                  "22"
+                ],
+                [
+                  "Ayla",
+                  "Mathe",
+                  "15",
+                  "25"
+                ],
+                [
+                  "Ayla",
+                  "Sport",
+                  "10",
+                  "25"
+                ],
+                [
+                  "Jonas",
+                  "Mathe",
+                  "6",
+                  "6"
+                ],
+                [
+                  "Mara",
+                  "Deutsch",
+                  "13",
+                  "23"
+                ],
+                [
+                  "Mara",
+                  "Mathe",
+                  "10",
+                  "23"
+                ],
+                [
+                  "Eli",
+                  "Sport",
+                  "9",
+                  "9"
+                ]
+              ],
+              "expected": "vorname | fach    | punkte | summe\n--------+---------+--------+------\nLena    | Mathe   | 12     | 35\nLena    | Deutsch | 11     | 35\nLena    | Mathe   | 12     | 35\nTim     | Mathe   | 8      | 22\nTim     | Deutsch | 14     | 22\nAyla    | Mathe   | 15     | 25\nAyla    | Sport   | 10     | 25\nJonas   | Mathe   | 6      | 6\nMara    | Deutsch | 13     | 23\nMara    | Mathe   | 10     | 23\nEli     | Sport   | 9      | 9\n\n11 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Klassenliste",
-          "task": "Zeige Vorname, Nachname und Klassenname aller Schülerinnen und Schüler. Wer keine Klasse hat, bleibt in der Liste, und beim Klassennamen steht ein leeres Feld. Sortiere nach dem Nachnamen und bei gleichem Nachnamen nach dem Vornamen.\n\n```\nvorname | nachname | klasse\n--------+----------+-------\nLena    | Berg     | 7a\nAyla    | Demir    | 7b\nMara    | Hoff     | 8a\nTim     | Kraft    | 7a\nEli     | Nguyen   | 8a\nNoel    | Schwarz  | NULL\nJonas   | Vogel    | 7b\n```",
+          "task": "Zeige Vorname, Nachname und Klassenname aller Schülerinnen und Schüler. Wer keine Klasse hat, bleibt in der Liste, und beim Klassennamen steht ein leeres Feld. Sortiere nach dem Nachnamen und bei gleichem Nachnamen nach dem Vornamen.\n\n```\nvorname | nachname | klasse\n--------+----------+-------\nLena    | Berg     | 7a\nAyla    | Demir    | 7b\nMara    | Hoff     | 8a\nTim     | Kraft    | 7a\nEli     | Nguyen   | 8a\nNoel    | Schwarz  | NULL\nJonas   | Vogel    | 7b\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT s.vorname, s.nachname, k.name AS klasse\nFROM schueler AS s\nLEFT JOIN klasse AS k ON k.id = s.klasse_id\nORDER BY s.nachname, s.vorname\n",
           "hint": "Wer keine Klasse hat, bleibt in der Liste. Der Nachname bestimmt die Reihenfolge.",
           "requirements": [],
@@ -1924,13 +3350,80 @@
               ],
               "expected": "vorname | nachname | klasse\n--------+----------+-------\nLena    | Berg     | 7a\nAyla    | Demir    | 7b\nMara    | Hoff     | 8a\nTim     | Kraft    | 7a\nEli     | Nguyen   | 8a\nNoel    | Schwarz  | NULL\nJonas   | Vogel    | 7b\n\n7 Zeilen",
               "input": []
+            },
+            {
+              "setup": "schule\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"note\";\nDELETE FROM \"schueler\";\nDELETE FROM \"klasse\";\nDELETE FROM \"fach\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "vorname",
+                "nachname",
+                "klasse"
+              ],
+              "rows": [],
+              "expected": "vorname | nachname | klasse\n--------+----------+-------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "schule\nINSERT INTO \"fach\" (\"id\", \"name\") VALUES (4, 'Mathe Zusatz');\nINSERT INTO \"klasse\" (\"id\", \"name\", \"raum\") VALUES (4, '7a Zusatz', 'R12 Zusatz');\nINSERT INTO \"schueler\" (\"id\", \"vorname\", \"nachname\", \"klasse_id\", \"geburt\") VALUES (8, 'Lena Zusatz', 'Berg Zusatz', 1, '2012-04-03 Zusatz');\nINSERT INTO \"note\" (\"id\", \"schueler_id\", \"fach_id\", \"punkte\") VALUES (11, 1, 1, 12);",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "vorname",
+                "nachname",
+                "klasse"
+              ],
+              "rows": [
+                [
+                  "Lena",
+                  "Berg",
+                  "7a"
+                ],
+                [
+                  "Lena Zusatz",
+                  "Berg Zusatz",
+                  "7a"
+                ],
+                [
+                  "Ayla",
+                  "Demir",
+                  "7b"
+                ],
+                [
+                  "Mara",
+                  "Hoff",
+                  "8a"
+                ],
+                [
+                  "Tim",
+                  "Kraft",
+                  "7a"
+                ],
+                [
+                  "Eli",
+                  "Nguyen",
+                  "8a"
+                ],
+                [
+                  "Noel",
+                  "Schwarz",
+                  null
+                ],
+                [
+                  "Jonas",
+                  "Vogel",
+                  "7b"
+                ]
+              ],
+              "expected": "vorname     | nachname    | klasse\n------------+-------------+-------\nLena        | Berg        | 7a\nLena Zusatz | Berg Zusatz | 7a\nAyla        | Demir       | 7b\nMara        | Hoff        | 8a\nTim         | Kraft       | 7a\nEli         | Nguyen      | 8a\nNoel        | Schwarz     | NULL\nJonas       | Vogel       | 7b\n\n8 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Offene Bücher",
-          "task": "Zeige für jede noch nicht zurückgegebene Ausleihe den Lesernamen, den Buchtitel und den Namen des Autors.\n\n```\nleser | titel     | autor\n------+-----------+----------\nOmar  | Der Fluss | Anna Frei\nLea   | Moos      | Lea Soto\n```",
+          "task": "Zeige für jede noch nicht zurückgegebene Ausleihe den Lesernamen, den Buchtitel und den Namen des Autors.\n\n```\nleser | titel     | autor\n------+-----------+----------\nOmar  | Der Fluss | Anna Frei\nLea   | Moos      | Lea Soto\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT a.leser, b.titel, au.name AS autor\nFROM ausleihe AS a\nJOIN buch AS b ON b.id = a.buch_id\nJOIN autor AS au ON au.id = b.autor_id\nWHERE a.bis IS NULL\n",
           "hint": "Noch nicht zurück heißt: das Rückgabedatum ist ein leeres Feld.",
           "requirements": [],
@@ -1967,13 +3460,50 @@
               ],
               "expected": "leser | titel     | autor\n------+-----------+----------\nOmar  | Der Fluss | Anna Frei\nLea   | Moos      | Lea Soto\n\n2 Zeilen",
               "input": []
+            },
+            {
+              "setup": "bibliothek\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"ausleihe\";\nDELETE FROM \"buch\";\nDELETE FROM \"autor\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "leser",
+                "titel",
+                "autor"
+              ],
+              "rows": [],
+              "expected": "leser | titel | autor\n------+-------+------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "bibliothek\nUPDATE \"autor\" SET \"name\" = '' WHERE rowid = (SELECT rowid FROM \"autor\" LIMIT 1);\nUPDATE \"buch\" SET \"titel\" = '' WHERE rowid = (SELECT rowid FROM \"buch\" LIMIT 1);\nUPDATE \"ausleihe\" SET \"leser\" = '', \"von\" = '', \"bis\" = '' WHERE rowid = (SELECT rowid FROM \"ausleihe\" LIMIT 1);",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "leser",
+                "titel",
+                "autor"
+              ],
+              "rows": [
+                [
+                  "Omar",
+                  "",
+                  ""
+                ],
+                [
+                  "Lea",
+                  "Moos",
+                  "Lea Soto"
+                ]
+              ],
+              "expected": "leser | titel | autor\n------+-------+---------\nOmar  |       |\nLea   | Moos  | Lea Soto\n\n2 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Positionen mit Umsatz",
-          "task": "Zeige zu jeder Position die Bestellnummer, das Datum, den Artikelnamen und den Umsatz. Der Umsatz ist Menge mal Preis dieser einen Position.\n\n```\nbestellung | datum      | artikel  | umsatz\n-----------+------------+----------+-------\n1          | 2024-09-01 | Heft     | 6\n1          | 2024-09-01 | Stift    | 2\n2          | 2024-10-02 | Rucksack | 35\n3          | 2024-10-02 | Heft     | 20\n3          | 2024-10-02 | Lampe    | 12\n4          | 2024-11-11 | Stift    | 4\n```",
+          "task": "Zeige zu jeder Position die Bestellnummer, das Datum, den Artikelnamen und den Umsatz. Der Umsatz ist Menge mal Preis dieser einen Position.\n\n```\nbestellung | datum      | artikel  | umsatz\n-----------+------------+----------+-------\n1          | 2024-09-01 | Heft     | 6\n1          | 2024-09-01 | Stift    | 2\n2          | 2024-10-02 | Rucksack | 35\n3          | 2024-10-02 | Heft     | 20\n3          | 2024-10-02 | Lampe    | 12\n4          | 2024-11-11 | Stift    | 4\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT b.id AS bestellung, b.datum, a.name AS artikel, p.menge * a.preis AS umsatz\nFROM position AS p\nJOIN bestellung AS b ON b.id = p.bestellung_id\nJOIN artikel AS a ON a.id = p.artikel_id\n",
           "hint": "Jede Position bleibt eine eigene Zeile. Der Umsatz gehört nur zu dieser Zeile.",
           "requirements": [],
@@ -2037,13 +3567,84 @@
               ],
               "expected": "bestellung | datum      | artikel  | umsatz\n-----------+------------+----------+-------\n1          | 2024-09-01 | Heft     | 6\n1          | 2024-09-01 | Stift    | 2\n2          | 2024-10-02 | Rucksack | 35\n3          | 2024-10-02 | Heft     | 20\n3          | 2024-10-02 | Lampe    | 12\n4          | 2024-11-11 | Stift    | 4\n\n6 Zeilen",
               "input": []
+            },
+            {
+              "setup": "shop\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"position\";\nDELETE FROM \"bestellung\";\nDELETE FROM \"kunde\";\nDELETE FROM \"artikel\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "bestellung",
+                "datum",
+                "artikel",
+                "umsatz"
+              ],
+              "rows": [],
+              "expected": "bestellung | datum | artikel | umsatz\n-----------+-------+---------+-------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "shop\nINSERT INTO \"artikel\" (\"id\", \"name\", \"preis\", \"lager\") VALUES (5, 'Heft Zusatz', 2, 40);\nINSERT INTO \"kunde\" (\"id\", \"name\", \"stadt\") VALUES (5, 'Lena Berg Zusatz', 'Lage Zusatz');\nINSERT INTO \"bestellung\" (\"id\", \"kunde_id\", \"datum\") VALUES (5, 1, '2024-09-01 Zusatz');\nINSERT INTO \"position\" (\"id\", \"bestellung_id\", \"artikel_id\", \"menge\") VALUES (7, 1, 1, 3);",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "bestellung",
+                "datum",
+                "artikel",
+                "umsatz"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "2024-09-01",
+                  "Heft",
+                  "6"
+                ],
+                [
+                  "1",
+                  "2024-09-01",
+                  "Stift",
+                  "2"
+                ],
+                [
+                  "2",
+                  "2024-10-02",
+                  "Rucksack",
+                  "35"
+                ],
+                [
+                  "3",
+                  "2024-10-02",
+                  "Heft",
+                  "20"
+                ],
+                [
+                  "3",
+                  "2024-10-02",
+                  "Lampe",
+                  "12"
+                ],
+                [
+                  "4",
+                  "2024-11-11",
+                  "Stift",
+                  "4"
+                ],
+                [
+                  "1",
+                  "2024-09-01",
+                  "Heft",
+                  "6"
+                ]
+              ],
+              "expected": "bestellung | datum      | artikel  | umsatz\n-----------+------------+----------+-------\n1          | 2024-09-01 | Heft     | 6\n1          | 2024-09-01 | Stift    | 2\n2          | 2024-10-02 | Rucksack | 35\n3          | 2024-10-02 | Heft     | 20\n3          | 2024-10-02 | Lampe    | 12\n4          | 2024-11-11 | Stift    | 4\n1          | 2024-09-01 | Heft     | 6\n\n7 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Spielbericht",
-          "task": "Zeige zu jedem Spiel den Heimnamen, den Gastnamen, die Heimtore, die Gasttore und die Differenz aus Heimtore minus Gasttore.\n\n```\nheim         | gast         | heim_tore | gast_tore | differenz\n-------------+--------------+-----------+-----------+----------\nFC Lage      | SC Bielefeld | 2         | 1         | 1\nTuS Herford  | FC Lage      | 0         | 0         | 0\nSC Bielefeld | TuS Herford  | 3         | 2         | 1\nFC Lage      | TuS Herford  | 1         | 4         | -3\n```",
+          "task": "Zeige zu jedem Spiel den Heimnamen, den Gastnamen, die Heimtore, die Gasttore und die Differenz aus Heimtore minus Gasttore.\n\n```\nheim         | gast         | heim_tore | gast_tore | differenz\n-------------+--------------+-----------+-----------+----------\nFC Lage      | SC Bielefeld | 2         | 1         | 1\nTuS Herford  | FC Lage      | 0         | 0         | 0\nSC Bielefeld | TuS Herford  | 3         | 2         | 1\nFC Lage      | TuS Herford  | 1         | 4         | -3\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT h.name AS heim, g.name AS gast, s.heim_tore, s.gast_tore,\n       s.heim_tore - s.gast_tore AS differenz\nFROM spiel AS s\nJOIN verein AS h ON h.id = s.heim_id\nJOIN verein AS g ON g.id = s.gast_id\n",
           "hint": "Jedes Spiel hat zwei Vereine. Die Differenz darf auch unter 0 liegen.",
           "requirements": [],
@@ -2100,13 +3701,79 @@
               ],
               "expected": "heim         | gast         | heim_tore | gast_tore | differenz\n-------------+--------------+-----------+-----------+----------\nFC Lage      | SC Bielefeld | 2         | 1         | 1\nTuS Herford  | FC Lage      | 0         | 0         | 0\nSC Bielefeld | TuS Herford  | 3         | 2         | 1\nFC Lage      | TuS Herford  | 1         | 4         | -3\n\n4 Zeilen",
               "input": []
+            },
+            {
+              "setup": "fussball\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"spieler\";\nDELETE FROM \"spiel\";\nDELETE FROM \"verein\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "heim",
+                "gast",
+                "heim_tore",
+                "gast_tore",
+                "differenz"
+              ],
+              "rows": [],
+              "expected": "heim | gast | heim_tore | gast_tore | differenz\n-----+------+-----------+-----------+----------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "fussball\nINSERT INTO \"verein\" (\"id\", \"name\", \"stadt\") VALUES (4, 'FC Lage Zusatz', 'Lage Zusatz');\nINSERT INTO \"spiel\" (\"id\", \"heim_id\", \"gast_id\", \"heim_tore\", \"gast_tore\", \"datum\") VALUES (5, 1, 2, 2, 1, '2024-08-10 Zusatz');\nINSERT INTO \"spieler\" (\"id\", \"name\", \"verein_id\", \"position\", \"tore\") VALUES (7, 'Mara Hoff Zusatz', 1, 'Sturm Zusatz', 7);",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "heim",
+                "gast",
+                "heim_tore",
+                "gast_tore",
+                "differenz"
+              ],
+              "rows": [
+                [
+                  "FC Lage",
+                  "SC Bielefeld",
+                  "2",
+                  "1",
+                  "1"
+                ],
+                [
+                  "TuS Herford",
+                  "FC Lage",
+                  "0",
+                  "0",
+                  "0"
+                ],
+                [
+                  "SC Bielefeld",
+                  "TuS Herford",
+                  "3",
+                  "2",
+                  "1"
+                ],
+                [
+                  "FC Lage",
+                  "TuS Herford",
+                  "1",
+                  "4",
+                  "-3"
+                ],
+                [
+                  "FC Lage",
+                  "SC Bielefeld",
+                  "2",
+                  "1",
+                  "1"
+                ]
+              ],
+              "expected": "heim         | gast         | heim_tore | gast_tore | differenz\n-------------+--------------+-----------+-----------+----------\nFC Lage      | SC Bielefeld | 2         | 1         | 1\nTuS Herford  | FC Lage      | 0         | 0         | 0\nSC Bielefeld | TuS Herford  | 3         | 2         | 1\nFC Lage      | TuS Herford  | 1         | 4         | -3\nFC Lage      | SC Bielefeld | 2         | 1         | 1\n\n5 Zeilen",
+              "input": []
             }
           ],
           "compare": "set"
         },
         {
           "title": "Punkte je Klasse",
-          "task": "Zeige zu jeder Klasse den Namen, die Summe der Punkte und die Anzahl der Noten.\n\n```\nklasse | punkte | anzahl\n-------+--------+-------\n7a     | 45     | 4\n7b     | 31     | 3\n8a     | 32     | 3\n```",
+          "task": "Zeige zu jeder Klasse den Namen, die Summe der Punkte und die Anzahl der Noten.\n\n```\nklasse | punkte | anzahl\n-------+--------+-------\n7a     | 45     | 4\n7b     | 31     | 3\n8a     | 32     | 3\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT k.name AS klasse, SUM(n.punkte) AS punkte, COUNT(n.id) AS anzahl\nFROM klasse AS k\nJOIN schueler AS s ON s.klasse_id = k.id\nJOIN note AS n ON n.schueler_id = s.id\nGROUP BY k.id\n",
           "hint": "Jede Note zählt einzeln mit, auch wenn eine Person mehrere Noten hat.",
           "requirements": [],
@@ -2147,6 +3814,48 @@
                 ]
               ],
               "expected": "klasse | punkte | anzahl\n-------+--------+-------\n7a     | 45     | 4\n7b     | 31     | 3\n8a     | 32     | 3\n\n3 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "schule\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"note\";\nDELETE FROM \"schueler\";\nDELETE FROM \"klasse\";\nDELETE FROM \"fach\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "klasse",
+                "punkte",
+                "anzahl"
+              ],
+              "rows": [],
+              "expected": "klasse | punkte | anzahl\n-------+--------+-------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "schule\nINSERT INTO \"fach\" (\"id\", \"name\") VALUES (4, 'Mathe Zusatz');\nINSERT INTO \"klasse\" (\"id\", \"name\", \"raum\") VALUES (4, '7a Zusatz', 'R12 Zusatz');\nINSERT INTO \"schueler\" (\"id\", \"vorname\", \"nachname\", \"klasse_id\", \"geburt\") VALUES (8, 'Lena Zusatz', 'Berg Zusatz', 1, '2012-04-03 Zusatz');\nINSERT INTO \"note\" (\"id\", \"schueler_id\", \"fach_id\", \"punkte\") VALUES (11, 1, 1, 12);",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "klasse",
+                "punkte",
+                "anzahl"
+              ],
+              "rows": [
+                [
+                  "7a",
+                  "57",
+                  "5"
+                ],
+                [
+                  "7b",
+                  "31",
+                  "3"
+                ],
+                [
+                  "8a",
+                  "32",
+                  "3"
+                ]
+              ],
+              "expected": "klasse | punkte | anzahl\n-------+--------+-------\n7a     | 57     | 5\n7b     | 31     | 3\n8a     | 32     | 3\n\n3 Zeilen",
               "input": []
             }
           ],

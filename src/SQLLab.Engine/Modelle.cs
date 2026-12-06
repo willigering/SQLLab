@@ -64,6 +64,10 @@ public sealed class Testfall
     [JsonPropertyName("rows")] public List<List<string?>> Zeilen { get; set; } = new();
     /// <summary>true = die Prüf-Abfrage muss von der Datenbank abgelehnt werden.</summary>
     [JsonPropertyName("expectError")] public bool ErwarteFehler { get; set; }
+    /// <summary>true = INTEGER, REAL, TEXT, BLOB und NULL müssen übereinstimmen, nicht nur der angezeigte Text.</summary>
+    [JsonPropertyName("strictTypes")] public bool TypenStreng { get; set; }
+    /// <summary>Erwartete Speicherklassen je Zelle: null, integer, real, text, blob. Leer = nicht vorgegeben.</summary>
+    [JsonPropertyName("types")] public List<List<string>> Typen { get; set; } = new();
 }
 
 /// <summary>Ein Regex, der im Code (ohne Kommentare) vorkommen muss, z. B. "\bfor\s*\(".</summary>

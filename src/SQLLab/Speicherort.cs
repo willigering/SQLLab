@@ -20,8 +20,15 @@ public static class Speicherort
     public static string StandardOrdnerUeberschrieben { get; set; }
 
     // Ordnername bleibt bewusst „SQLLab“ (alter App-Name), damit gespeicherter Fortschritt erhalten bleibt.
-    public static string StandardOrdner => StandardOrdnerUeberschrieben
-        ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SQLLab");
+    // SQLLAB_DATEN lenkt nur diesen Start um und ändert keine vorhandene Installation.
+    public static string StandardOrdner => StandardOrdnerUeberschrieben ?? DatenordnerAusUmgebung();
+
+    static string DatenordnerAusUmgebung()
+    {
+        string env = Environment.GetEnvironmentVariable("SQLLAB_DATEN");
+        if (!string.IsNullOrWhiteSpace(env)) return env.Trim();
+        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SQLLab");
+    }
     public static string ZeigerDatei => Path.Combine(StandardOrdner, "speicherort.json");
 
     sealed class Zeiger { public string Ordner { get; set; } }
