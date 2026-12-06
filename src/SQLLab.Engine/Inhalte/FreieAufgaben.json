@@ -1,0 +1,2158 @@
+{
+  "levels": [
+    {
+      "id": "leicht",
+      "title": "Leicht",
+      "description": "Lesen, filtern, sortieren und zählen.",
+      "exercises": [
+        {
+          "title": "Vornamen",
+          "task": "Zeige die Vornamen aller Schülerinnen und Schüler.\n\n```\nvorname\n-------\nLena\nTim\nAyla\nJonas\nMara\nEli\nNoel\n```",
+          "solution": "SELECT vorname\nFROM schueler\n",
+          "hint": "Nur die Vornamen, die Nachnamen bleiben draußen.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT s.vorname\nFROM schueler AS s\n"
+          ],
+          "wrong": [
+            "SELECT nachname\nFROM schueler\n"
+          ],
+          "topic": "Lesen",
+          "id": "fl1",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "schule",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "vorname"
+              ],
+              "rows": [
+                [
+                  "Lena"
+                ],
+                [
+                  "Tim"
+                ],
+                [
+                  "Ayla"
+                ],
+                [
+                  "Jonas"
+                ],
+                [
+                  "Mara"
+                ],
+                [
+                  "Eli"
+                ],
+                [
+                  "Noel"
+                ]
+              ],
+              "expected": "vorname\n-------\nLena\nTim\nAyla\nJonas\nMara\nEli\nNoel\n\n7 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Kunden aus Bielefeld",
+          "task": "Zeige die Namen aller Kunden aus Bielefeld.\n\n```\nname\n---------\nTim Kraft\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT name\nFROM kunde\nWHERE stadt = 'Bielefeld'\n",
+          "hint": "Es zählt nur die Stadt Bielefeld.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT name\nFROM kunde\nWHERE stadt IN ('Bielefeld')\n"
+          ],
+          "wrong": [
+            "SELECT name\nFROM kunde\nWHERE stadt = 'Lage'\n"
+          ],
+          "topic": "Filtern",
+          "id": "fl2",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "shop",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name"
+              ],
+              "rows": [
+                [
+                  "Tim Kraft"
+                ]
+              ],
+              "expected": "name\n---------\nTim Kraft\n\n1 Zeile",
+              "input": []
+            },
+            {
+              "setup": "shop\nINSERT INTO kunde (id, name, stadt) VALUES (5, 'Mia Kurz', 'Bielefeld');",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name"
+              ],
+              "rows": [
+                [
+                  "Tim Kraft"
+                ],
+                [
+                  "Mia Kurz"
+                ]
+              ],
+              "expected": "name\n---------\nTim Kraft\nMia Kurz\n\n2 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Leeres Lager",
+          "task": "Zeige Name und Preis aller Artikel mit Lagerbestand 0.\n\n```\nname  | preis\n------+------\nLampe | 12\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT name, preis\nFROM artikel\nWHERE lager = 0\n",
+          "hint": "Bestand 0 heißt: kein Stück mehr da.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT a.name, a.preis\nFROM artikel AS a\nWHERE a.lager = 0\n"
+          ],
+          "wrong": [
+            "SELECT name, preis\nFROM artikel\nWHERE lager > 0\n"
+          ],
+          "topic": "Filtern",
+          "id": "fl3",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "shop",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name",
+                "preis"
+              ],
+              "rows": [
+                [
+                  "Lampe",
+                  "12"
+                ]
+              ],
+              "expected": "name  | preis\n------+------\nLampe | 12\n\n1 Zeile",
+              "input": []
+            },
+            {
+              "setup": "shop\nINSERT INTO artikel (id, name, preis, lager) VALUES (5, 'Mappe', 4, 0);",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name",
+                "preis"
+              ],
+              "rows": [
+                [
+                  "Lampe",
+                  "12"
+                ],
+                [
+                  "Mappe",
+                  "4"
+                ]
+              ],
+              "expected": "name  | preis\n------+------\nLampe | 12\nMappe | 4\n\n2 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Viele Tore",
+          "task": "Zeige Name und Tore aller Spieler mit mehr als 3 Toren.\n\n```\nname         | tore\n-------------+-----\nMara Hoff    | 7\nNoel Schwarz | 5\nAyla Demir   | 4\n```",
+          "solution": "SELECT name, tore\nFROM spieler\nWHERE tore > 3\n",
+          "hint": "Genau 3 Tore reichen nicht, es müssen mehr sein.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT s.name, s.tore\nFROM spieler AS s\nWHERE s.tore >= 4\n"
+          ],
+          "wrong": [
+            "SELECT name, tore\nFROM spieler\nWHERE tore > 4\n"
+          ],
+          "topic": "Filtern",
+          "id": "fl4",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "fussball",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name",
+                "tore"
+              ],
+              "rows": [
+                [
+                  "Mara Hoff",
+                  "7"
+                ],
+                [
+                  "Noel Schwarz",
+                  "5"
+                ],
+                [
+                  "Ayla Demir",
+                  "4"
+                ]
+              ],
+              "expected": "name         | tore\n-------------+-----\nMara Hoff    | 7\nNoel Schwarz | 5\nAyla Demir   | 4\n\n3 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Ältere Bücher",
+          "task": "Zeige Titel und Jahr aller Bücher, die vor 2018 erschienen sind.\n\n```\ntitel      | jahr\n-----------+-----\nKiebitz    | 2015\nOhne Namen | 2010\n```",
+          "solution": "SELECT titel, jahr\nFROM buch\nWHERE jahr < 2018\n",
+          "hint": "Das Jahr 2018 selbst gehört nicht mehr dazu.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT titel, jahr\nFROM buch\nWHERE jahr <= 2017\n"
+          ],
+          "wrong": [
+            "SELECT titel, jahr\nFROM buch\nWHERE jahr <= 2018\n"
+          ],
+          "topic": "Filtern",
+          "id": "fl5",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "bibliothek",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "titel",
+                "jahr"
+              ],
+              "rows": [
+                [
+                  "Kiebitz",
+                  "2015"
+                ],
+                [
+                  "Ohne Namen",
+                  "2010"
+                ]
+              ],
+              "expected": "titel      | jahr\n-----------+-----\nKiebitz    | 2015\nOhne Namen | 2010\n\n2 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Klassenräume",
+          "task": "Zeige Name und Raum aller Klassen.\n\n```\nname | raum\n-----+-----\n7a   | R12\n7b   | R14\n8a   | R21\n```",
+          "solution": "SELECT name, raum\nFROM klasse\n",
+          "hint": "Zu jeder Klasse gehören Name und Raum.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT k.name, k.raum\nFROM klasse AS k\n"
+          ],
+          "wrong": [
+            "SELECT name, id AS raum\nFROM klasse\n"
+          ],
+          "topic": "Lesen",
+          "id": "fl6",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "schule",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name",
+                "raum"
+              ],
+              "rows": [
+                [
+                  "7a",
+                  "R12"
+                ],
+                [
+                  "7b",
+                  "R14"
+                ],
+                [
+                  "8a",
+                  "R21"
+                ]
+              ],
+              "expected": "name | raum\n-----+-----\n7a   | R12\n7b   | R14\n8a   | R21\n\n3 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Schwache Noten",
+          "task": "Zeige die Schülernummer und die Punkte aller Noten unter 10.\n\n```\nschueler_id | punkte\n------------+-------\n2           | 8\n4           | 6\n6           | 9\n```",
+          "solution": "SELECT schueler_id, punkte\nFROM note\nWHERE punkte < 10\n",
+          "hint": "10 Punkte gehören nicht dazu, nur weniger.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT n.schueler_id, n.punkte\nFROM note AS n\nWHERE n.punkte <= 9\n"
+          ],
+          "wrong": [
+            "SELECT schueler_id, punkte\nFROM note\nWHERE punkte <= 10\n"
+          ],
+          "topic": "Filtern",
+          "id": "fl7",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "schule",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "schueler_id",
+                "punkte"
+              ],
+              "rows": [
+                [
+                  "2",
+                  "8"
+                ],
+                [
+                  "4",
+                  "6"
+                ],
+                [
+                  "6",
+                  "9"
+                ]
+              ],
+              "expected": "schueler_id | punkte\n------------+-------\n2           | 8\n4           | 6\n6           | 9\n\n3 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Vereine aus Herford",
+          "task": "Zeige die Namen aller Vereine aus Herford.\n\n```\nname\n-----------\nTuS Herford\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT name\nFROM verein\nWHERE stadt = 'Herford'\n",
+          "hint": "Es zählt nur die Stadt Herford.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT v.name\nFROM verein AS v\nWHERE v.stadt = 'Herford'\n"
+          ],
+          "wrong": [
+            "SELECT name\nFROM verein\nWHERE stadt = 'Lage'\n"
+          ],
+          "topic": "Filtern",
+          "id": "fl8",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "fussball",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name"
+              ],
+              "rows": [
+                [
+                  "TuS Herford"
+                ]
+              ],
+              "expected": "name\n-----------\nTuS Herford\n\n1 Zeile",
+              "input": []
+            },
+            {
+              "setup": "fussball\nINSERT INTO verein (id, name, stadt) VALUES (4, 'SV Enger', 'Herford');",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name"
+              ],
+              "rows": [
+                [
+                  "TuS Herford"
+                ],
+                [
+                  "SV Enger"
+                ]
+              ],
+              "expected": "name\n-----------\nTuS Herford\nSV Enger\n\n2 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Offene Ausleihen",
+          "task": "Zeige den Lesernamen und die Buchnummer aller Ausleihen, die noch nicht zurück sind.\n\n```\nleser | buch_id\n------+--------\nOmar  | 1\nLea   | 5\n```",
+          "solution": "SELECT leser, buch_id\nFROM ausleihe\nWHERE bis IS NULL\n",
+          "hint": "Noch nicht zurück: das Rückgabedatum ist ein leeres Feld.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT a.leser, a.buch_id\nFROM ausleihe AS a\nWHERE a.bis IS NULL\n"
+          ],
+          "wrong": [
+            "SELECT leser, buch_id\nFROM ausleihe\nWHERE bis IS NOT NULL\n"
+          ],
+          "topic": "Filtern",
+          "id": "fl9",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "bibliothek",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "leser",
+                "buch_id"
+              ],
+              "rows": [
+                [
+                  "Omar",
+                  "1"
+                ],
+                [
+                  "Lea",
+                  "5"
+                ]
+              ],
+              "expected": "leser | buch_id\n------+--------\nOmar  | 1\nLea   | 5\n\n2 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Die drei kürzesten Bücher",
+          "task": "Zeige Titel und Seitenzahl der drei kürzesten Bücher. Das kürzeste Buch steht zuerst.\n\n```\ntitel      | seiten\n-----------+-------\nOhne Namen | 90\nSalz       | 150\nNachtzug   | 180\n```",
+          "solution": "SELECT titel, seiten\nFROM buch\nORDER BY seiten, titel\nLIMIT 3\n",
+          "hint": "Die kleinste Seitenzahl steht in der ersten Zeile, und es bleiben genau drei Bücher.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT titel, seiten\nFROM buch\nORDER BY seiten ASC, id ASC\nLIMIT 3\n"
+          ],
+          "wrong": [
+            "SELECT titel, seiten\nFROM buch\nLIMIT 3\n"
+          ],
+          "topic": "Sortieren",
+          "id": "fl10",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "bibliothek",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "titel",
+                "seiten"
+              ],
+              "rows": [
+                [
+                  "Ohne Namen",
+                  "90"
+                ],
+                [
+                  "Salz",
+                  "150"
+                ],
+                [
+                  "Nachtzug",
+                  "180"
+                ]
+              ],
+              "expected": "titel      | seiten\n-----------+-------\nOhne Namen | 90\nSalz       | 150\nNachtzug   | 180\n\n3 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Fächer",
+          "task": "Zeige die Namen aller Fächer.\n\n```\nname\n-------\nMathe\nDeutsch\nSport\n```",
+          "solution": "SELECT name\nFROM fach\n",
+          "hint": "Es genügt der Name, die Nummer bleibt draußen.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT f.name\nFROM fach AS f\n"
+          ],
+          "wrong": [
+            "SELECT name\nFROM klasse\n"
+          ],
+          "topic": "Lesen",
+          "id": "fl11",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "schule",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name"
+              ],
+              "rows": [
+                [
+                  "Mathe"
+                ],
+                [
+                  "Deutsch"
+                ],
+                [
+                  "Sport"
+                ]
+              ],
+              "expected": "name\n-------\nMathe\nDeutsch\nSport\n\n3 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Schüler der 8a",
+          "task": "Zeige Vorname und Nachname aller Schülerinnen und Schüler der Klasse 8a.\n\n```\nvorname | nachname\n--------+---------\nMara    | Hoff\nEli     | Nguyen\n```",
+          "solution": "SELECT vorname, nachname\nFROM schueler\nWHERE klasse_id = 3\n",
+          "hint": "Die Klasse 8a hat die Nummer 3.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT vorname, nachname\nFROM schueler\nWHERE klasse_id = (SELECT id FROM klasse WHERE name = '8a')\n"
+          ],
+          "wrong": [
+            "SELECT vorname, nachname\nFROM schueler\nWHERE klasse_id = 1\n"
+          ],
+          "topic": "Filtern",
+          "id": "fl12",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "schule",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "vorname",
+                "nachname"
+              ],
+              "rows": [
+                [
+                  "Mara",
+                  "Hoff"
+                ],
+                [
+                  "Eli",
+                  "Nguyen"
+                ]
+              ],
+              "expected": "vorname | nachname\n--------+---------\nMara    | Hoff\nEli     | Nguyen\n\n2 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Preise absteigend",
+          "task": "Zeige Name und Preis aller Artikel. Der teuerste Artikel steht zuerst.\n\n```\nname     | preis\n---------+------\nRucksack | 35\nLampe    | 12\nHeft     | 2\nStift    | 1\n```",
+          "solution": "SELECT name, preis\nFROM artikel\nORDER BY preis DESC, name\n",
+          "hint": "Der höchste Preis steht in der ersten Zeile, der kleinste in der letzten.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT name, preis\nFROM artikel\nORDER BY preis DESC, id\n"
+          ],
+          "wrong": [
+            "SELECT name, preis\nFROM artikel\n"
+          ],
+          "topic": "Sortieren",
+          "id": "fl13",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "shop",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "name",
+                "preis"
+              ],
+              "rows": [
+                [
+                  "Rucksack",
+                  "35"
+                ],
+                [
+                  "Lampe",
+                  "12"
+                ],
+                [
+                  "Heft",
+                  "2"
+                ],
+                [
+                  "Stift",
+                  "1"
+                ]
+              ],
+              "expected": "name     | preis\n---------+------\nRucksack | 35\nLampe    | 12\nHeft     | 2\nStift    | 1\n\n4 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Leser alphabetisch",
+          "task": "Zeige alle Leserinnen und Leser alphabetisch. Jeder Name kommt nur einmal vor.\n\n```\nleser\n-----\nLea\nMira\nOmar\n```",
+          "solution": "SELECT DISTINCT leser\nFROM ausleihe\nORDER BY leser\n",
+          "hint": "Wiederholte Namen werden zu einer Zeile, und A steht oben.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT leser\nFROM ausleihe\nGROUP BY leser\nORDER BY leser\n"
+          ],
+          "wrong": [
+            "SELECT DISTINCT leser\nFROM ausleihe\n"
+          ],
+          "topic": "Sortieren",
+          "id": "fl14",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "bibliothek",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "leser"
+              ],
+              "rows": [
+                [
+                  "Lea"
+                ],
+                [
+                  "Mira"
+                ],
+                [
+                  "Omar"
+                ]
+              ],
+              "expected": "leser\n-----\nLea\nMira\nOmar\n\n3 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        }
+      ]
+    },
+    {
+      "id": "mittel",
+      "title": "Mittel",
+      "description": "Gruppen, Verbindungen und Unterabfragen.",
+      "exercises": [
+        {
+          "title": "Schüler je Klasse",
+          "task": "Zeige zu jeder Klasse den Namen und die Anzahl der Schülerinnen und Schüler.\n\n```\nklasse | anzahl\n-------+-------\n7a     | 2\n7b     | 2\n8a     | 2\n```",
+          "solution": "SELECT k.name AS klasse, COUNT(*) AS anzahl\nFROM klasse AS k\nJOIN schueler AS s ON s.klasse_id = k.id\nGROUP BY k.id\n",
+          "hint": "Jede der drei Klassen kommt einmal vor. Wer keine Klasse hat, zählt hier nicht mit.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT k.name AS klasse, COUNT(s.id) AS anzahl\nFROM klasse AS k\nJOIN schueler AS s ON s.klasse_id = k.id\nGROUP BY k.name\n"
+          ],
+          "wrong": [
+            "SELECT k.name AS klasse, COUNT(*) AS anzahl\nFROM schueler AS s\nLEFT JOIN klasse AS k ON k.id = s.klasse_id\nGROUP BY k.id\n"
+          ],
+          "topic": "Gruppen",
+          "id": "fm1",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "schule",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "klasse",
+                "anzahl"
+              ],
+              "rows": [
+                [
+                  "7a",
+                  "2"
+                ],
+                [
+                  "7b",
+                  "2"
+                ],
+                [
+                  "8a",
+                  "2"
+                ]
+              ],
+              "expected": "klasse | anzahl\n-------+-------\n7a     | 2\n7b     | 2\n8a     | 2\n\n3 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Bücher je Autor",
+          "task": "Zeige zu jedem Autor den Namen und die Anzahl seiner Bücher.\n\n```\nautor     | anzahl\n----------+-------\nAnna Frei | 2\nKurt Holm | 2\nLea Soto  | 1\n```",
+          "solution": "SELECT a.name AS autor, COUNT(b.id) AS anzahl\nFROM autor AS a\nJOIN buch AS b ON b.autor_id = a.id\nGROUP BY a.id\n",
+          "hint": "Jeder Autor hat mindestens ein Buch. Das Buch ohne Autor gehört in keine Autorzeile.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT a.name AS autor, COUNT(*) AS anzahl\nFROM autor AS a\nJOIN buch AS b ON b.autor_id = a.id\nGROUP BY a.name\n"
+          ],
+          "wrong": [
+            "SELECT a.name AS autor, COUNT(b.id) AS anzahl\nFROM buch AS b\nLEFT JOIN autor AS a ON a.id = b.autor_id\nGROUP BY a.id\n"
+          ],
+          "topic": "Gruppen",
+          "id": "fm2",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "bibliothek",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "autor",
+                "anzahl"
+              ],
+              "rows": [
+                [
+                  "Anna Frei",
+                  "2"
+                ],
+                [
+                  "Kurt Holm",
+                  "2"
+                ],
+                [
+                  "Lea Soto",
+                  "1"
+                ]
+              ],
+              "expected": "autor     | anzahl\n----------+-------\nAnna Frei | 2\nKurt Holm | 2\nLea Soto  | 1\n\n3 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Umsatz je Bestellung",
+          "task": "Zeige zu jeder Bestellung die Nummer und den Umsatz. Der Umsatz ist die Summe aus Menge mal Preis aller Positionen dieser Bestellung.\n\n```\nbestellung | umsatz\n-----------+-------\n1          | 8\n2          | 35\n3          | 32\n4          | 4\n```",
+          "solution": "SELECT p.bestellung_id AS bestellung, SUM(p.menge * a.preis) AS umsatz\nFROM position AS p\nJOIN artikel AS a ON a.id = p.artikel_id\nGROUP BY p.bestellung_id\n",
+          "hint": "Vier Bestellungen ergeben vier Zeilen. Menge und Preis werden malgenommen und je Bestellung zusammengezählt.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT bestellung_id AS bestellung, SUM(menge * preis) AS umsatz\nFROM position\nJOIN artikel ON artikel.id = position.artikel_id\nGROUP BY bestellung\n"
+          ],
+          "wrong": [
+            "SELECT p.bestellung_id AS bestellung, SUM(p.menge) AS umsatz\nFROM position AS p\nJOIN artikel AS a ON a.id = p.artikel_id\nGROUP BY p.bestellung_id\n"
+          ],
+          "topic": "Gruppen",
+          "id": "fm3",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "shop",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "bestellung",
+                "umsatz"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "8"
+                ],
+                [
+                  "2",
+                  "35"
+                ],
+                [
+                  "3",
+                  "32"
+                ],
+                [
+                  "4",
+                  "4"
+                ]
+              ],
+              "expected": "bestellung | umsatz\n-----------+-------\n1          | 8\n2          | 35\n3          | 32\n4          | 4\n\n4 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Kunden ohne Bestellung",
+          "task": "Zeige die Namen aller Kunden, die noch nichts bestellt haben.\n\n```\nname\n-----------\nJonas Vogel\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT name\nFROM kunde\nWHERE id NOT IN (SELECT kunde_id FROM bestellung)\n",
+          "hint": "Gesucht sind die Kunden, zu denen keine Bestellung gehört.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT k.name\nFROM kunde AS k\nLEFT JOIN bestellung AS b ON b.kunde_id = k.id\nWHERE b.id IS NULL\n",
+            "SELECT name\nFROM kunde\nWHERE NOT EXISTS (\n  SELECT 1\n  FROM bestellung\n  WHERE bestellung.kunde_id = kunde.id\n)\n"
+          ],
+          "wrong": [
+            "SELECT k.name\nFROM kunde AS k\nJOIN bestellung AS b ON b.kunde_id = k.id\nWHERE b.id IS NULL\n"
+          ],
+          "topic": "Unterabfrage",
+          "id": "fm4",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "shop",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name"
+              ],
+              "rows": [
+                [
+                  "Jonas Vogel"
+                ]
+              ],
+              "expected": "name\n-----------\nJonas Vogel\n\n1 Zeile",
+              "input": []
+            },
+            {
+              "setup": "shop\nINSERT INTO kunde (id, name, stadt) VALUES (5, 'Mia Kurz', 'Lage');",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name"
+              ],
+              "rows": [
+                [
+                  "Jonas Vogel"
+                ],
+                [
+                  "Mia Kurz"
+                ]
+              ],
+              "expected": "name\n-----------\nJonas Vogel\nMia Kurz\n\n2 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Spiele des FC Lage",
+          "task": "Zeige Datum, Heimverein, Gastverein, Heimtore und Gasttore aller Spiele, in denen der FC Lage mitspielt, als Heim oder als Gast.\n\n```\ndatum      | heim        | gast         | heim_tore | gast_tore\n-----------+-------------+--------------+-----------+----------\n2024-08-10 | FC Lage     | SC Bielefeld | 2         | 1\n2024-08-17 | TuS Herford | FC Lage      | 0         | 0\n2024-09-01 | FC Lage     | TuS Herford  | 1         | 4\n```",
+          "solution": "SELECT s.datum, h.name AS heim, g.name AS gast, s.heim_tore, s.gast_tore\nFROM spiel AS s\nJOIN verein AS h ON h.id = s.heim_id\nJOIN verein AS g ON g.id = s.gast_id\nWHERE s.heim_id = 1 OR s.gast_id = 1\n",
+          "hint": "Der FC Lage spielt dreimal mit, einmal nur als Gast. Beide Vereinsnamen gehören in die Zeile.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT s.datum, h.name AS heim, g.name AS gast, s.heim_tore, s.gast_tore\nFROM spiel AS s\nJOIN verein AS h ON h.id = s.heim_id\nJOIN verein AS g ON g.id = s.gast_id\nWHERE h.name = 'FC Lage'\nUNION\nSELECT s.datum, h.name AS heim, g.name AS gast, s.heim_tore, s.gast_tore\nFROM spiel AS s\nJOIN verein AS h ON h.id = s.heim_id\nJOIN verein AS g ON g.id = s.gast_id\nWHERE g.name = 'FC Lage'\n"
+          ],
+          "wrong": [
+            "SELECT s.datum, h.name AS heim, g.name AS gast, s.heim_tore, s.gast_tore\nFROM spiel AS s\nJOIN verein AS h ON h.id = s.heim_id\nJOIN verein AS g ON g.id = s.gast_id\nWHERE s.heim_id = 1\n"
+          ],
+          "topic": "Verbinden",
+          "id": "fm5",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "fussball",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "datum",
+                "heim",
+                "gast",
+                "heim_tore",
+                "gast_tore"
+              ],
+              "rows": [
+                [
+                  "2024-08-10",
+                  "FC Lage",
+                  "SC Bielefeld",
+                  "2",
+                  "1"
+                ],
+                [
+                  "2024-08-17",
+                  "TuS Herford",
+                  "FC Lage",
+                  "0",
+                  "0"
+                ],
+                [
+                  "2024-09-01",
+                  "FC Lage",
+                  "TuS Herford",
+                  "1",
+                  "4"
+                ]
+              ],
+              "expected": "datum      | heim        | gast         | heim_tore | gast_tore\n-----------+-------------+--------------+-----------+----------\n2024-08-10 | FC Lage     | SC Bielefeld | 2         | 1\n2024-08-17 | TuS Herford | FC Lage      | 0         | 0\n2024-09-01 | FC Lage     | TuS Herford  | 1         | 4\n\n3 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Buch und Autor",
+          "task": "Zeige zu jedem Buch den Titel und den Autorennamen. Fehlt der Autor, bleibt der Name ein leeres Feld.\n\n```\ntitel      | autor\n-----------+----------\nDer Fluss  | Anna Frei\nNachtzug   | Anna Frei\nKiebitz    | Kurt Holm\nSalz       | Kurt Holm\nMoos       | Lea Soto\nOhne Namen | NULL\n```",
+          "solution": "SELECT b.titel, a.name AS autor\nFROM buch AS b\nLEFT JOIN autor AS a ON a.id = b.autor_id\n",
+          "hint": "Ein Buch hat keinen Autor. Diese Zeile darf nicht verschwinden.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT buch.titel, autor.name AS autor\nFROM buch\nLEFT JOIN autor ON autor.id = buch.autor_id\n"
+          ],
+          "wrong": [
+            "SELECT b.titel, a.name AS autor\nFROM buch AS b\nJOIN autor AS a ON a.id = b.autor_id\n"
+          ],
+          "topic": "Verbinden",
+          "id": "fm6",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "bibliothek",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "titel",
+                "autor"
+              ],
+              "rows": [
+                [
+                  "Der Fluss",
+                  "Anna Frei"
+                ],
+                [
+                  "Nachtzug",
+                  "Anna Frei"
+                ],
+                [
+                  "Kiebitz",
+                  "Kurt Holm"
+                ],
+                [
+                  "Salz",
+                  "Kurt Holm"
+                ],
+                [
+                  "Moos",
+                  "Lea Soto"
+                ],
+                [
+                  "Ohne Namen",
+                  null
+                ]
+              ],
+              "expected": "titel      | autor\n-----------+----------\nDer Fluss  | Anna Frei\nNachtzug   | Anna Frei\nKiebitz    | Kurt Holm\nSalz       | Kurt Holm\nMoos       | Lea Soto\nOhne Namen | NULL\n\n6 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Spieler und Verein",
+          "task": "Zeige zu jedem Spieler den Namen und den Vereinsnamen. Fehlt der Verein, bleibt der Name ein leeres Feld.\n\n```\nspieler      | verein\n-------------+-------------\nMara Hoff    | FC Lage\nEli Nguyen   | FC Lage\nNoel Schwarz | SC Bielefeld\nJonas Vogel  | SC Bielefeld\nAyla Demir   | TuS Herford\nTim Kraft    | NULL\n```",
+          "solution": "SELECT s.name AS spieler, v.name AS verein\nFROM spieler AS s\nLEFT JOIN verein AS v ON v.id = s.verein_id\n",
+          "hint": "Ein Spieler hat keinen Verein. Seine Zeile bleibt, das Vereinsfeld ist leer.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT spieler.name AS spieler, verein.name AS verein\nFROM spieler\nLEFT JOIN verein ON verein.id = spieler.verein_id\n"
+          ],
+          "wrong": [
+            "SELECT s.name AS spieler, v.name AS verein\nFROM spieler AS s\nJOIN verein AS v ON v.id = s.verein_id\n"
+          ],
+          "topic": "Verbinden",
+          "id": "fm7",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "fussball",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "spieler",
+                "verein"
+              ],
+              "rows": [
+                [
+                  "Mara Hoff",
+                  "FC Lage"
+                ],
+                [
+                  "Eli Nguyen",
+                  "FC Lage"
+                ],
+                [
+                  "Noel Schwarz",
+                  "SC Bielefeld"
+                ],
+                [
+                  "Jonas Vogel",
+                  "SC Bielefeld"
+                ],
+                [
+                  "Ayla Demir",
+                  "TuS Herford"
+                ],
+                [
+                  "Tim Kraft",
+                  null
+                ]
+              ],
+              "expected": "spieler      | verein\n-------------+-------------\nMara Hoff    | FC Lage\nEli Nguyen   | FC Lage\nNoel Schwarz | SC Bielefeld\nJonas Vogel  | SC Bielefeld\nAyla Demir   | TuS Herford\nTim Kraft    | NULL\n\n6 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Nie ausgeliehen",
+          "task": "Zeige die Titel aller Bücher, die noch nie ausgeliehen wurden.\n\n```\ntitel\n----------\nSalz\nOhne Namen\n```",
+          "solution": "SELECT titel\nFROM buch\nWHERE id NOT IN (SELECT buch_id FROM ausleihe)\n",
+          "hint": "Es sind die Bücher, die in keiner Ausleihe vorkommen.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT b.titel\nFROM buch AS b\nLEFT JOIN ausleihe AS a ON a.buch_id = b.id\nWHERE a.id IS NULL\n"
+          ],
+          "wrong": [
+            "SELECT titel\nFROM buch\nWHERE id IN (SELECT buch_id FROM ausleihe)\n"
+          ],
+          "topic": "Unterabfrage",
+          "id": "fm8",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "bibliothek",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "titel"
+              ],
+              "rows": [
+                [
+                  "Salz"
+                ],
+                [
+                  "Ohne Namen"
+                ]
+              ],
+              "expected": "titel\n----------\nSalz\nOhne Namen\n\n2 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Noten mit Namen",
+          "task": "Zeige Vorname, Nachname, Fach und Punkte aller Noten unter 10.\n\n```\nvorname | nachname | fach  | punkte\n--------+----------+-------+-------\nTim     | Kraft    | Mathe | 8\nJonas   | Vogel    | Mathe | 6\nEli     | Nguyen   | Sport | 9\n```",
+          "solution": "SELECT s.vorname, s.nachname, f.name AS fach, n.punkte\nFROM note AS n\nJOIN schueler AS s ON s.id = n.schueler_id\nJOIN fach AS f ON f.id = n.fach_id\nWHERE n.punkte < 10\n",
+          "hint": "Die 10 selbst bleibt draußen. Drei Noten sind schwächer.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT schueler.vorname, schueler.nachname, fach.name AS fach, note.punkte\nFROM schueler\nJOIN note ON note.schueler_id = schueler.id\nJOIN fach ON fach.id = note.fach_id\nWHERE note.punkte < 10\n"
+          ],
+          "wrong": [
+            "SELECT s.vorname, s.nachname, f.name AS fach, n.punkte\nFROM note AS n\nJOIN schueler AS s ON s.id = n.schueler_id\nJOIN fach AS f ON f.id = n.fach_id\nWHERE n.punkte <= 10\n"
+          ],
+          "topic": "Verbinden",
+          "id": "fm9",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "schule",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "vorname",
+                "nachname",
+                "fach",
+                "punkte"
+              ],
+              "rows": [
+                [
+                  "Tim",
+                  "Kraft",
+                  "Mathe",
+                  "8"
+                ],
+                [
+                  "Jonas",
+                  "Vogel",
+                  "Mathe",
+                  "6"
+                ],
+                [
+                  "Eli",
+                  "Nguyen",
+                  "Sport",
+                  "9"
+                ]
+              ],
+              "expected": "vorname | nachname | fach  | punkte\n--------+----------+-------+-------\nTim     | Kraft    | Mathe | 8\nJonas   | Vogel    | Mathe | 6\nEli     | Nguyen   | Sport | 9\n\n3 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Ausleihen je Buch",
+          "task": "Zeige zu jedem Buch den Titel und die Anzahl der Ausleihen. Bücher ohne Ausleihe stehen mit der Anzahl 0 in der Liste.\n\n```\ntitel      | anzahl\n-----------+-------\nDer Fluss  | 2\nNachtzug   | 1\nKiebitz    | 1\nSalz       | 0\nMoos       | 1\nOhne Namen | 0\n```",
+          "solution": "SELECT b.titel, COUNT(a.id) AS anzahl\nFROM buch AS b\nLEFT JOIN ausleihe AS a ON a.buch_id = b.id\nGROUP BY b.id\n",
+          "hint": "Zwei Bücher wurden nie verliehen. Bei ihnen ist die Anzahl 0, die Zeile bleibt trotzdem.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT b.titel, COUNT(a.buch_id) AS anzahl\nFROM buch AS b\nLEFT JOIN ausleihe AS a ON a.buch_id = b.id\nGROUP BY b.titel\n"
+          ],
+          "wrong": [
+            "SELECT b.titel, COUNT(a.id) AS anzahl\nFROM buch AS b\nJOIN ausleihe AS a ON a.buch_id = b.id\nGROUP BY b.id\n"
+          ],
+          "topic": "Gruppen",
+          "id": "fm10",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "bibliothek",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "titel",
+                "anzahl"
+              ],
+              "rows": [
+                [
+                  "Der Fluss",
+                  "2"
+                ],
+                [
+                  "Nachtzug",
+                  "1"
+                ],
+                [
+                  "Kiebitz",
+                  "1"
+                ],
+                [
+                  "Salz",
+                  "0"
+                ],
+                [
+                  "Moos",
+                  "1"
+                ],
+                [
+                  "Ohne Namen",
+                  "0"
+                ]
+              ],
+              "expected": "titel      | anzahl\n-----------+-------\nDer Fluss  | 2\nNachtzug   | 1\nKiebitz    | 1\nSalz       | 0\nMoos       | 1\nOhne Namen | 0\n\n6 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Tore je Verein",
+          "task": "Zeige zu jedem Verein den Namen und die Summe der Tore seiner Spieler.\n\n```\nverein       | tore\n-------------+-----\nFC Lage      | 9\nSC Bielefeld | 5\nTuS Herford  | 4\n```",
+          "solution": "SELECT v.name AS verein, SUM(s.tore) AS tore\nFROM verein AS v\nJOIN spieler AS s ON s.verein_id = v.id\nGROUP BY v.id\n",
+          "hint": "Tore von Spielern ohne Verein zählen nicht mit. Es geht um die Summe der Tore, nicht um die Anzahl der Spieler.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT v.name AS verein, SUM(s.tore) AS tore\nFROM spieler AS s\nJOIN verein AS v ON v.id = s.verein_id\nGROUP BY v.name\n"
+          ],
+          "wrong": [
+            "SELECT v.name AS verein, COUNT(*) AS tore\nFROM verein AS v\nJOIN spieler AS s ON s.verein_id = v.id\nGROUP BY v.id\n"
+          ],
+          "topic": "Gruppen",
+          "id": "fm11",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "fussball",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "verein",
+                "tore"
+              ],
+              "rows": [
+                [
+                  "FC Lage",
+                  "9"
+                ],
+                [
+                  "SC Bielefeld",
+                  "5"
+                ],
+                [
+                  "TuS Herford",
+                  "4"
+                ]
+              ],
+              "expected": "verein       | tore\n-------------+-----\nFC Lage      | 9\nSC Bielefeld | 5\nTuS Herford  | 4\n\n3 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Noten je Fach",
+          "task": "Zeige zu jedem Fach den Namen und die Anzahl der Noten.\n\n```\nfach    | anzahl\n--------+-------\nMathe   | 5\nDeutsch | 3\nSport   | 2\n```",
+          "solution": "SELECT f.name AS fach, COUNT(n.id) AS anzahl\nFROM fach AS f\nJOIN note AS n ON n.fach_id = f.id\nGROUP BY f.id\n",
+          "hint": "Mathe, Deutsch und Sport haben nicht gleich viele Noten.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT f.name AS fach, COUNT(*) AS anzahl\nFROM note AS n\nJOIN fach AS f ON f.id = n.fach_id\nGROUP BY f.name\n"
+          ],
+          "wrong": [
+            "SELECT f.name AS fach, SUM(n.punkte) AS anzahl\nFROM fach AS f\nJOIN note AS n ON n.fach_id = f.id\nGROUP BY f.id\n"
+          ],
+          "topic": "Gruppen",
+          "id": "fm12",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "schule",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "fach",
+                "anzahl"
+              ],
+              "rows": [
+                [
+                  "Mathe",
+                  "5"
+                ],
+                [
+                  "Deutsch",
+                  "3"
+                ],
+                [
+                  "Sport",
+                  "2"
+                ]
+              ],
+              "expected": "fach    | anzahl\n--------+-------\nMathe   | 5\nDeutsch | 3\nSport   | 2\n\n3 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Lange Bücher",
+          "task": "Zeige Titel und Seitenzahl aller Bücher, die mehr Seiten haben als der Durchschnitt aller Bücher.\n\n```\ntitel     | seiten\n----------+-------\nDer Fluss | 240\nKiebitz   | 320\nMoos      | 210\n```",
+          "solution": "SELECT titel, seiten\nFROM buch\nWHERE seiten > (SELECT AVG(seiten) FROM buch)\n",
+          "hint": "Der Durchschnitt gilt für alle sechs Bücher. Ein Buch mit genau diesem Schnitt käme nicht vor.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT titel, seiten\nFROM buch\nWHERE seiten > (SELECT SUM(seiten) * 1.0 / COUNT(*) FROM buch)\n"
+          ],
+          "wrong": [
+            "SELECT titel, seiten\nFROM buch\nWHERE seiten < (SELECT AVG(seiten) FROM buch)\n"
+          ],
+          "topic": "Unterabfrage",
+          "id": "fm13",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "bibliothek",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "titel",
+                "seiten"
+              ],
+              "rows": [
+                [
+                  "Der Fluss",
+                  "240"
+                ],
+                [
+                  "Kiebitz",
+                  "320"
+                ],
+                [
+                  "Moos",
+                  "210"
+                ]
+              ],
+              "expected": "titel     | seiten\n----------+-------\nDer Fluss | 240\nKiebitz   | 320\nMoos      | 210\n\n3 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Umsatz je Kunde",
+          "task": "Zeige zu jedem Kunden mit Bestellung den Namen und den Umsatz. Der Umsatz ist Menge mal Preis über alle seine Positionen.\n\n```\nkunde      | umsatz\n-----------+-------\nLena Berg  | 43\nTim Kraft  | 32\nAyla Demir | 4\n```",
+          "solution": "SELECT k.name AS kunde, SUM(p.menge * a.preis) AS umsatz\nFROM kunde AS k\nJOIN bestellung AS b ON b.kunde_id = k.id\nJOIN position AS p ON p.bestellung_id = b.id\nJOIN artikel AS a ON a.id = p.artikel_id\nGROUP BY k.id\n",
+          "hint": "Wer nichts bestellt hat, kommt nicht vor. Zwei Bestellungen derselben Person zählen zusammen.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT k.name AS kunde, SUM(p.menge * a.preis) AS umsatz\nFROM position AS p\nJOIN artikel AS a ON a.id = p.artikel_id\nJOIN bestellung AS b ON b.id = p.bestellung_id\nJOIN kunde AS k ON k.id = b.kunde_id\nGROUP BY k.name\n"
+          ],
+          "wrong": [
+            "SELECT k.name AS kunde, SUM(p.menge) AS umsatz\nFROM kunde AS k\nJOIN bestellung AS b ON b.kunde_id = k.id\nJOIN position AS p ON p.bestellung_id = b.id\nJOIN artikel AS a ON a.id = p.artikel_id\nGROUP BY k.id\n"
+          ],
+          "topic": "Gruppen",
+          "id": "fm14",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "shop",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "kunde",
+                "umsatz"
+              ],
+              "rows": [
+                [
+                  "Lena Berg",
+                  "43"
+                ],
+                [
+                  "Tim Kraft",
+                  "32"
+                ],
+                [
+                  "Ayla Demir",
+                  "4"
+                ]
+              ],
+              "expected": "kunde      | umsatz\n-----------+-------\nLena Berg  | 43\nTim Kraft  | 32\nAyla Demir | 4\n\n3 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        }
+      ]
+    },
+    {
+      "id": "schwer",
+      "title": "Schwer",
+      "description": "Fenster, Änderungen und Regeln.",
+      "exercises": [
+        {
+          "title": "Neuer Schüler",
+          "task": "Trage einen neuen Schüler ein: Nummer 8, Vorname Max, Nachname Brandt, Klasse 8a, Geburtstag 2011-03-03.\n\n```\nvorname | nachname | klasse_id | geburt\n--------+----------+-----------+-----------\nMax     | Brandt   | 3         | 2011-03-03\n```",
+          "solution": "INSERT INTO schueler (id, vorname, nachname, klasse_id, geburt)\nVALUES (8, 'Max', 'Brandt', 3, '2011-03-03')\n",
+          "hint": "Die Klasse 8a hat die Nummer 3. Die Nummer 8 ist noch frei.",
+          "requirements": [],
+          "alternatives": [
+            "INSERT INTO schueler (vorname, nachname, klasse_id, geburt, id)\nVALUES ('Max', 'Brandt', 3, '2011-03-03', 8)\n"
+          ],
+          "wrong": [
+            "INSERT INTO schueler (id, vorname, nachname, klasse_id, geburt)\nVALUES (8, 'Max', 'Brandt', 1, '2011-03-03')\n"
+          ],
+          "topic": "Ändern",
+          "id": "fs1",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "schule",
+              "probe": "SELECT vorname, nachname, klasse_id, geburt FROM schueler WHERE id = 8",
+              "ordered": false,
+              "columns": [
+                "vorname",
+                "nachname",
+                "klasse_id",
+                "geburt"
+              ],
+              "rows": [
+                [
+                  "Max",
+                  "Brandt",
+                  "3",
+                  "2011-03-03"
+                ]
+              ],
+              "expected": "vorname | nachname | klasse_id | geburt\n--------+----------+-----------+-----------\nMax     | Brandt   | 3         | 2011-03-03\n\n1 Zeile",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Lampe wieder da",
+          "task": "Im Lager der Lampe liegen jetzt 15 Stück. Ändere nur diesen Bestand.\n\n```\nname     | lager\n---------+------\nHeft     | 40\nStift    | 100\nRucksack | 8\nLampe    | 15\n```",
+          "solution": "UPDATE artikel\nSET lager = 15\nWHERE name = 'Lampe'\n",
+          "hint": "Nur die Lampe, und nur die Lagermenge. Preis und die anderen Artikel bleiben gleich.",
+          "requirements": [],
+          "alternatives": [
+            "UPDATE artikel\nSET lager = 15\nWHERE id = 4\n"
+          ],
+          "wrong": [
+            "UPDATE artikel\nSET lager = 15\n"
+          ],
+          "topic": "Ändern",
+          "id": "fs2",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "shop",
+              "probe": "SELECT name, lager FROM artikel ORDER BY id",
+              "ordered": true,
+              "columns": [
+                "name",
+                "lager"
+              ],
+              "rows": [
+                [
+                  "Heft",
+                  "40"
+                ],
+                [
+                  "Stift",
+                  "100"
+                ],
+                [
+                  "Rucksack",
+                  "8"
+                ],
+                [
+                  "Lampe",
+                  "15"
+                ]
+              ],
+              "expected": "name     | lager\n---------+------\nHeft     | 40\nStift    | 100\nRucksack | 8\nLampe    | 15\n\n4 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Ausleihe entfernen",
+          "task": "Entferne die Ausleihe, bei der Omar sein Buch noch nicht zurückgegeben hat. Seine bereits zurückgegebene Ausleihe bleibt bestehen.\n\n```\nid | leser | buch_id\n---+-------+--------\n1  | Mira  | 1\n3  | Mira  | 3\n4  | Lea   | 5\n5  | Omar  | 2\n```",
+          "solution": "DELETE FROM ausleihe\nWHERE leser = 'Omar' AND bis IS NULL\n",
+          "hint": "Omar hat zwei Ausleihen. Nur die mit leerem Rückgabedatum fällt weg.",
+          "requirements": [],
+          "alternatives": [
+            "DELETE FROM ausleihe\nWHERE id = 2\n"
+          ],
+          "wrong": [
+            "DELETE FROM ausleihe\nWHERE leser = 'Omar'\n"
+          ],
+          "topic": "Ändern",
+          "id": "fs3",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "bibliothek",
+              "probe": "SELECT id, leser, buch_id FROM ausleihe ORDER BY id",
+              "ordered": true,
+              "columns": [
+                "id",
+                "leser",
+                "buch_id"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "Mira",
+                  "1"
+                ],
+                [
+                  "3",
+                  "Mira",
+                  "3"
+                ],
+                [
+                  "4",
+                  "Lea",
+                  "5"
+                ],
+                [
+                  "5",
+                  "Omar",
+                  "2"
+                ]
+              ],
+              "expected": "id | leser | buch_id\n---+-------+--------\n1  | Mira  | 1\n3  | Mira  | 3\n4  | Lea   | 5\n5  | Omar  | 2\n\n4 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Tabelle Fahrt",
+          "task": "Lege eine neue Tabelle fahrt an. Sie braucht eine eindeutige Nummer id, ein Pflichtfeld ziel für den Text und eine Pflichtzahl plaetze. Trage die Fahrt 1 nach Bielefeld mit 20 Plätzen ein.\n\n```\nid | ziel      | plaetze\n---+-----------+--------\n1  | Bielefeld | 20\n```",
+          "solution": "CREATE TABLE fahrt (\n  id INTEGER PRIMARY KEY,\n  ziel TEXT NOT NULL,\n  plaetze INTEGER NOT NULL\n);\nINSERT INTO fahrt (id, ziel, plaetze) VALUES (1, 'Bielefeld', 20)\n",
+          "hint": "Ohne Ziel oder ohne Plätze darf keine Zeile entstehen. Die Nummer gibt es nur einmal.",
+          "requirements": [],
+          "alternatives": [
+            "CREATE TABLE fahrt (\n  id INTEGER NOT NULL,\n  ziel TEXT NOT NULL,\n  plaetze INTEGER NOT NULL,\n  PRIMARY KEY (id)\n);\nINSERT INTO fahrt (id, ziel, plaetze) VALUES (1, 'Bielefeld', 20)\n"
+          ],
+          "wrong": [
+            "CREATE TABLE fahrt (\n  id INTEGER PRIMARY KEY,\n  ziel TEXT NOT NULL,\n  plaetze INTEGER NOT NULL\n);\nINSERT INTO fahrt (id, ziel, plaetze) VALUES (1, 'Herford', 20)\n"
+          ],
+          "topic": "Ändern",
+          "id": "fs4",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "schule",
+              "probe": "SELECT id, ziel, plaetze FROM fahrt",
+              "ordered": false,
+              "columns": [
+                "id",
+                "ziel",
+                "plaetze"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "Bielefeld",
+                  "20"
+                ]
+              ],
+              "expected": "id | ziel      | plaetze\n---+-----------+--------\n1  | Bielefeld | 20\n\n1 Zeile",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Regel für Punkte",
+          "task": "Lege eine neue Tabelle hausaufgabe an. Sie braucht eine eindeutige Nummer id, ein Pflichtfeld titel für den Text und eine Pflichtzahl punkte. Punkte dürfen nur von 0 bis 15 liegen. Trage die Nummer 1 mit dem Titel Bruchrechnung und 12 Punkten ein.\n\n```\nid | titel         | punkte\n---+---------------+-------\n1  | Bruchrechnung | 12\n```",
+          "solution": "CREATE TABLE hausaufgabe (\n  id INTEGER PRIMARY KEY,\n  titel TEXT NOT NULL,\n  punkte INTEGER NOT NULL CHECK (punkte >= 0 AND punkte <= 15)\n);\nINSERT INTO hausaufgabe (id, titel, punkte) VALUES (1, 'Bruchrechnung', 12)\n",
+          "hint": "12 ist erlaubt. Mehr als 15 oder weniger als 0 darf die Tabelle nicht annehmen.",
+          "requirements": [],
+          "alternatives": [
+            "CREATE TABLE hausaufgabe (\n  id INTEGER PRIMARY KEY,\n  titel TEXT NOT NULL,\n  punkte INTEGER NOT NULL CHECK (punkte BETWEEN 0 AND 15)\n);\nINSERT INTO hausaufgabe (id, titel, punkte) VALUES (1, 'Bruchrechnung', 12)\n"
+          ],
+          "wrong": [
+            "CREATE TABLE hausaufgabe (\n  id INTEGER PRIMARY KEY,\n  titel TEXT NOT NULL,\n  punkte INTEGER NOT NULL CHECK (punkte >= 0 AND punkte <= 15)\n);\nINSERT INTO hausaufgabe (id, titel, punkte) VALUES (1, 'Bruchrechnung', 10)\n"
+          ],
+          "topic": "Regeln",
+          "id": "fs5",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "schule",
+              "probe": "SELECT id, titel, punkte FROM hausaufgabe",
+              "ordered": false,
+              "columns": [
+                "id",
+                "titel",
+                "punkte"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "Bruchrechnung",
+                  "12"
+                ]
+              ],
+              "expected": "id | titel         | punkte\n---+---------------+-------\n1  | Bruchrechnung | 12\n\n1 Zeile",
+              "input": []
+            },
+            {
+              "setup": "schule",
+              "probe": "INSERT INTO hausaufgabe (id, titel, punkte) VALUES (2, 'Zu viel', 16)",
+              "expectError": true,
+              "ordered": false,
+              "columns": [],
+              "rows": [],
+              "expected": "abgelehnt",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Regel für Briefe",
+          "task": "Lege eine neue Tabelle brief an. Sie braucht eine eindeutige Nummer id, eine Pflicht-Schülernummer schueler_id, die zu einem vorhandenen Schüler gehören muss, und ein Pflichtfeld inhalt für den Text. Trage den Brief 1 für Schüler 1 mit dem Inhalt Hallo ein.\n\n```\nid | schueler_id | inhalt\n---+-------------+-------\n1  | 1           | Hallo\n```",
+          "solution": "CREATE TABLE brief (\n  id INTEGER PRIMARY KEY,\n  schueler_id INTEGER NOT NULL,\n  inhalt TEXT NOT NULL,\n  FOREIGN KEY (schueler_id) REFERENCES schueler(id)\n);\nINSERT INTO brief (id, schueler_id, inhalt) VALUES (1, 1, 'Hallo')\n",
+          "hint": "Die Schüler-Nummer muss es wirklich geben. Eine erfundene Nummer darf nicht hinein.",
+          "requirements": [],
+          "alternatives": [
+            "CREATE TABLE brief (\n  id INTEGER PRIMARY KEY,\n  schueler_id INTEGER NOT NULL REFERENCES schueler(id),\n  inhalt TEXT NOT NULL\n);\nINSERT INTO brief (id, schueler_id, inhalt) VALUES (1, 1, 'Hallo')\n"
+          ],
+          "wrong": [
+            "CREATE TABLE brief (\n  id INTEGER PRIMARY KEY,\n  schueler_id INTEGER NOT NULL,\n  inhalt TEXT NOT NULL,\n  FOREIGN KEY (schueler_id) REFERENCES schueler(id)\n);\nINSERT INTO brief (id, schueler_id, inhalt) VALUES (1, 1, 'Hi')\n"
+          ],
+          "topic": "Regeln",
+          "id": "fs6",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "schule",
+              "probe": "SELECT id, schueler_id, inhalt FROM brief",
+              "ordered": false,
+              "columns": [
+                "id",
+                "schueler_id",
+                "inhalt"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "1",
+                  "Hallo"
+                ]
+              ],
+              "expected": "id | schueler_id | inhalt\n---+-------------+-------\n1  | 1           | Hallo\n\n1 Zeile",
+              "input": []
+            },
+            {
+              "setup": "schule",
+              "probe": "INSERT INTO brief (id, schueler_id, inhalt) VALUES (2, 99, 'Hallo')",
+              "expectError": true,
+              "ordered": false,
+              "columns": [],
+              "rows": [],
+              "expected": "abgelehnt",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Nummer der Bücher",
+          "task": "Nummeriere alle Bücher vom kürzesten zum längsten. Das kürzeste bekommt die Nummer 1. Zeige Titel, Seitenzahl und diese Nummer. Die kleinste Nummer steht zuerst.\n\n```\ntitel      | seiten | nr\n-----------+--------+---\nOhne Namen | 90     | 1\nSalz       | 150    | 2\nNachtzug   | 180    | 3\nMoos       | 210    | 4\nDer Fluss  | 240    | 5\nKiebitz    | 320    | 6\n```",
+          "solution": "SELECT titel, seiten, ROW_NUMBER() OVER (ORDER BY seiten, id) AS nr\nFROM buch\nORDER BY seiten, id\n",
+          "hint": "Das kürzeste Buch bekommt die Nummer 1, das längste die letzte Nummer.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT titel, seiten, ROW_NUMBER() OVER (ORDER BY seiten ASC, id ASC) AS nr\nFROM buch\nORDER BY nr\n"
+          ],
+          "wrong": [
+            "SELECT titel, seiten, ROW_NUMBER() OVER (ORDER BY seiten DESC, id) AS nr\nFROM buch\nORDER BY seiten, id\n"
+          ],
+          "topic": "Fenster",
+          "id": "fs7",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "bibliothek",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "titel",
+                "seiten",
+                "nr"
+              ],
+              "rows": [
+                [
+                  "Ohne Namen",
+                  "90",
+                  "1"
+                ],
+                [
+                  "Salz",
+                  "150",
+                  "2"
+                ],
+                [
+                  "Nachtzug",
+                  "180",
+                  "3"
+                ],
+                [
+                  "Moos",
+                  "210",
+                  "4"
+                ],
+                [
+                  "Der Fluss",
+                  "240",
+                  "5"
+                ],
+                [
+                  "Kiebitz",
+                  "320",
+                  "6"
+                ]
+              ],
+              "expected": "titel      | seiten | nr\n-----------+--------+---\nOhne Namen | 90     | 1\nSalz       | 150    | 2\nNachtzug   | 180    | 3\nMoos       | 210    | 4\nDer Fluss  | 240    | 5\nKiebitz    | 320    | 6\n\n6 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Rang der Noten",
+          "task": "Die höchste Punktzahl bekommt den Rang 1. Gleiche Punkte teilen sich denselben Rang, und der nächste Rang lässt eine Lücke. Zeige Vorname, Fach, Punkte und Rang. Die höchste Punktzahl steht in der ersten Zeile. Zwei Noten haben 10 Punkte.\n\n```\nvorname | fach    | punkte | rang\n--------+---------+--------+-----\nAyla    | Mathe   | 15     | 1\nTim     | Deutsch | 14     | 2\nMara    | Deutsch | 13     | 3\nLena    | Mathe   | 12     | 4\nLena    | Deutsch | 11     | 5\nAyla    | Sport   | 10     | 6\nMara    | Mathe   | 10     | 6\nEli     | Sport   | 9      | 8\nTim     | Mathe   | 8      | 9\nJonas   | Mathe   | 6      | 10\n```",
+          "solution": "SELECT s.vorname, f.name AS fach, n.punkte,\n       RANK() OVER (ORDER BY n.punkte DESC) AS rang\nFROM note AS n\nJOIN schueler AS s ON s.id = n.schueler_id\nJOIN fach AS f ON f.id = n.fach_id\nORDER BY n.punkte DESC, s.vorname, f.name\n",
+          "hint": "Die beiden Noten mit 10 Punkten haben denselben Rang. Die Note direkt dahinter liegt um zwei Schritte weiter, nicht um einen.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT schueler.vorname, fach.name AS fach, note.punkte,\n       RANK() OVER (ORDER BY note.punkte DESC) AS rang\nFROM schueler\nJOIN note ON note.schueler_id = schueler.id\nJOIN fach ON fach.id = note.fach_id\nORDER BY note.punkte DESC, schueler.vorname, fach.name\n"
+          ],
+          "wrong": [
+            "SELECT s.vorname, f.name AS fach, n.punkte,\n       DENSE_RANK() OVER (ORDER BY n.punkte DESC) AS rang\nFROM note AS n\nJOIN schueler AS s ON s.id = n.schueler_id\nJOIN fach AS f ON f.id = n.fach_id\nORDER BY n.punkte DESC, s.vorname, f.name\n"
+          ],
+          "topic": "Fenster",
+          "id": "fs8",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "schule",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "vorname",
+                "fach",
+                "punkte",
+                "rang"
+              ],
+              "rows": [
+                [
+                  "Ayla",
+                  "Mathe",
+                  "15",
+                  "1"
+                ],
+                [
+                  "Tim",
+                  "Deutsch",
+                  "14",
+                  "2"
+                ],
+                [
+                  "Mara",
+                  "Deutsch",
+                  "13",
+                  "3"
+                ],
+                [
+                  "Lena",
+                  "Mathe",
+                  "12",
+                  "4"
+                ],
+                [
+                  "Lena",
+                  "Deutsch",
+                  "11",
+                  "5"
+                ],
+                [
+                  "Ayla",
+                  "Sport",
+                  "10",
+                  "6"
+                ],
+                [
+                  "Mara",
+                  "Mathe",
+                  "10",
+                  "6"
+                ],
+                [
+                  "Eli",
+                  "Sport",
+                  "9",
+                  "8"
+                ],
+                [
+                  "Tim",
+                  "Mathe",
+                  "8",
+                  "9"
+                ],
+                [
+                  "Jonas",
+                  "Mathe",
+                  "6",
+                  "10"
+                ]
+              ],
+              "expected": "vorname | fach    | punkte | rang\n--------+---------+--------+-----\nAyla    | Mathe   | 15     | 1\nTim     | Deutsch | 14     | 2\nMara    | Deutsch | 13     | 3\nLena    | Mathe   | 12     | 4\nLena    | Deutsch | 11     | 5\nAyla    | Sport   | 10     | 6\nMara    | Mathe   | 10     | 6\nEli     | Sport   | 9      | 8\nTim     | Mathe   | 8      | 9\nJonas   | Mathe   | 6      | 10\n\n10 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Punktsumme je Schüler",
+          "task": "Zeige zu jeder Note den Vornamen, das Fach, die Punkte und die Punktsumme dieser Schülerin oder dieses Schülers. Die Summe ist in allen Zeilen derselben Person gleich.\n\n```\nvorname | fach    | punkte | summe\n--------+---------+--------+------\nLena    | Mathe   | 12     | 23\nLena    | Deutsch | 11     | 23\nTim     | Mathe   | 8      | 22\nTim     | Deutsch | 14     | 22\nAyla    | Mathe   | 15     | 25\nAyla    | Sport   | 10     | 25\nJonas   | Mathe   | 6      | 6\nMara    | Deutsch | 13     | 23\nMara    | Mathe   | 10     | 23\nEli     | Sport   | 9      | 9\n```",
+          "solution": "SELECT s.vorname, f.name AS fach, n.punkte,\n       SUM(n.punkte) OVER (PARTITION BY s.id) AS summe\nFROM note AS n\nJOIN schueler AS s ON s.id = n.schueler_id\nJOIN fach AS f ON f.id = n.fach_id\n",
+          "hint": "Zwei Noten derselben Person tragen dieselbe Summe, nämlich beide Punktzahlen zusammen.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT schueler.vorname, fach.name AS fach, note.punkte,\n       SUM(note.punkte) OVER (PARTITION BY note.schueler_id) AS summe\nFROM note\nJOIN schueler ON schueler.id = note.schueler_id\nJOIN fach ON fach.id = note.fach_id\n"
+          ],
+          "wrong": [
+            "SELECT s.vorname, f.name AS fach, n.punkte,\n       SUM(n.punkte) OVER () AS summe\nFROM note AS n\nJOIN schueler AS s ON s.id = n.schueler_id\nJOIN fach AS f ON f.id = n.fach_id\n"
+          ],
+          "topic": "Fenster",
+          "id": "fs9",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "schule",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "vorname",
+                "fach",
+                "punkte",
+                "summe"
+              ],
+              "rows": [
+                [
+                  "Lena",
+                  "Mathe",
+                  "12",
+                  "23"
+                ],
+                [
+                  "Lena",
+                  "Deutsch",
+                  "11",
+                  "23"
+                ],
+                [
+                  "Tim",
+                  "Mathe",
+                  "8",
+                  "22"
+                ],
+                [
+                  "Tim",
+                  "Deutsch",
+                  "14",
+                  "22"
+                ],
+                [
+                  "Ayla",
+                  "Mathe",
+                  "15",
+                  "25"
+                ],
+                [
+                  "Ayla",
+                  "Sport",
+                  "10",
+                  "25"
+                ],
+                [
+                  "Jonas",
+                  "Mathe",
+                  "6",
+                  "6"
+                ],
+                [
+                  "Mara",
+                  "Deutsch",
+                  "13",
+                  "23"
+                ],
+                [
+                  "Mara",
+                  "Mathe",
+                  "10",
+                  "23"
+                ],
+                [
+                  "Eli",
+                  "Sport",
+                  "9",
+                  "9"
+                ]
+              ],
+              "expected": "vorname | fach    | punkte | summe\n--------+---------+--------+------\nLena    | Mathe   | 12     | 23\nLena    | Deutsch | 11     | 23\nTim     | Mathe   | 8      | 22\nTim     | Deutsch | 14     | 22\nAyla    | Mathe   | 15     | 25\nAyla    | Sport   | 10     | 25\nJonas   | Mathe   | 6      | 6\nMara    | Deutsch | 13     | 23\nMara    | Mathe   | 10     | 23\nEli     | Sport   | 9      | 9\n\n10 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Klassenliste",
+          "task": "Zeige Vorname, Nachname und Klassenname aller Schülerinnen und Schüler. Wer keine Klasse hat, bleibt in der Liste, und beim Klassennamen steht ein leeres Feld. Sortiere nach dem Nachnamen und bei gleichem Nachnamen nach dem Vornamen.\n\n```\nvorname | nachname | klasse\n--------+----------+-------\nLena    | Berg     | 7a\nAyla    | Demir    | 7b\nMara    | Hoff     | 8a\nTim     | Kraft    | 7a\nEli     | Nguyen   | 8a\nNoel    | Schwarz  | NULL\nJonas   | Vogel    | 7b\n```",
+          "solution": "SELECT s.vorname, s.nachname, k.name AS klasse\nFROM schueler AS s\nLEFT JOIN klasse AS k ON k.id = s.klasse_id\nORDER BY s.nachname, s.vorname\n",
+          "hint": "Wer keine Klasse hat, bleibt in der Liste. Der Nachname bestimmt die Reihenfolge.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT vorname, nachname, klasse.name AS klasse\nFROM schueler\nLEFT JOIN klasse ON klasse.id = schueler.klasse_id\nORDER BY nachname, vorname\n"
+          ],
+          "wrong": [
+            "SELECT s.vorname, s.nachname, k.name AS klasse\nFROM schueler AS s\nLEFT JOIN klasse AS k ON k.id = s.klasse_id\n"
+          ],
+          "topic": "Bericht",
+          "id": "fs10",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "schule",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "vorname",
+                "nachname",
+                "klasse"
+              ],
+              "rows": [
+                [
+                  "Lena",
+                  "Berg",
+                  "7a"
+                ],
+                [
+                  "Ayla",
+                  "Demir",
+                  "7b"
+                ],
+                [
+                  "Mara",
+                  "Hoff",
+                  "8a"
+                ],
+                [
+                  "Tim",
+                  "Kraft",
+                  "7a"
+                ],
+                [
+                  "Eli",
+                  "Nguyen",
+                  "8a"
+                ],
+                [
+                  "Noel",
+                  "Schwarz",
+                  null
+                ],
+                [
+                  "Jonas",
+                  "Vogel",
+                  "7b"
+                ]
+              ],
+              "expected": "vorname | nachname | klasse\n--------+----------+-------\nLena    | Berg     | 7a\nAyla    | Demir    | 7b\nMara    | Hoff     | 8a\nTim     | Kraft    | 7a\nEli     | Nguyen   | 8a\nNoel    | Schwarz  | NULL\nJonas   | Vogel    | 7b\n\n7 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Offene Bücher",
+          "task": "Zeige für jede noch nicht zurückgegebene Ausleihe den Lesernamen, den Buchtitel und den Namen des Autors.\n\n```\nleser | titel     | autor\n------+-----------+----------\nOmar  | Der Fluss | Anna Frei\nLea   | Moos      | Lea Soto\n```",
+          "solution": "SELECT a.leser, b.titel, au.name AS autor\nFROM ausleihe AS a\nJOIN buch AS b ON b.id = a.buch_id\nJOIN autor AS au ON au.id = b.autor_id\nWHERE a.bis IS NULL\n",
+          "hint": "Noch nicht zurück heißt: das Rückgabedatum ist ein leeres Feld.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT ausleihe.leser, buch.titel, autor.name AS autor\nFROM ausleihe\nJOIN buch ON buch.id = ausleihe.buch_id\nLEFT JOIN autor ON autor.id = buch.autor_id\nWHERE ausleihe.bis IS NULL\n"
+          ],
+          "wrong": [
+            "SELECT a.leser, b.titel, au.name AS autor\nFROM ausleihe AS a\nJOIN buch AS b ON b.id = a.buch_id\nJOIN autor AS au ON au.id = b.autor_id\nWHERE a.bis IS NOT NULL\n"
+          ],
+          "topic": "Bericht",
+          "id": "fs11",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "bibliothek",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "leser",
+                "titel",
+                "autor"
+              ],
+              "rows": [
+                [
+                  "Omar",
+                  "Der Fluss",
+                  "Anna Frei"
+                ],
+                [
+                  "Lea",
+                  "Moos",
+                  "Lea Soto"
+                ]
+              ],
+              "expected": "leser | titel     | autor\n------+-----------+----------\nOmar  | Der Fluss | Anna Frei\nLea   | Moos      | Lea Soto\n\n2 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Positionen mit Umsatz",
+          "task": "Zeige zu jeder Position die Bestellnummer, das Datum, den Artikelnamen und den Umsatz. Der Umsatz ist Menge mal Preis dieser einen Position.\n\n```\nbestellung | datum      | artikel  | umsatz\n-----------+------------+----------+-------\n1          | 2024-09-01 | Heft     | 6\n1          | 2024-09-01 | Stift    | 2\n2          | 2024-10-02 | Rucksack | 35\n3          | 2024-10-02 | Heft     | 20\n3          | 2024-10-02 | Lampe    | 12\n4          | 2024-11-11 | Stift    | 4\n```",
+          "solution": "SELECT b.id AS bestellung, b.datum, a.name AS artikel, p.menge * a.preis AS umsatz\nFROM position AS p\nJOIN bestellung AS b ON b.id = p.bestellung_id\nJOIN artikel AS a ON a.id = p.artikel_id\n",
+          "hint": "Jede Position bleibt eine eigene Zeile. Der Umsatz gehört nur zu dieser Zeile.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT bestellung.id AS bestellung, bestellung.datum, artikel.name AS artikel,\n       position.menge * artikel.preis AS umsatz\nFROM bestellung\nJOIN position ON position.bestellung_id = bestellung.id\nJOIN artikel ON artikel.id = position.artikel_id\n"
+          ],
+          "wrong": [
+            "SELECT b.id AS bestellung, b.datum, a.name AS artikel, a.preis AS umsatz\nFROM position AS p\nJOIN bestellung AS b ON b.id = p.bestellung_id\nJOIN artikel AS a ON a.id = p.artikel_id\n"
+          ],
+          "topic": "Bericht",
+          "id": "fs12",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "shop",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "bestellung",
+                "datum",
+                "artikel",
+                "umsatz"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "2024-09-01",
+                  "Heft",
+                  "6"
+                ],
+                [
+                  "1",
+                  "2024-09-01",
+                  "Stift",
+                  "2"
+                ],
+                [
+                  "2",
+                  "2024-10-02",
+                  "Rucksack",
+                  "35"
+                ],
+                [
+                  "3",
+                  "2024-10-02",
+                  "Heft",
+                  "20"
+                ],
+                [
+                  "3",
+                  "2024-10-02",
+                  "Lampe",
+                  "12"
+                ],
+                [
+                  "4",
+                  "2024-11-11",
+                  "Stift",
+                  "4"
+                ]
+              ],
+              "expected": "bestellung | datum      | artikel  | umsatz\n-----------+------------+----------+-------\n1          | 2024-09-01 | Heft     | 6\n1          | 2024-09-01 | Stift    | 2\n2          | 2024-10-02 | Rucksack | 35\n3          | 2024-10-02 | Heft     | 20\n3          | 2024-10-02 | Lampe    | 12\n4          | 2024-11-11 | Stift    | 4\n\n6 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Spielbericht",
+          "task": "Zeige zu jedem Spiel den Heimnamen, den Gastnamen, die Heimtore, die Gasttore und die Differenz aus Heimtore minus Gasttore.\n\n```\nheim         | gast         | heim_tore | gast_tore | differenz\n-------------+--------------+-----------+-----------+----------\nFC Lage      | SC Bielefeld | 2         | 1         | 1\nTuS Herford  | FC Lage      | 0         | 0         | 0\nSC Bielefeld | TuS Herford  | 3         | 2         | 1\nFC Lage      | TuS Herford  | 1         | 4         | -3\n```",
+          "solution": "SELECT h.name AS heim, g.name AS gast, s.heim_tore, s.gast_tore,\n       s.heim_tore - s.gast_tore AS differenz\nFROM spiel AS s\nJOIN verein AS h ON h.id = s.heim_id\nJOIN verein AS g ON g.id = s.gast_id\n",
+          "hint": "Jedes Spiel hat zwei Vereine. Die Differenz darf auch unter 0 liegen.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT heim.name AS heim, gast.name AS gast, spiel.heim_tore, spiel.gast_tore,\n       spiel.heim_tore - spiel.gast_tore AS differenz\nFROM verein AS heim\nJOIN spiel ON spiel.heim_id = heim.id\nJOIN verein AS gast ON gast.id = spiel.gast_id\n"
+          ],
+          "wrong": [
+            "SELECT h.name AS heim, g.name AS gast, s.heim_tore, s.gast_tore,\n       s.gast_tore - s.heim_tore AS differenz\nFROM spiel AS s\nJOIN verein AS h ON h.id = s.heim_id\nJOIN verein AS g ON g.id = s.gast_id\n"
+          ],
+          "topic": "Bericht",
+          "id": "fs13",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "fussball",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "heim",
+                "gast",
+                "heim_tore",
+                "gast_tore",
+                "differenz"
+              ],
+              "rows": [
+                [
+                  "FC Lage",
+                  "SC Bielefeld",
+                  "2",
+                  "1",
+                  "1"
+                ],
+                [
+                  "TuS Herford",
+                  "FC Lage",
+                  "0",
+                  "0",
+                  "0"
+                ],
+                [
+                  "SC Bielefeld",
+                  "TuS Herford",
+                  "3",
+                  "2",
+                  "1"
+                ],
+                [
+                  "FC Lage",
+                  "TuS Herford",
+                  "1",
+                  "4",
+                  "-3"
+                ]
+              ],
+              "expected": "heim         | gast         | heim_tore | gast_tore | differenz\n-------------+--------------+-----------+-----------+----------\nFC Lage      | SC Bielefeld | 2         | 1         | 1\nTuS Herford  | FC Lage      | 0         | 0         | 0\nSC Bielefeld | TuS Herford  | 3         | 2         | 1\nFC Lage      | TuS Herford  | 1         | 4         | -3\n\n4 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Punkte je Klasse",
+          "task": "Zeige zu jeder Klasse den Namen, die Summe der Punkte und die Anzahl der Noten.\n\n```\nklasse | punkte | anzahl\n-------+--------+-------\n7a     | 45     | 4\n7b     | 31     | 3\n8a     | 32     | 3\n```",
+          "solution": "SELECT k.name AS klasse, SUM(n.punkte) AS punkte, COUNT(n.id) AS anzahl\nFROM klasse AS k\nJOIN schueler AS s ON s.klasse_id = k.id\nJOIN note AS n ON n.schueler_id = s.id\nGROUP BY k.id\n",
+          "hint": "Jede Note zählt einzeln mit, auch wenn eine Person mehrere Noten hat.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT k.name AS klasse, SUM(n.punkte) AS punkte, COUNT(*) AS anzahl\nFROM note AS n\nJOIN schueler AS s ON s.id = n.schueler_id\nJOIN klasse AS k ON k.id = s.klasse_id\nGROUP BY k.name\n"
+          ],
+          "wrong": [
+            "SELECT k.name AS klasse, SUM(n.punkte) AS punkte, COUNT(DISTINCT s.id) AS anzahl\nFROM klasse AS k\nJOIN schueler AS s ON s.klasse_id = k.id\nJOIN note AS n ON n.schueler_id = s.id\nGROUP BY k.id\n"
+          ],
+          "topic": "Bericht",
+          "id": "fs14",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "schule",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "klasse",
+                "punkte",
+                "anzahl"
+              ],
+              "rows": [
+                [
+                  "7a",
+                  "45",
+                  "4"
+                ],
+                [
+                  "7b",
+                  "31",
+                  "3"
+                ],
+                [
+                  "8a",
+                  "32",
+                  "3"
+                ]
+              ],
+              "expected": "klasse | punkte | anzahl\n-------+--------+-------\n7a     | 45     | 4\n7b     | 31     | 3\n8a     | 32     | 3\n\n3 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        }
+      ]
+    }
+  ]
+}

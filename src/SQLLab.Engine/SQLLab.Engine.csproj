@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>SQLLab.Engine</RootNamespace>
+    <SatelliteResourceLanguages>de</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Inhalte\Lektionen.json" LogicalName="SQLLab.Lektionen.json" />
+    <EmbeddedResource Include="Inhalte\FreieAufgaben.json" LogicalName="SQLLab.FreieAufgaben.json" />
+    <EmbeddedResource Include="Daten\schule.sql" LogicalName="SQLLab.Daten.schule.sql" />
+    <EmbeddedResource Include="Daten\bibliothek.sql" LogicalName="SQLLab.Daten.bibliothek.sql" />
+    <EmbeddedResource Include="Daten\shop.sql" LogicalName="SQLLab.Daten.shop.sql" />
+    <EmbeddedResource Include="Daten\fussball.sql" LogicalName="SQLLab.Daten.fussball.sql" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+  </ItemGroup>
+</Project>

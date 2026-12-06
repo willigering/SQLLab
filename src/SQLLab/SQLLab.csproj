@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>SQLLab</RootNamespace>
+    <AssemblyName>SQLLab</AssemblyName>
+    <ApplicationIcon>Ressourcen\app.ico</ApplicationIcon>
+    <Version>0.1.0</Version>
+    <Product>SQLLab – Der interaktive SQL-Trainer</Product>
+    <Title>SQLLab</Title>
+    <Authors>Willi Gering</Authors>
+    <Company>Gering Digital</Company>
+    <Copyright>Copyright (c) 2026 Willi Gering, Gering Digital</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <Description>SQLLab – interaktiver SQL-Trainer mit eingebettetem SQLite</Description>
+    <SatelliteResourceLanguages>de</SatelliteResourceLanguages>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- Veröffentlichen als eine einzige .exe -->
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="AvalonEdit" Version="6.3.0.90" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SQLLab.Engine\SQLLab.Engine.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Ressourcen\SqlDunkel.xshd" LogicalName="SQLLab.SqlDunkel.xshd" />
+    <EmbeddedResource Include="..\..\LICENSE" LogicalName="SQLLab.LICENSE" Link="Ressourcen\LICENSE" />
+    <EmbeddedResource Include="..\..\THIRD-PARTY-NOTICES.txt" LogicalName="SQLLab.THIRD-PARTY-NOTICES.txt" Link="Ressourcen\THIRD-PARTY-NOTICES.txt" />
+    <Resource Include="Ressourcen\app.ico" />
+    <Resource Include="Ressourcen\Schrift\*.ttf" />
+  </ItemGroup>
+</Project>

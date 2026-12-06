@@ -1,0 +1,60 @@
+# SQLLab – Der interaktive SQL-Trainer
+
+Eigenständiger Ableger von [PythonLab](https://github.com/willigering/PythonLab) für SQL.
+Windows-App (WPF, .NET 10) mit **eingebettetem SQLite** – kein Server, nichts zu installieren.
+
+**Version 0.1.0** bringt den Kurs: 24 Lektionen in 5 Stufen, 192 Übungen, 87 Quizfragen, 50 Begriffe und 42 freie Aufgaben.
+
+Entwickelt von Willi Gering, Gering Digital. MIT-Lizenz.
+
+## Funktionen
+
+- **Lernpfad** mit 24 Lektionen in 5 Stufen (Grundlagen, Zusammenfassen, Verbinden, Ändern, Projekte):
+  Theorie-Seite, Quiz, Knopf „Zu den Übungen“ und 8 Übungen pro Lektion
+  („Nächste Lektion“ ab 5 gelösten, grün bei 8). Zusätzlich 87 Quizfragen, 50 Begriffe und 42 freie Aufgaben in drei Schwierigkeitsgraden.
+- **Editor** (AvalonEdit) mit SQL-Syntaxfarben, Schema-Leiste (Tabellen und Spalten, ohne die gespeicherten Zeilen)
+  und **Autovervollständigung** für SQL-Wörter, Tabellen und Spalten. Codeausschnitte mit Kürzel + Tab Tab (`sel`, `wh`, `ob`, `jn` …).
+- **Ausführen** in einer frischen Datenbank im Speicher. Das Ergebnis erscheint als Tabelle.
+  Abbruch und Zeitlimit stoppen die Abfrage. Fehlermeldungen werden auf Deutsch gezeigt.
+- **KI-Hilfe** (gestufte Hinweise, dann Lösung; Zeilenmarkierung; Erklären/Fragen) – sprachbewusst (`language: "sql"`).
+- Datenbank-Hintergrund in Blau und Anthrazit: Tabellen füllen sich an Ort und Stelle und blenden aus. Logo: „SQL“-Kachel.
+
+Beispieldatenbanken: Schule, Bibliothek, Shop, Fußballliga. Der Kurs nennt kurz, wo MySQL und MariaDB abweichen.
+
+## Aufbau
+
+| Ordner | Inhalt |
+|---|---|
+| `src/SQLLab` | WPF-Oberfläche |
+| `src/SQLLab.Engine` | Logik ohne UI: SQLite, Prüfer, Schema, Lektionen, KI-Anfragen |
+| `src/SQLLab.Engine/Daten` | SQL der Beispieldatenbanken |
+| `tests/SQLLab.Tests` | xUnit-Tests |
+| `werkzeuge/sql-kurs/` | Kursgenerator → `Lektionen.json` |
+| `werkzeuge/logo/` | Logo und `app.ico` |
+| `installer/` | Portable ZIP und NSIS-Installer |
+
+Die Server-Seite der KI-Hilfe und des Feedbacks liegt im Repo der Website (`sharplab/ki.php`, `sharplab/feedback.php` in `willigering/gering-digital`). SQLLab meldet sich dort mit `language:"sql"` und `app:"SQLLab"`.
+
+## Bauen
+
+```bash
+dotnet build src/SQLLab/SQLLab.csproj -c Release -p:EnableWindowsTargeting=true
+bash installer/release-bauen.sh release       # SQLLab-Windows.zip + SQLLab-Setup.exe
+```
+
+Tests:
+
+```bash
+dotnet test tests/SQLLab.Tests/SQLLab.Tests.csproj
+```
+
+Der Kurs entsteht mit Python 3 und dem Modul sqlite3:
+
+```bash
+python werkzeuge/sql-kurs/kurs.py
+```
+
+## Lizenz
+
+MIT – © 2026 Willi Gering, Gering Digital. Komponenten Dritter (Microsoft.Data.Sqlite, SQLite, AvalonEdit,
+JetBrains Mono, .NET): siehe [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).

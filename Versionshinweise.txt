@@ -1,0 +1,5 @@
+SQLLab 0.1.0
+
+- Erste Fassung: SQL-Kurs mit 24 Lektionen in 5 Stufen (Grundlagen, Zusammenfassen, Verbinden, Ändern, Projekte), 192 Übungen, 87 Quizfragen, 50 Begriffe und 42 freien Aufgaben (Leicht, Mittel, Schwer).
+- Eingebettetes SQLite, Ergebnis als Tabelle, Schema-Leiste und Autovervollständigung. Codeausschnitte mit Tab Tab (sel, wh, ob, jn, lf, ins, upd, del, cre, cte).
+- Seitenmenü: Lernen und Arbeiten oben, Feedback hervorgehoben in der Mitte, Nachschlagen und Darstellung unten.
