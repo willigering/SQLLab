@@ -7,7 +7,7 @@ using Xunit.Abstractions;
 namespace SQLLab.Tests;
 
 /// <summary>
-/// Der SQL-Kurs (32 Lektionen in 6 Stufen). Regeln: 8 Übungen je Lektion, Startcode ohne Lösungszeile
+/// Der SQL-Kurs (33 Lektionen in 6 Stufen). Regeln: 8 Übungen je Lektion, Startcode ohne Lösungszeile
 /// (nur „-- Schreib hier deine Abfrage“), Musterlösung besteht die eigene Prüfung, Startcode nicht.
 /// </summary>
 public class LektionenTests
@@ -27,7 +27,7 @@ public class LektionenTests
     [Fact]
     public void Kurs_ist_vollstaendig()
     {
-        Assert.Equal(32, Kurs.Lektionen.Count);
+        Assert.Equal(33, Kurs.Lektionen.Count);
         Assert.Equal(6, Kurs.Stufen.Count);
         Assert.True(Kurs.Begriffe.Count >= 50);
         Assert.All(Kurs.Stufen, s => Assert.Contains(Kurs.Lektionen, l => l.Stufe == s.Nummer));

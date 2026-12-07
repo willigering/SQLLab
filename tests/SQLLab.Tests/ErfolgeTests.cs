@@ -218,7 +218,7 @@ public class ErfolgeTests
     {
         var kurs = KursLader.Laden();
         Assert.Equal(6, kurs.Stufen.Count);
-        Assert.Equal(32, kurs.Lektionen.Count);
+        Assert.Equal(33, kurs.Lektionen.Count);
         var erwartet = new[] { "Grundlagen", "Zusammenfassen", "Verbinden", "Ändern", "Projekte", "Fachinformatik" };
         Assert.Equal(erwartet, kurs.Stufen.OrderBy(s => s.Nummer).Select(s => s.Titel).ToArray());
         foreach (var stufe in kurs.Stufen)
