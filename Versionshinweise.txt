@@ -1,3 +1,8 @@
+SQLLab 1.0.2
+
+- Aufgaben zeigen vor dem Prüfen: „Deine Ausgabe sollte wie folgt aussehen:“ mit dem geforderten Ergebnis.
+- Eingaben und Ausgabe sind getrennt; Zeilenumbrüche bleiben sichtbar.
+
 SQLLab 1.0.1
 
 - Der Datenschutzhinweis im Feedbackdialog verweist auf den Abschnitt für SQLLab.
