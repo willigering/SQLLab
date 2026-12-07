@@ -1,4 +1,4 @@
-# Prüft die gebauten Windows-Pakete auf einem echten Windows: Installation der Vorversion, Update darüber,
+﻿# Prüft die gebauten Windows-Pakete auf einem echten Windows: Installation der Vorversion, Update darüber,
 # Start, Seitenwechsel, Lernstand, portable Fassung, Deinstallation. Bildschirmfotos landen in -Bilder.
 param(
   [Parameter(Mandatory)] [string]$App,
@@ -75,12 +75,12 @@ $n = 2
 foreach ($seite in $Seiten) {
   $bedingung = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $seite)
   $element = $fenster.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $bedingung)
-  Pruefe ($null -ne $element) "Navigation „$seite“ gefunden"
+  Pruefe ($null -ne $element) "Navigation $seite gefunden"
   $muster = $null
   if ($element.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern, [ref]$muster)) { $muster.Select() }
   else { $element.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() }
   Start-Sleep 4; $p.Refresh()
-  Pruefe (-not $p.HasExited -and $p.Responding) "Seite „$seite“ geöffnet"
+  Pruefe (-not $p.HasExited -and $p.Responding) "Seite $seite geöffnet"
   Foto "$n-seite"; $n++
 }
 Beende $p

@@ -1,13 +1,13 @@
-"""SQLLab-Logo: eckige Kachel mit „JS“ (JavaScript-Gelb außen, Anthrazit innen).
-Erzeugt: src/SQLLab/Ressourcen/app.ico (16–256 px), werkzeuge/logo/jslab-logo.png (1024, mit Hintergrund)
-und werkzeuge/logo/jslab-kachel.png (512, transparent).  Aufruf: python werkzeuge/logo/logo.py
+"""SQLLab-Logo: eckige Kachel mit „SQL“ (SQLLab-Blau außen, Nachtblau innen).
+Erzeugt: src/SQLLab/Ressourcen/app.ico (16–256 px), werkzeuge/logo/sqllab-logo.png (1024, mit Hintergrund)
+und werkzeuge/logo/sqllab-kachel.png (512, transparent).  Aufruf: python werkzeuge/logo/logo.py
 """
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 WURZEL = Path(__file__).resolve().parents[2]
 SCHRIFT = WURZEL / "src/SQLLab/Ressourcen/Schrift/JetBrainsMonoNL-Bold.ttf"
-GELB, BLAU, FLAECHE, TEXT, SCHATTEN = (247, 223, 30), (200, 196, 176), (20, 20, 20), (247, 223, 30), (40, 36, 16)
+RAHMEN, LINIE, FLAECHE, TEXT, SCHATTEN = (58, 160, 255), (45, 108, 170), (16, 22, 32), (206, 212, 220), (24, 52, 86)
 
 
 def kachel(groesse, innenlinie=True, schatten=True):
@@ -17,14 +17,14 @@ def kachel(groesse, innenlinie=True, schatten=True):
     bild = Image.new("RGBA", (g, g), (0, 0, 0, 0))
     d = ImageDraw.Draw(bild)
     rand = max(1, round(g * 0.075))
-    d.rectangle([0, 0, g - 1, g - 1], fill=GELB)
+    d.rectangle([0, 0, g - 1, g - 1], fill=RAHMEN)
     d.rectangle([rand, rand, g - 1 - rand, g - 1 - rand], fill=FLAECHE)
     if innenlinie:
         abstand = rand + max(1, round(g * 0.035))
         linie = max(1, round(g * 0.022))
-        d.rectangle([abstand, abstand, g - 1 - abstand, g - 1 - abstand], outline=BLAU + (230,), width=linie)
-    schrift = ImageFont.truetype(str(SCHRIFT), round(g * 0.42))
-    text = "JS"
+        d.rectangle([abstand, abstand, g - 1 - abstand, g - 1 - abstand], outline=LINIE + (230,), width=linie)
+    schrift = ImageFont.truetype(str(SCHRIFT), round(g * 0.34))
+    text = "SQL"
     links, oben, rechts, unten = d.textbbox((0, 0), text, font=schrift)
     x = (g - (rechts - links)) / 2 - links
     y = (g - (unten - oben)) / 2 - oben
@@ -47,7 +47,7 @@ def mit_hintergrund(groesse=1024):
     glow = Image.new("RGBA", (groesse, groesse), (0, 0, 0, 0))
     gd = ImageDraw.Draw(glow)
     m = (groesse - k) // 2
-    gd.rectangle([m - 30, m - 30, m + k + 30, m + k + 30], fill=GELB + (70,))
+    gd.rectangle([m - 30, m - 30, m + k + 30, m + k + 30], fill=RAHMEN + (70,))
     glow = glow.filter(ImageFilter.GaussianBlur(groesse * 0.06))
     bild = Image.alpha_composite(bild, glow)
     bild.alpha_composite(kachel(k), (m, m))
@@ -56,8 +56,8 @@ def mit_hintergrund(groesse=1024):
 
 def main():
     logo = WURZEL / "werkzeuge/logo"
-    mit_hintergrund().convert("RGB").save(logo / "jslab-logo.png")
-    kachel(512).save(logo / "jslab-kachel.png")
+    mit_hintergrund().convert("RGB").save(logo / "sqllab-logo.png")
+    kachel(512).save(logo / "sqllab-kachel.png")
     groessen = [16, 24, 32, 48, 64, 128, 256]
     bilder = [kachel(n, innenlinie=n >= 32, schatten=n >= 48) for n in groessen]
     bilder[-1].save(WURZEL / "src/SQLLab/Ressourcen/app.ico", format="ICO", sizes=[(n, n) for n in groessen],

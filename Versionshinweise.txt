@@ -1,5 +1,6 @@
 SQLLab 1.1.0
 
+- SQLLab hat jetzt ein eigenes Programmsymbol (vorher stand dort das von JSLab).
 - 33 neue freie Aufgaben, jetzt 75 (je 25 leicht, mittel, schwer). Die bisherigen Aufgaben und dein Lernstand bleiben unverändert.
 - Fünf neue Übungsdatenbanken: IT-Tickets, Netzwerkgeräte, Klinik (frei erfundene Personen), Personal und Warenlager. Sie stehen auch in der Werkstatt zur Auswahl.
 - Neue Themen in den freien Aufgaben: Transaktionen mit Sicherungspunkten, rekursive Abfragen, Sichten, Indizes, Löschweitergabe, Zwischentabellen.
