@@ -32,7 +32,9 @@ public class FreieAufgabenTests
         var praefix = new Dictionary<string, string> { ["leicht"] = "fl", ["mittel"] = "fm", ["schwer"] = "fs" };
         foreach (var s in Katalog.Stufen)
         {
-            Assert.True(s.Aufgaben.Count >= 12, s.Id + ": mindestens so viele wie in SharpLab");
+            Assert.True(s.Aufgaben.Count >= 25, s.Id + ": mindestens 25 Aufgaben je Stufe");
+            // Gelöste Aufgaben stehen mit ihrer Id im Lernstand: die ersten 14 Ids je Stufe dürfen sich nie verschieben.
+            Assert.Equal(Enumerable.Range(1, 14).Select(i => praefix[s.Id] + i), s.Aufgaben.Take(14).Select(a => a.Id));
             Assert.False(string.IsNullOrWhiteSpace(s.Beschreibung));
             foreach (var a in s.Aufgaben)
             {

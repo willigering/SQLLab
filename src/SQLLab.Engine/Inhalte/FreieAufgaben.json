@@ -1075,6 +1075,864 @@
             }
           ],
           "compare": "set"
+        },
+        {
+          "title": "Dringende Meldungen",
+          "task": "Der Bereitschaftsdienst braucht die Betreffzeilen aller offenen Tickets mit Priorität 1 oder 2.\n\nLernziel: Zeilen nach zwei Bedingungen gleichzeitig auswählen.\n\n```\nbetreff\n--------------------\nMailserver langsam\nLaptop startet nicht\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT betreff FROM ticket WHERE status = 'offen' AND prioritaet <= 2\n",
+          "hint": "Beide Bedingungen müssen zusammen gelten. Eine kleine Zahl bedeutet dringend.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT betreff FROM ticket WHERE prioritaet IN (1, 2) AND status = 'offen'\n"
+          ],
+          "wrong": [
+            "SELECT betreff FROM ticket WHERE status = 'offen' OR prioritaet <= 2\n"
+          ],
+          "topic": "IT-Tickets",
+          "id": "fl15",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "ticket",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "betreff"
+              ],
+              "rows": [
+                [
+                  "Mailserver langsam"
+                ],
+                [
+                  "Laptop startet nicht"
+                ]
+              ],
+              "expected": "betreff\n--------------------\nMailserver langsam\nLaptop startet nicht\n\n2 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "ticket\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"ticket\";\nDELETE FROM \"techniker\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "betreff"
+              ],
+              "rows": [],
+              "expected": "betreff\n-------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "ticket\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"ticket\" WHERE rowid = (SELECT MAX(rowid) FROM \"ticket\");\nDELETE FROM \"techniker\" WHERE rowid = (SELECT MAX(rowid) FROM \"techniker\");\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "betreff"
+              ],
+              "rows": [
+                [
+                  "Mailserver langsam"
+                ]
+              ],
+              "expected": "betreff\n------------------\nMailserver langsam\n\n1 Zeile",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Niemand zuständig",
+          "task": "Welche Tickets haben noch keinen Techniker? Zeige Nummer (id) und Betreff.\n\nLernziel: Fehlende Werte sicher finden.\n\n```\nid | betreff\n---+---------------------\n4  | Mailserver langsam\n7  | Laptop startet nicht\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT id, betreff FROM ticket WHERE techniker_id IS NULL\n",
+          "hint": "Ein fehlender Wert ist mit keinem Gleichheitszeichen zu finden.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT t.id, t.betreff FROM ticket AS t WHERE t.techniker_id IS NULL\n"
+          ],
+          "wrong": [
+            "SELECT id, betreff FROM ticket WHERE techniker_id = 0\n"
+          ],
+          "topic": "IT-Tickets",
+          "id": "fl16",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "ticket",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "id",
+                "betreff"
+              ],
+              "rows": [
+                [
+                  "4",
+                  "Mailserver langsam"
+                ],
+                [
+                  "7",
+                  "Laptop startet nicht"
+                ]
+              ],
+              "expected": "id | betreff\n---+---------------------\n4  | Mailserver langsam\n7  | Laptop startet nicht\n\n2 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "ticket\nUPDATE ticket SET techniker_id = NULL WHERE id = 1;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "id",
+                "betreff"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "Drucker druckt nicht"
+                ],
+                [
+                  "4",
+                  "Mailserver langsam"
+                ],
+                [
+                  "7",
+                  "Laptop startet nicht"
+                ]
+              ],
+              "expected": "id | betreff\n---+---------------------\n1  | Drucker druckt nicht\n4  | Mailserver langsam\n7  | Laptop startet nicht\n\n3 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "ticket\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"ticket\";\nDELETE FROM \"techniker\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "id",
+                "betreff"
+              ],
+              "rows": [],
+              "expected": "id | betreff\n---+--------\n\n\n0 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Meldungen der ersten Märztage",
+          "task": "Zeige Betreff und Erstelldatum aller Tickets vom 4. bis einschließlich 5. März 2025.\n\nLernziel: Einen Zeitraum mit beiden Rändern angeben.\n\n```\nbetreff            | erstellt\n-------------------+-----------\nPasswort vergessen | 2025-03-04\nMailserver langsam | 2025-03-05\nMonitor flackert   | 2025-03-05\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT betreff, erstellt FROM ticket WHERE erstellt BETWEEN '2025-03-04' AND '2025-03-05'\n",
+          "hint": "Das Datum steht als Jahr-Monat-Tag in der Tabelle und lässt sich so vergleichen.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT betreff, erstellt FROM ticket WHERE erstellt >= '2025-03-04' AND erstellt <= '2025-03-05'\n"
+          ],
+          "wrong": [
+            "SELECT betreff, erstellt FROM ticket WHERE erstellt > '2025-03-04' AND erstellt <= '2025-03-05'\n"
+          ],
+          "topic": "IT-Tickets",
+          "id": "fl17",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "ticket",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "betreff",
+                "erstellt"
+              ],
+              "rows": [
+                [
+                  "Passwort vergessen",
+                  "2025-03-04"
+                ],
+                [
+                  "Mailserver langsam",
+                  "2025-03-05"
+                ],
+                [
+                  "Monitor flackert",
+                  "2025-03-05"
+                ]
+              ],
+              "expected": "betreff            | erstellt\n-------------------+-----------\nPasswort vergessen | 2025-03-04\nMailserver langsam | 2025-03-05\nMonitor flackert   | 2025-03-05\n\n3 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "ticket\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"ticket\";\nDELETE FROM \"techniker\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "betreff",
+                "erstellt"
+              ],
+              "rows": [],
+              "expected": "betreff | erstellt\n--------+---------\n\n\n0 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Lager-Netz",
+          "task": "Liste die Hostnamen aller Geräte im VLAN 20, alphabetisch.\n\nLernziel: Nach einem Zahlenwert filtern und das Ergebnis sortieren.\n\n```\nhostname\n---------\npc-lager1\npc-lager2\nsw-lager\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT hostname FROM geraet WHERE vlan = 20 ORDER BY hostname\n",
+          "hint": "Erst auswählen, dann die Reihenfolge festlegen.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT g.hostname FROM geraet AS g WHERE g.vlan = 20 ORDER BY g.hostname ASC\n"
+          ],
+          "wrong": [
+            "SELECT hostname FROM geraet WHERE vlan = 20 ORDER BY hostname DESC\n"
+          ],
+          "topic": "Netzwerk",
+          "id": "fl18",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "netz",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "hostname"
+              ],
+              "rows": [
+                [
+                  "pc-lager1"
+                ],
+                [
+                  "pc-lager2"
+                ],
+                [
+                  "sw-lager"
+                ]
+              ],
+              "expected": "hostname\n---------\npc-lager1\npc-lager2\nsw-lager\n\n3 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "netz\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"verbindung\";\nDELETE FROM \"geraet\";\nDELETE FROM \"standort\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "hostname"
+              ],
+              "rows": [],
+              "expected": "hostname\n--------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "netz\nUPDATE \"geraet\" SET \"ip\" = NULL, \"vlan\" = NULL WHERE rowid = (SELECT rowid FROM \"geraet\" LIMIT 1);",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "hostname"
+              ],
+              "rows": [
+                [
+                  "pc-lager1"
+                ],
+                [
+                  "sw-lager"
+                ]
+              ],
+              "expected": "hostname\n---------\npc-lager1\nsw-lager\n\n2 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Switche im Namen",
+          "task": "Zeige Hostname und IP-Adresse aller Geräte, deren Hostname mit sw- beginnt.\n\nLernziel: Texte nach ihrem Anfang durchsuchen.\n\n```\nhostname | ip\n---------+----------\nsw-core  | 10.0.0.2\nsw-lager | 10.0.20.2\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT hostname, ip FROM geraet WHERE hostname LIKE 'sw-%'\n",
+          "hint": "Ein Platzhalter steht für den beliebigen Rest des Namens.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT hostname, ip FROM geraet WHERE substr(hostname, 1, 3) = 'sw-'\n"
+          ],
+          "wrong": [
+            "SELECT hostname, ip FROM geraet WHERE hostname = 'sw-'\n"
+          ],
+          "topic": "Netzwerk",
+          "id": "fl19",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "netz",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "hostname",
+                "ip"
+              ],
+              "rows": [
+                [
+                  "sw-core",
+                  "10.0.0.2"
+                ],
+                [
+                  "sw-lager",
+                  "10.0.20.2"
+                ]
+              ],
+              "expected": "hostname | ip\n---------+----------\nsw-core  | 10.0.0.2\nsw-lager | 10.0.20.2\n\n2 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "netz\nINSERT INTO geraet (id, hostname, typ, ip, vlan, standort_id) VALUES (20, 'sw-neu', 'Switch', '10.0.0.9', 1, 1);",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "hostname",
+                "ip"
+              ],
+              "rows": [
+                [
+                  "sw-core",
+                  "10.0.0.2"
+                ],
+                [
+                  "sw-lager",
+                  "10.0.20.2"
+                ],
+                [
+                  "sw-neu",
+                  "10.0.0.9"
+                ]
+              ],
+              "expected": "hostname | ip\n---------+----------\nsw-core  | 10.0.0.2\nsw-lager | 10.0.20.2\nsw-neu   | 10.0.0.9\n\n3 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "netz\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"verbindung\";\nDELETE FROM \"geraet\";\nDELETE FROM \"standort\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "hostname",
+                "ip"
+              ],
+              "rows": [],
+              "expected": "hostname | ip\n---------+---\n\n\n0 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Verwendete Netze",
+          "task": "Welche VLAN-Nummern kommen bei den Geräten vor? Jede Nummer nur einmal, aufsteigend. Geräte ohne VLAN zählen nicht.\n\nLernziel: Doppelte und fehlende Werte aus einer Liste entfernen.\n\n```\nvlan\n----\n1\n10\n20\n30\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT DISTINCT vlan FROM geraet WHERE vlan IS NOT NULL ORDER BY vlan\n",
+          "hint": "Zwei Dinge stören: Wiederholungen und leere Felder.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT vlan FROM geraet WHERE vlan IS NOT NULL GROUP BY vlan ORDER BY vlan\n"
+          ],
+          "wrong": [
+            "SELECT vlan FROM geraet WHERE vlan IS NOT NULL ORDER BY vlan\n"
+          ],
+          "topic": "Netzwerk",
+          "id": "fl20",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "netz",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "vlan"
+              ],
+              "rows": [
+                [
+                  "1"
+                ],
+                [
+                  "10"
+                ],
+                [
+                  "20"
+                ],
+                [
+                  "30"
+                ]
+              ],
+              "expected": "vlan\n----\n1\n10\n20\n30\n\n4 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "netz\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"verbindung\";\nDELETE FROM \"geraet\";\nDELETE FROM \"standort\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "vlan"
+              ],
+              "rows": [],
+              "expected": "vlan\n----\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "netz\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"verbindung\" WHERE rowid = (SELECT MAX(rowid) FROM \"verbindung\");\nDELETE FROM \"geraet\" WHERE rowid = (SELECT MAX(rowid) FROM \"geraet\");\nDELETE FROM \"standort\" WHERE rowid = (SELECT MAX(rowid) FROM \"standort\");\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "vlan"
+              ],
+              "rows": [
+                [
+                  "1"
+                ],
+                [
+                  "10"
+                ],
+                [
+                  "20"
+                ]
+              ],
+              "expected": "vlan\n----\n1\n10\n20\n\n3 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Noch auf Station",
+          "task": "Zeige Patientennummer (patient_id) und Aufnahmetag aller Aufenthalte, die noch nicht beendet sind.\n\nLernziel: Laufende Vorgänge an einem leeren Enddatum erkennen.\n\n```\npatient_id | aufnahme\n-----------+-----------\n2          | 2025-01-05\n3          | 2025-01-08\n1          | 2025-02-01\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT patient_id, aufnahme FROM aufenthalt WHERE entlassung IS NULL\n",
+          "hint": "Wer noch da ist, hat kein Entlassungsdatum.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT a.patient_id, a.aufnahme FROM aufenthalt AS a WHERE a.entlassung IS NULL\n"
+          ],
+          "wrong": [
+            "SELECT patient_id, aufnahme FROM aufenthalt WHERE entlassung IS NOT NULL\n"
+          ],
+          "topic": "Klinik",
+          "id": "fl21",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "klinik",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "patient_id",
+                "aufnahme"
+              ],
+              "rows": [
+                [
+                  "2",
+                  "2025-01-05"
+                ],
+                [
+                  "3",
+                  "2025-01-08"
+                ],
+                [
+                  "1",
+                  "2025-02-01"
+                ]
+              ],
+              "expected": "patient_id | aufnahme\n-----------+-----------\n2          | 2025-01-05\n3          | 2025-01-08\n1          | 2025-02-01\n\n3 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "klinik\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"aufenthalt\";\nDELETE FROM \"station\";\nDELETE FROM \"patient\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "patient_id",
+                "aufnahme"
+              ],
+              "rows": [],
+              "expected": "patient_id | aufnahme\n-----------+---------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "klinik\nUPDATE \"aufenthalt\" SET \"entlassung\" = NULL WHERE rowid = (SELECT rowid FROM \"aufenthalt\" LIMIT 1);",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "patient_id",
+                "aufnahme"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "2025-01-02"
+                ],
+                [
+                  "2",
+                  "2025-01-05"
+                ],
+                [
+                  "3",
+                  "2025-01-08"
+                ],
+                [
+                  "1",
+                  "2025-02-01"
+                ]
+              ],
+              "expected": "patient_id | aufnahme\n-----------+-----------\n1          | 2025-01-02\n2          | 2025-01-05\n3          | 2025-01-08\n1          | 2025-02-01\n\n4 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Lebensjahre berechnen",
+          "task": "Zeige zu jedem Patienten den Namen und in der Spalte alter_2025, wie viele Lebensjahre er im Jahr 2025 erreicht.\n\nLernziel: Mit Spalten rechnen und das Ergebnis benennen.\n\n```\nname          | alter_2025\n--------------+-----------\nFrieda Muster | 77\nBela Beispiel | 35\nCarla Probe   | 13\nDario Test    | 50\nEdda Demo     | 64\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT name, 2025 - geburtsjahr AS alter_2025 FROM patient\n",
+          "hint": "Die gesuchte Zahl steht nirgends, sie ergibt sich aus zwei Jahreszahlen.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT p.name, (2025 - p.geburtsjahr) AS alter_2025 FROM patient p\n"
+          ],
+          "wrong": [
+            "SELECT name, geburtsjahr - 2025 AS alter_2025 FROM patient\n"
+          ],
+          "topic": "Klinik",
+          "id": "fl22",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "klinik",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name",
+                "alter_2025"
+              ],
+              "rows": [
+                [
+                  "Frieda Muster",
+                  "77"
+                ],
+                [
+                  "Bela Beispiel",
+                  "35"
+                ],
+                [
+                  "Carla Probe",
+                  "13"
+                ],
+                [
+                  "Dario Test",
+                  "50"
+                ],
+                [
+                  "Edda Demo",
+                  "64"
+                ]
+              ],
+              "expected": "name          | alter_2025\n--------------+-----------\nFrieda Muster | 77\nBela Beispiel | 35\nCarla Probe   | 13\nDario Test    | 50\nEdda Demo     | 64\n\n5 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "klinik\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"aufenthalt\";\nDELETE FROM \"station\";\nDELETE FROM \"patient\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name",
+                "alter_2025"
+              ],
+              "rows": [],
+              "expected": "name | alter_2025\n-----+-----------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "klinik\nINSERT INTO \"patient\" (\"id\", \"name\", \"geburtsjahr\") VALUES (6, 'Frieda Muster Zusatz', 1948);\nINSERT INTO \"station\" (\"id\", \"name\", \"betten\") VALUES (4, 'Ahorn Zusatz', 3);\nINSERT INTO \"aufenthalt\" (\"id\", \"patient_id\", \"station_id\", \"aufnahme\", \"entlassung\") VALUES (6, 1, 1, '2025-01-02 Zusatz', '2025-01-09 Zusatz');",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name",
+                "alter_2025"
+              ],
+              "rows": [
+                [
+                  "Frieda Muster",
+                  "77"
+                ],
+                [
+                  "Bela Beispiel",
+                  "35"
+                ],
+                [
+                  "Carla Probe",
+                  "13"
+                ],
+                [
+                  "Dario Test",
+                  "50"
+                ],
+                [
+                  "Edda Demo",
+                  "64"
+                ],
+                [
+                  "Frieda Muster Zusatz",
+                  "77"
+                ]
+              ],
+              "expected": "name                 | alter_2025\n---------------------+-----------\nFrieda Muster        | 77\nBela Beispiel        | 35\nCarla Probe          | 13\nDario Test           | 50\nEdda Demo            | 64\nFrieda Muster Zusatz | 77\n\n6 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Nachbestellen",
+          "task": "Welche Teile liegen unter ihrem Mindestbestand? Zeige Bezeichnung, Bestand und Mindestbestand.\n\nLernziel: Zwei Spalten derselben Zeile miteinander vergleichen.\n\n```\nbezeichnung    | bestand | mindestbestand\n---------------+---------+---------------\nPatchkabel 1 m | 12      | 20\nNetzteil 65 W  | 4       | 5\nEtiketten      | 0       | 3\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT bezeichnung, bestand, mindestbestand FROM teil WHERE bestand < mindestbestand\n",
+          "hint": "Die Grenze ist bei jedem Teil eine andere und steht in derselben Zeile.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT bezeichnung, bestand, mindestbestand FROM teil WHERE mindestbestand > bestand\n"
+          ],
+          "wrong": [
+            "SELECT bezeichnung, bestand, mindestbestand FROM teil WHERE bestand < 5\n"
+          ],
+          "topic": "Warenlager",
+          "id": "fl23",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "lager",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "bezeichnung",
+                "bestand",
+                "mindestbestand"
+              ],
+              "rows": [
+                [
+                  "Patchkabel 1 m",
+                  "12",
+                  "20"
+                ],
+                [
+                  "Netzteil 65 W",
+                  "4",
+                  "5"
+                ],
+                [
+                  "Etiketten",
+                  "0",
+                  "3"
+                ]
+              ],
+              "expected": "bezeichnung    | bestand | mindestbestand\n---------------+---------+---------------\nPatchkabel 1 m | 12      | 20\nNetzteil 65 W  | 4       | 5\nEtiketten      | 0       | 3\n\n3 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "lager\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"bewegung\";\nDELETE FROM \"teil\";\nDELETE FROM \"lieferant\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "bezeichnung",
+                "bestand",
+                "mindestbestand"
+              ],
+              "rows": [],
+              "expected": "bezeichnung | bestand | mindestbestand\n------------+---------+---------------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "lager\nINSERT INTO \"lieferant\" (\"id\", \"name\", \"ort\") VALUES (4, 'Kabelwerk Nord Zusatz', 'Hameln Zusatz');\nINSERT INTO \"teil\" (\"id\", \"bezeichnung\", \"bestand\", \"mindestbestand\", \"lieferant_id\") VALUES (6, 'Patchkabel 1 m Zusatz', 12, 20, 1);\nINSERT INTO \"bewegung\" (\"id\", \"teil_id\", \"menge\", \"tag\") VALUES (7, 1, 50, '2025-05-02 Zusatz');",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "bezeichnung",
+                "bestand",
+                "mindestbestand"
+              ],
+              "rows": [
+                [
+                  "Patchkabel 1 m",
+                  "12",
+                  "20"
+                ],
+                [
+                  "Netzteil 65 W",
+                  "4",
+                  "5"
+                ],
+                [
+                  "Etiketten",
+                  "0",
+                  "3"
+                ],
+                [
+                  "Patchkabel 1 m Zusatz",
+                  "12",
+                  "20"
+                ]
+              ],
+              "expected": "bezeichnung           | bestand | mindestbestand\n----------------------+---------+---------------\nPatchkabel 1 m        | 12      | 20\nNetzteil 65 W         | 4       | 5\nEtiketten             | 0       | 3\nPatchkabel 1 m Zusatz | 12      | 20\n\n4 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Neueste Einstellungen",
+          "task": "Zeige Name und Eintrittsdatum der zwei zuletzt eingestellten Personen, die neueste zuerst.\n\nLernziel: Eine Rangfolge bilden und nur die Spitze zeigen.\n\n```\nname       | eintritt\n-----------+-----------\nBen Winter | 2024-09-01\nMona Weiss | 2023-02-01\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT name, eintritt FROM mitarbeiter ORDER BY eintritt DESC LIMIT 2\n",
+          "hint": "Sortiere zuerst passend, dann genügen die ersten Zeilen.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT m.name, m.eintritt FROM mitarbeiter AS m ORDER BY m.eintritt DESC LIMIT 2 OFFSET 0\n"
+          ],
+          "wrong": [
+            "SELECT name, eintritt FROM mitarbeiter ORDER BY eintritt LIMIT 2\n"
+          ],
+          "topic": "Personal",
+          "id": "fl24",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "personal",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "name",
+                "eintritt"
+              ],
+              "rows": [
+                [
+                  "Ben Winter",
+                  "2024-09-01"
+                ],
+                [
+                  "Mona Weiss",
+                  "2023-02-01"
+                ]
+              ],
+              "expected": "name       | eintritt\n-----------+-----------\nBen Winter | 2024-09-01\nMona Weiss | 2023-02-01\n\n2 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "personal\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"mitarbeiter\";\nDELETE FROM \"abteilung\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "name",
+                "eintritt"
+              ],
+              "rows": [],
+              "expected": "name | eintritt\n-----+---------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "personal\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"mitarbeiter\" WHERE rowid = (SELECT MAX(rowid) FROM \"mitarbeiter\");\nDELETE FROM \"abteilung\" WHERE rowid = (SELECT MAX(rowid) FROM \"abteilung\");\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "name",
+                "eintritt"
+              ],
+              "rows": [
+                [
+                  "Mona Weiss",
+                  "2023-02-01"
+                ],
+                [
+                  "Lia Sommer",
+                  "2021-06-01"
+                ]
+              ],
+              "expected": "name       | eintritt\n-----------+-----------\nMona Weiss | 2023-02-01\nLia Sommer | 2021-06-01\n\n2 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Visitenschild",
+          "task": "Erzeuge eine Spalte schild im Format Name (Eintrittsjahr), zum Beispiel Kai Roth (2019).\n\nLernziel: Texte zusammensetzen (SQLite-Schreibweise).\n\n```\nschild\n-----------------\nVera Stern (2015)\nKai Roth (2019)\nMona Weiss (2023)\nJan Peters (2018)\nLia Sommer (2021)\nBen Winter (2024)\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT name || ' (' || substr(eintritt, 1, 4) || ')' AS schild FROM mitarbeiter\n",
+          "hint": "SQLite verbindet Texte mit zwei senkrechten Strichen. MySQL und MariaDB nutzen dafür die Funktion CONCAT.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT name || ' (' || strftime('%Y', eintritt) || ')' AS schild FROM mitarbeiter\n"
+          ],
+          "wrong": [
+            "SELECT name || ' ' || substr(eintritt, 1, 4) AS schild FROM mitarbeiter\n"
+          ],
+          "topic": "Personal",
+          "id": "fl25",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "personal",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "schild"
+              ],
+              "rows": [
+                [
+                  "Vera Stern (2015)"
+                ],
+                [
+                  "Kai Roth (2019)"
+                ],
+                [
+                  "Mona Weiss (2023)"
+                ],
+                [
+                  "Jan Peters (2018)"
+                ],
+                [
+                  "Lia Sommer (2021)"
+                ],
+                [
+                  "Ben Winter (2024)"
+                ]
+              ],
+              "expected": "schild\n-----------------\nVera Stern (2015)\nKai Roth (2019)\nMona Weiss (2023)\nJan Peters (2018)\nLia Sommer (2021)\nBen Winter (2024)\n\n6 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "personal\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"mitarbeiter\";\nDELETE FROM \"abteilung\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "schild"
+              ],
+              "rows": [],
+              "expected": "schild\n------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "personal\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"mitarbeiter\" WHERE rowid = (SELECT MAX(rowid) FROM \"mitarbeiter\");\nDELETE FROM \"abteilung\" WHERE rowid = (SELECT MAX(rowid) FROM \"abteilung\");\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "schild"
+              ],
+              "rows": [
+                [
+                  "Vera Stern (2015)"
+                ],
+                [
+                  "Kai Roth (2019)"
+                ],
+                [
+                  "Mona Weiss (2023)"
+                ],
+                [
+                  "Jan Peters (2018)"
+                ],
+                [
+                  "Lia Sommer (2021)"
+                ]
+              ],
+              "expected": "schild\n-----------------\nVera Stern (2015)\nKai Roth (2019)\nMona Weiss (2023)\nJan Peters (2018)\nLia Sommer (2021)\n\n5 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
         }
       ]
     },
@@ -2325,6 +3183,996 @@
                 ]
               ],
               "expected": "kunde      | umsatz\n-----------+-------\nLena Berg  | 49\nTim Kraft  | 32\nAyla Demir | 4\n\n3 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Last je Status",
+          "task": "Zeige zu jedem Ticketstatus in der Spalte anzahl, wie viele Tickets ihn haben.\n\nLernziel: Zeilen zu Gruppen zusammenfassen und zählen.\n\n```\nstatus    | anzahl\n----------+-------\ngeloest   | 3\nin Arbeit | 1\noffen     | 3\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT status, COUNT(*) AS anzahl FROM ticket GROUP BY status\n",
+          "hint": "Pro Status soll genau eine Zeile entstehen.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT status, COUNT(id) AS anzahl FROM ticket GROUP BY status\n"
+          ],
+          "wrong": [
+            "SELECT status, COUNT(techniker_id) AS anzahl FROM ticket GROUP BY status\n"
+          ],
+          "topic": "IT-Tickets",
+          "id": "fm15",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "ticket",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "status",
+                "anzahl"
+              ],
+              "rows": [
+                [
+                  "geloest",
+                  "3"
+                ],
+                [
+                  "in Arbeit",
+                  "1"
+                ],
+                [
+                  "offen",
+                  "3"
+                ]
+              ],
+              "expected": "status    | anzahl\n----------+-------\ngeloest   | 3\nin Arbeit | 1\noffen     | 3\n\n3 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "ticket\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"ticket\";\nDELETE FROM \"techniker\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "status",
+                "anzahl"
+              ],
+              "rows": [],
+              "expected": "status | anzahl\n-------+-------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "ticket\nINSERT INTO \"techniker\" (\"id\", \"name\", \"team\") VALUES (5, 'Nora Lind Zusatz', 'Netz Zusatz');\nINSERT INTO \"ticket\" (\"id\", \"betreff\", \"prioritaet\", \"status\", \"techniker_id\", \"erstellt\", \"geloest\") VALUES (8, 'Drucker druckt nicht Zusatz', 3, 'offen Zusatz', 2, '2025-03-03 Zusatz', NULL);",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "status",
+                "anzahl"
+              ],
+              "rows": [
+                [
+                  "geloest",
+                  "3"
+                ],
+                [
+                  "in Arbeit",
+                  "1"
+                ],
+                [
+                  "offen",
+                  "3"
+                ],
+                [
+                  "offen Zusatz",
+                  "1"
+                ]
+              ],
+              "expected": "status       | anzahl\n-------------+-------\ngeloest      | 3\nin Arbeit    | 1\noffen        | 3\noffen Zusatz | 1\n\n4 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Auch ohne Arbeit",
+          "task": "Zeige jeden Techniker mit der Anzahl seiner noch nicht gelösten Tickets (Spalte offen). Wer keines hat, erscheint mit 0.\n\nLernziel: Beim Verbinden Zeilen ohne Partner behalten.\n\n```\nname        | offen\n------------+------\nNora Lind   | 1\nPavel Orlow | 1\nSina Falk   | 0\nOmar Haddad | 0\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT te.name, COUNT(ti.id) AS offen FROM techniker AS te LEFT JOIN ticket AS ti ON ti.techniker_id = te.id AND ti.status <> 'geloest' GROUP BY te.id\n",
+          "hint": "Überlege, ob die Statusbedingung beim Verbinden oder erst danach greifen darf.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT name, (SELECT COUNT(*) FROM ticket WHERE ticket.techniker_id = techniker.id AND status <> 'geloest') AS offen FROM techniker\n"
+          ],
+          "wrong": [
+            "SELECT te.name, COUNT(ti.id) AS offen FROM techniker AS te LEFT JOIN ticket AS ti ON ti.techniker_id = te.id WHERE ti.status <> 'geloest' GROUP BY te.id\n"
+          ],
+          "topic": "IT-Tickets",
+          "id": "fm16",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "ticket",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name",
+                "offen"
+              ],
+              "rows": [
+                [
+                  "Nora Lind",
+                  "1"
+                ],
+                [
+                  "Pavel Orlow",
+                  "1"
+                ],
+                [
+                  "Sina Falk",
+                  "0"
+                ],
+                [
+                  "Omar Haddad",
+                  "0"
+                ]
+              ],
+              "expected": "name        | offen\n------------+------\nNora Lind   | 1\nPavel Orlow | 1\nSina Falk   | 0\nOmar Haddad | 0\n\n4 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "ticket\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"ticket\";\nDELETE FROM \"techniker\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name",
+                "offen"
+              ],
+              "rows": [],
+              "expected": "name | offen\n-----+------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "ticket\nINSERT INTO \"techniker\" (\"id\", \"name\", \"team\") VALUES (5, 'Nora Lind Zusatz', 'Netz Zusatz');\nINSERT INTO \"ticket\" (\"id\", \"betreff\", \"prioritaet\", \"status\", \"techniker_id\", \"erstellt\", \"geloest\") VALUES (8, 'Drucker druckt nicht Zusatz', 3, 'offen Zusatz', 2, '2025-03-03 Zusatz', NULL);",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name",
+                "offen"
+              ],
+              "rows": [
+                [
+                  "Nora Lind",
+                  "1"
+                ],
+                [
+                  "Pavel Orlow",
+                  "2"
+                ],
+                [
+                  "Sina Falk",
+                  "0"
+                ],
+                [
+                  "Omar Haddad",
+                  "0"
+                ],
+                [
+                  "Nora Lind Zusatz",
+                  "0"
+                ]
+              ],
+              "expected": "name             | offen\n-----------------+------\nNora Lind        | 1\nPavel Orlow      | 2\nSina Falk        | 0\nOmar Haddad      | 0\nNora Lind Zusatz | 0\n\n5 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Bearbeitungsdauer",
+          "task": "Zeige für jedes gelöste Ticket den Betreff und in der Spalte tage die Zahl der Tage vom Erstellen bis zur Lösung.\n\nLernziel: Tage zwischen zwei Datumswerten berechnen (SQLite-Schreibweise).\n\n```\nbetreff              | tage\n---------------------+-----\nPasswort vergessen   | 0\nMonitor flackert     | 2\nWLAN im Flur schwach | 4\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT betreff, CAST(julianday(geloest) - julianday(erstellt) AS INTEGER) AS tage FROM ticket WHERE geloest IS NOT NULL\n",
+          "hint": "SQLite rechnet mit julianday. MySQL und MariaDB haben dafür DATEDIFF.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT betreff, julianday(geloest) - julianday(erstellt) AS tage FROM ticket WHERE geloest IS NOT NULL\n"
+          ],
+          "wrong": [
+            "SELECT betreff, geloest - erstellt AS tage FROM ticket WHERE geloest IS NOT NULL\n"
+          ],
+          "topic": "IT-Tickets",
+          "id": "fm17",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "ticket",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "betreff",
+                "tage"
+              ],
+              "rows": [
+                [
+                  "Passwort vergessen",
+                  "0"
+                ],
+                [
+                  "Monitor flackert",
+                  "2"
+                ],
+                [
+                  "WLAN im Flur schwach",
+                  "4"
+                ]
+              ],
+              "expected": "betreff              | tage\n---------------------+-----\nPasswort vergessen   | 0\nMonitor flackert     | 2\nWLAN im Flur schwach | 4\n\n3 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "ticket\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"ticket\";\nDELETE FROM \"techniker\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "betreff",
+                "tage"
+              ],
+              "rows": [],
+              "expected": "betreff | tage\n--------+-----\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "ticket\nUPDATE \"techniker\" SET \"name\" = '', \"team\" = '' WHERE rowid = (SELECT rowid FROM \"techniker\" LIMIT 1);\nUPDATE \"ticket\" SET \"betreff\" = '', \"status\" = '', \"erstellt\" = '', \"geloest\" = '' WHERE rowid = (SELECT rowid FROM \"ticket\" LIMIT 1);",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "betreff",
+                "tage"
+              ],
+              "rows": [
+                [
+                  "",
+                  null
+                ],
+                [
+                  "Passwort vergessen",
+                  "0"
+                ],
+                [
+                  "Monitor flackert",
+                  "2"
+                ],
+                [
+                  "WLAN im Flur schwach",
+                  "4"
+                ]
+              ],
+              "expected": "betreff              | tage\n---------------------+-----\n                     | NULL\nPasswort vergessen   | 0\nMonitor flackert     | 2\nWLAN im Flur schwach | 4\n\n4 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Standorte mit vielen Geräten",
+          "task": "Welche Standorte haben mindestens 3 Geräte? Zeige den Namen und die Anzahl in der Spalte geraete.\n\nLernziel: Gruppen nach ihrem Ergebnis filtern.\n\n```\nname     | geraete\n---------+--------\nZentrale | 4\nLager    | 3\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT s.name, COUNT(*) AS geraete FROM standort AS s JOIN geraet AS g ON g.standort_id = s.id GROUP BY s.id HAVING COUNT(*) >= 3\n",
+          "hint": "Die Bedingung betrifft die fertige Gruppe, nicht das einzelne Gerät.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT name, geraete FROM (SELECT s.name AS name, COUNT(g.id) AS geraete FROM standort s JOIN geraet g ON g.standort_id = s.id GROUP BY s.id) WHERE geraete >= 3\n"
+          ],
+          "wrong": [
+            "SELECT s.name, COUNT(*) AS geraete FROM standort AS s JOIN geraet AS g ON g.standort_id = s.id GROUP BY s.id HAVING COUNT(*) > 3\n"
+          ],
+          "topic": "Netzwerk",
+          "id": "fm18",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "netz",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name",
+                "geraete"
+              ],
+              "rows": [
+                [
+                  "Zentrale",
+                  "4"
+                ],
+                [
+                  "Lager",
+                  "3"
+                ]
+              ],
+              "expected": "name     | geraete\n---------+--------\nZentrale | 4\nLager    | 3\n\n2 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "netz\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"verbindung\";\nDELETE FROM \"geraet\";\nDELETE FROM \"standort\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name",
+                "geraete"
+              ],
+              "rows": [],
+              "expected": "name | geraete\n-----+--------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "netz\nINSERT INTO \"standort\" (\"id\", \"name\") VALUES (4, 'Zentrale Zusatz');\nINSERT INTO \"geraet\" (\"id\", \"hostname\", \"typ\", \"ip\", \"vlan\", \"standort_id\") VALUES (8, 'rtr-01 Zusatz', 'Router Zusatz', '10.0.0.1 Zusatz', NULL, 1);\nINSERT INTO \"verbindung\" (\"id\", \"oben_id\", \"unten_id\", \"mbit\") VALUES (7, 1, 2, 10000);",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name",
+                "geraete"
+              ],
+              "rows": [
+                [
+                  "Zentrale",
+                  "5"
+                ],
+                [
+                  "Lager",
+                  "3"
+                ]
+              ],
+              "expected": "name     | geraete\n---------+--------\nZentrale | 5\nLager    | 3\n\n2 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Kabelplan",
+          "task": "Zeige jede Verbindung mit den Hostnamen beider Enden (Spalten oben und unten) und der Geschwindigkeit mbit.\n\nLernziel: Dieselbe Tabelle zweimal mit verschiedenen Rollen verbinden.\n\n```\noben     | unten     | mbit\n---------+-----------+------\nrtr-01   | sw-core   | 10000\nsw-core  | sw-lager  | 1000\nsw-core  | srv-datei | 10000\nsw-lager | pc-lager1 | 1000\nsw-lager | pc-lager2 | 100\nsw-core  | ap-flur   | 1000\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT o.hostname AS oben, u.hostname AS unten, v.mbit FROM verbindung AS v JOIN geraet AS o ON o.id = v.oben_id JOIN geraet AS u ON u.id = v.unten_id\n",
+          "hint": "Die Geräteliste wird zweimal gebraucht, jedes Mal unter einem anderen Kurznamen.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT (SELECT hostname FROM geraet WHERE id = oben_id) AS oben, (SELECT hostname FROM geraet WHERE id = unten_id) AS unten, mbit FROM verbindung\n"
+          ],
+          "wrong": [
+            "SELECT u.hostname AS oben, o.hostname AS unten, v.mbit FROM verbindung AS v JOIN geraet AS o ON o.id = v.oben_id JOIN geraet AS u ON u.id = v.unten_id\n"
+          ],
+          "topic": "Netzwerk",
+          "id": "fm19",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "netz",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "oben",
+                "unten",
+                "mbit"
+              ],
+              "rows": [
+                [
+                  "rtr-01",
+                  "sw-core",
+                  "10000"
+                ],
+                [
+                  "sw-core",
+                  "sw-lager",
+                  "1000"
+                ],
+                [
+                  "sw-core",
+                  "srv-datei",
+                  "10000"
+                ],
+                [
+                  "sw-lager",
+                  "pc-lager1",
+                  "1000"
+                ],
+                [
+                  "sw-lager",
+                  "pc-lager2",
+                  "100"
+                ],
+                [
+                  "sw-core",
+                  "ap-flur",
+                  "1000"
+                ]
+              ],
+              "expected": "oben     | unten     | mbit\n---------+-----------+------\nrtr-01   | sw-core   | 10000\nsw-core  | sw-lager  | 1000\nsw-core  | srv-datei | 10000\nsw-lager | pc-lager1 | 1000\nsw-lager | pc-lager2 | 100\nsw-core  | ap-flur   | 1000\n\n6 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "netz\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"verbindung\";\nDELETE FROM \"geraet\";\nDELETE FROM \"standort\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "oben",
+                "unten",
+                "mbit"
+              ],
+              "rows": [],
+              "expected": "oben | unten | mbit\n-----+-------+-----\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "netz\nINSERT INTO \"standort\" (\"id\", \"name\") VALUES (4, 'Zentrale Zusatz');\nINSERT INTO \"geraet\" (\"id\", \"hostname\", \"typ\", \"ip\", \"vlan\", \"standort_id\") VALUES (8, 'rtr-01 Zusatz', 'Router Zusatz', '10.0.0.1 Zusatz', NULL, 1);\nINSERT INTO \"verbindung\" (\"id\", \"oben_id\", \"unten_id\", \"mbit\") VALUES (7, 1, 2, 10000);",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "oben",
+                "unten",
+                "mbit"
+              ],
+              "rows": [
+                [
+                  "rtr-01",
+                  "sw-core",
+                  "10000"
+                ],
+                [
+                  "sw-core",
+                  "sw-lager",
+                  "1000"
+                ],
+                [
+                  "sw-core",
+                  "srv-datei",
+                  "10000"
+                ],
+                [
+                  "sw-lager",
+                  "pc-lager1",
+                  "1000"
+                ],
+                [
+                  "sw-lager",
+                  "pc-lager2",
+                  "100"
+                ],
+                [
+                  "sw-core",
+                  "ap-flur",
+                  "1000"
+                ],
+                [
+                  "rtr-01",
+                  "sw-core",
+                  "10000"
+                ]
+              ],
+              "expected": "oben     | unten     | mbit\n---------+-----------+------\nrtr-01   | sw-core   | 10000\nsw-core  | sw-lager  | 1000\nsw-core  | srv-datei | 10000\nsw-lager | pc-lager1 | 1000\nsw-lager | pc-lager2 | 100\nsw-core  | ap-flur   | 1000\nrtr-01   | sw-core   | 10000\n\n7 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Freie Betten",
+          "task": "Zeige je Station den Namen und in der Spalte frei, wie viele Betten gerade nicht belegt sind.\n\nLernziel: Eine Summe aus einer zweiten Tabelle von einem Grundwert abziehen.\n\n```\nname  | frei\n------+-----\nAhorn | 2\nBirke | 0\nEiche | 4\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT s.name, s.betten - COUNT(a.id) AS frei FROM station AS s LEFT JOIN aufenthalt AS a ON a.station_id = s.id AND a.entlassung IS NULL GROUP BY s.id\n",
+          "hint": "Auch eine leere Station muss in der Liste stehen. Beendete Aufenthalte belegen kein Bett.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT name, betten - (SELECT COUNT(*) FROM aufenthalt WHERE station_id = station.id AND entlassung IS NULL) AS frei FROM station\n"
+          ],
+          "wrong": [
+            "SELECT s.name, s.betten - COUNT(a.id) AS frei FROM station AS s LEFT JOIN aufenthalt AS a ON a.station_id = s.id GROUP BY s.id\n"
+          ],
+          "topic": "Klinik",
+          "id": "fm20",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "klinik",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name",
+                "frei"
+              ],
+              "rows": [
+                [
+                  "Ahorn",
+                  "2"
+                ],
+                [
+                  "Birke",
+                  "0"
+                ],
+                [
+                  "Eiche",
+                  "4"
+                ]
+              ],
+              "expected": "name  | frei\n------+-----\nAhorn | 2\nBirke | 0\nEiche | 4\n\n3 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "klinik\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"aufenthalt\";\nDELETE FROM \"station\";\nDELETE FROM \"patient\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name",
+                "frei"
+              ],
+              "rows": [],
+              "expected": "name | frei\n-----+-----\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "klinik\nINSERT INTO \"patient\" (\"id\", \"name\", \"geburtsjahr\") VALUES (6, 'Frieda Muster Zusatz', 1948);\nINSERT INTO \"station\" (\"id\", \"name\", \"betten\") VALUES (4, 'Ahorn Zusatz', 3);\nINSERT INTO \"aufenthalt\" (\"id\", \"patient_id\", \"station_id\", \"aufnahme\", \"entlassung\") VALUES (6, 1, 1, '2025-01-02 Zusatz', '2025-01-09 Zusatz');",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name",
+                "frei"
+              ],
+              "rows": [
+                [
+                  "Ahorn",
+                  "2"
+                ],
+                [
+                  "Birke",
+                  "0"
+                ],
+                [
+                  "Eiche",
+                  "4"
+                ],
+                [
+                  "Ahorn Zusatz",
+                  "3"
+                ]
+              ],
+              "expected": "name         | frei\n-------------+-----\nAhorn        | 2\nBirke        | 0\nEiche        | 4\nAhorn Zusatz | 3\n\n4 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Wiederkehrer",
+          "task": "Welche Patienten waren mehr als einmal aufgenommen? Zeige nur die Namen.\n\nLernziel: Personen finden, die mehrfach vorkommen.\n\n```\nname\n-------------\nFrieda Muster\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT p.name FROM patient AS p JOIN aufenthalt AS a ON a.patient_id = p.id GROUP BY p.id HAVING COUNT(*) > 1\n",
+          "hint": "Zähle die Aufenthalte je Person.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT name FROM patient WHERE (SELECT COUNT(*) FROM aufenthalt WHERE patient_id = patient.id) > 1\n"
+          ],
+          "wrong": [
+            "SELECT DISTINCT p.name FROM patient AS p JOIN aufenthalt AS a ON a.patient_id = p.id\n"
+          ],
+          "topic": "Klinik",
+          "id": "fm21",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "klinik",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name"
+              ],
+              "rows": [
+                [
+                  "Frieda Muster"
+                ]
+              ],
+              "expected": "name\n-------------\nFrieda Muster\n\n1 Zeile",
+              "input": []
+            },
+            {
+              "setup": "klinik\nINSERT INTO aufenthalt (id, patient_id, station_id, aufnahme) VALUES (9, 5, 3, '2025-03-01'), (10, 5, 3, '2025-04-01');",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name"
+              ],
+              "rows": [
+                [
+                  "Frieda Muster"
+                ],
+                [
+                  "Edda Demo"
+                ]
+              ],
+              "expected": "name\n-------------\nFrieda Muster\nEdda Demo\n\n2 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "klinik\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"aufenthalt\";\nDELETE FROM \"station\";\nDELETE FROM \"patient\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name"
+              ],
+              "rows": [],
+              "expected": "name\n----\n\n\n0 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Über dem Schnitt",
+          "task": "Zeige Name und Gehalt aller Personen, die mehr als das durchschnittliche Gehalt der ganzen Firma verdienen.\n\nLernziel: Mit einem berechneten Vergleichswert filtern.\n\n```\nname       | gehalt\n-----------+-------\nVera Stern | 6200\nLia Sommer | 4500\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT name, gehalt FROM mitarbeiter WHERE gehalt > (SELECT AVG(gehalt) FROM mitarbeiter)\n",
+          "hint": "Der Durchschnitt muss zuerst für sich berechnet werden.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT m.name, m.gehalt FROM mitarbeiter m, (SELECT AVG(gehalt) AS schnitt FROM mitarbeiter) s WHERE m.gehalt > s.schnitt\n"
+          ],
+          "wrong": [
+            "SELECT name, gehalt FROM mitarbeiter WHERE gehalt > 4000\n"
+          ],
+          "topic": "Personal",
+          "id": "fm22",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "personal",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name",
+                "gehalt"
+              ],
+              "rows": [
+                [
+                  "Vera Stern",
+                  "6200"
+                ],
+                [
+                  "Lia Sommer",
+                  "4500"
+                ]
+              ],
+              "expected": "name       | gehalt\n-----------+-------\nVera Stern | 6200\nLia Sommer | 4500\n\n2 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "personal\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"mitarbeiter\";\nDELETE FROM \"abteilung\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name",
+                "gehalt"
+              ],
+              "rows": [],
+              "expected": "name | gehalt\n-----+-------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "personal\nINSERT INTO \"abteilung\" (\"id\", \"name\") VALUES (4, 'IT Zusatz');\nINSERT INTO \"mitarbeiter\" (\"id\", \"name\", \"abteilung_id\", \"leitung_id\", \"gehalt\", \"eintritt\") VALUES (7, 'Vera Stern Zusatz', 1, NULL, 6200, '2015-04-01 Zusatz');",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name",
+                "gehalt"
+              ],
+              "rows": [
+                [
+                  "Vera Stern",
+                  "6200"
+                ],
+                [
+                  "Lia Sommer",
+                  "4500"
+                ],
+                [
+                  "Vera Stern Zusatz",
+                  "6200"
+                ]
+              ],
+              "expected": "name              | gehalt\n------------------+-------\nVera Stern        | 6200\nLia Sommer        | 4500\nVera Stern Zusatz | 6200\n\n3 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Wer berichtet an wen",
+          "task": "Zeige jede Person (Spalte person) mit dem Namen ihrer Leitung (Spalte leitung). Ganz oben bleibt das Feld leer.\n\nLernziel: Eine Tabelle mit sich selbst verbinden.\n\n```\nperson     | leitung\n-----------+-----------\nVera Stern | NULL\nKai Roth   | Vera Stern\nMona Weiss | Kai Roth\nJan Peters | Vera Stern\nLia Sommer | Vera Stern\nBen Winter | Lia Sommer\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT m.name AS person, l.name AS leitung FROM mitarbeiter AS m LEFT JOIN mitarbeiter AS l ON l.id = m.leitung_id\n",
+          "hint": "Die Leitung ist selbst eine Zeile derselben Tabelle.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT name AS person, (SELECT x.name FROM mitarbeiter x WHERE x.id = mitarbeiter.leitung_id) AS leitung FROM mitarbeiter\n"
+          ],
+          "wrong": [
+            "SELECT m.name AS person, l.name AS leitung FROM mitarbeiter AS m JOIN mitarbeiter AS l ON l.id = m.leitung_id\n"
+          ],
+          "topic": "Personal",
+          "id": "fm23",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "personal",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "person",
+                "leitung"
+              ],
+              "rows": [
+                [
+                  "Vera Stern",
+                  null
+                ],
+                [
+                  "Kai Roth",
+                  "Vera Stern"
+                ],
+                [
+                  "Mona Weiss",
+                  "Kai Roth"
+                ],
+                [
+                  "Jan Peters",
+                  "Vera Stern"
+                ],
+                [
+                  "Lia Sommer",
+                  "Vera Stern"
+                ],
+                [
+                  "Ben Winter",
+                  "Lia Sommer"
+                ]
+              ],
+              "expected": "person     | leitung\n-----------+-----------\nVera Stern | NULL\nKai Roth   | Vera Stern\nMona Weiss | Kai Roth\nJan Peters | Vera Stern\nLia Sommer | Vera Stern\nBen Winter | Lia Sommer\n\n6 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "personal\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"mitarbeiter\";\nDELETE FROM \"abteilung\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "person",
+                "leitung"
+              ],
+              "rows": [],
+              "expected": "person | leitung\n-------+--------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "personal\nINSERT INTO \"abteilung\" (\"id\", \"name\") VALUES (4, 'IT Zusatz');\nINSERT INTO \"mitarbeiter\" (\"id\", \"name\", \"abteilung_id\", \"leitung_id\", \"gehalt\", \"eintritt\") VALUES (7, 'Vera Stern Zusatz', 1, NULL, 6200, '2015-04-01 Zusatz');",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "person",
+                "leitung"
+              ],
+              "rows": [
+                [
+                  "Vera Stern",
+                  null
+                ],
+                [
+                  "Kai Roth",
+                  "Vera Stern"
+                ],
+                [
+                  "Mona Weiss",
+                  "Kai Roth"
+                ],
+                [
+                  "Jan Peters",
+                  "Vera Stern"
+                ],
+                [
+                  "Lia Sommer",
+                  "Vera Stern"
+                ],
+                [
+                  "Ben Winter",
+                  "Lia Sommer"
+                ],
+                [
+                  "Vera Stern Zusatz",
+                  null
+                ]
+              ],
+              "expected": "person            | leitung\n------------------+-----------\nVera Stern        | NULL\nKai Roth          | Vera Stern\nMona Weiss        | Kai Roth\nJan Peters        | Vera Stern\nLia Sommer        | Vera Stern\nBen Winter        | Lia Sommer\nVera Stern Zusatz | NULL\n\n7 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Bestellliste mit Lieferant",
+          "task": "Zeige für alle Teile unter Mindestbestand die Bezeichnung, die Fehlmenge bis zum Mindestbestand (Spalte fehlt) und den Lieferantennamen (Spalte lieferant). Ohne Lieferant steht dort unbekannt.\n\nLernziel: Fehlende Angaben durch einen Ersatztext sichtbar machen.\n\n```\nbezeichnung    | fehlt | lieferant\n---------------+-------+---------------\nPatchkabel 1 m | 8     | Kabelwerk Nord\nNetzteil 65 W  | 1     | unbekannt\nEtiketten      | 3     | Papier Quast\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT t.bezeichnung, t.mindestbestand - t.bestand AS fehlt, COALESCE(l.name, 'unbekannt') AS lieferant FROM teil AS t LEFT JOIN lieferant AS l ON l.id = t.lieferant_id WHERE t.bestand < t.mindestbestand\n",
+          "hint": "Es gibt eine Funktion, die den ersten vorhandenen Wert nimmt.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT t.bezeichnung, t.mindestbestand - t.bestand AS fehlt, IFNULL(l.name, 'unbekannt') AS lieferant FROM teil t LEFT JOIN lieferant l ON t.lieferant_id = l.id WHERE t.mindestbestand > t.bestand\n"
+          ],
+          "wrong": [
+            "SELECT t.bezeichnung, t.mindestbestand - t.bestand AS fehlt, l.name AS lieferant FROM teil AS t JOIN lieferant AS l ON l.id = t.lieferant_id WHERE t.bestand < t.mindestbestand\n"
+          ],
+          "topic": "Warenlager",
+          "id": "fm24",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "lager",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "bezeichnung",
+                "fehlt",
+                "lieferant"
+              ],
+              "rows": [
+                [
+                  "Patchkabel 1 m",
+                  "8",
+                  "Kabelwerk Nord"
+                ],
+                [
+                  "Netzteil 65 W",
+                  "1",
+                  "unbekannt"
+                ],
+                [
+                  "Etiketten",
+                  "3",
+                  "Papier Quast"
+                ]
+              ],
+              "expected": "bezeichnung    | fehlt | lieferant\n---------------+-------+---------------\nPatchkabel 1 m | 8     | Kabelwerk Nord\nNetzteil 65 W  | 1     | unbekannt\nEtiketten      | 3     | Papier Quast\n\n3 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "lager\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"bewegung\";\nDELETE FROM \"teil\";\nDELETE FROM \"lieferant\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "bezeichnung",
+                "fehlt",
+                "lieferant"
+              ],
+              "rows": [],
+              "expected": "bezeichnung | fehlt | lieferant\n------------+-------+----------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "lager\nINSERT INTO \"lieferant\" (\"id\", \"name\", \"ort\") VALUES (4, 'Kabelwerk Nord Zusatz', 'Hameln Zusatz');\nINSERT INTO \"teil\" (\"id\", \"bezeichnung\", \"bestand\", \"mindestbestand\", \"lieferant_id\") VALUES (6, 'Patchkabel 1 m Zusatz', 12, 20, 1);\nINSERT INTO \"bewegung\" (\"id\", \"teil_id\", \"menge\", \"tag\") VALUES (7, 1, 50, '2025-05-02 Zusatz');",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "bezeichnung",
+                "fehlt",
+                "lieferant"
+              ],
+              "rows": [
+                [
+                  "Patchkabel 1 m",
+                  "8",
+                  "Kabelwerk Nord"
+                ],
+                [
+                  "Netzteil 65 W",
+                  "1",
+                  "unbekannt"
+                ],
+                [
+                  "Etiketten",
+                  "3",
+                  "Papier Quast"
+                ],
+                [
+                  "Patchkabel 1 m Zusatz",
+                  "8",
+                  "Kabelwerk Nord"
+                ]
+              ],
+              "expected": "bezeichnung           | fehlt | lieferant\n----------------------+-------+---------------\nPatchkabel 1 m        | 8     | Kabelwerk Nord\nNetzteil 65 W         | 1     | unbekannt\nEtiketten             | 3     | Papier Quast\nPatchkabel 1 m Zusatz | 8     | Kabelwerk Nord\n\n4 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Zugang und Abgang",
+          "task": "Zeige je Teilenummer (teil_id) die Summe aller Zugänge (Spalte zugang) und aller Abgänge als positive Zahl (Spalte abgang).\n\nLernziel: Eine Summe nach dem Vorzeichen aufteilen.\n\n```\nteil_id | zugang | abgang\n--------+--------+-------\n1       | 50     | 38\n2       | 15     | 5\n3       | 0      | 2\n4       | 0      | 120\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT teil_id, SUM(CASE WHEN menge > 0 THEN menge ELSE 0 END) AS zugang, SUM(CASE WHEN menge < 0 THEN -menge ELSE 0 END) AS abgang FROM bewegung GROUP BY teil_id\n",
+          "hint": "Innerhalb der Summe lässt sich je Zeile entscheiden, was gezählt wird.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT teil_id, SUM(MAX(menge, 0)) AS zugang, SUM(MAX(-menge, 0)) AS abgang FROM bewegung GROUP BY teil_id\n"
+          ],
+          "wrong": [
+            "SELECT teil_id, SUM(menge) AS zugang, SUM(-menge) AS abgang FROM bewegung GROUP BY teil_id\n"
+          ],
+          "topic": "Warenlager",
+          "id": "fm25",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "lager",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "teil_id",
+                "zugang",
+                "abgang"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "50",
+                  "38"
+                ],
+                [
+                  "2",
+                  "15",
+                  "5"
+                ],
+                [
+                  "3",
+                  "0",
+                  "2"
+                ],
+                [
+                  "4",
+                  "0",
+                  "120"
+                ]
+              ],
+              "expected": "teil_id | zugang | abgang\n--------+--------+-------\n1       | 50     | 38\n2       | 15     | 5\n3       | 0      | 2\n4       | 0      | 120\n\n4 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "lager\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"bewegung\";\nDELETE FROM \"teil\";\nDELETE FROM \"lieferant\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "teil_id",
+                "zugang",
+                "abgang"
+              ],
+              "rows": [],
+              "expected": "teil_id | zugang | abgang\n--------+--------+-------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "lager\nINSERT INTO \"lieferant\" (\"id\", \"name\", \"ort\") VALUES (4, 'Kabelwerk Nord Zusatz', 'Hameln Zusatz');\nINSERT INTO \"teil\" (\"id\", \"bezeichnung\", \"bestand\", \"mindestbestand\", \"lieferant_id\") VALUES (6, 'Patchkabel 1 m Zusatz', 12, 20, 1);\nINSERT INTO \"bewegung\" (\"id\", \"teil_id\", \"menge\", \"tag\") VALUES (7, 1, 50, '2025-05-02 Zusatz');",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "teil_id",
+                "zugang",
+                "abgang"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "100",
+                  "38"
+                ],
+                [
+                  "2",
+                  "15",
+                  "5"
+                ],
+                [
+                  "3",
+                  "0",
+                  "2"
+                ],
+                [
+                  "4",
+                  "0",
+                  "120"
+                ]
+              ],
+              "expected": "teil_id | zugang | abgang\n--------+--------+-------\n1       | 100    | 38\n2       | 15     | 5\n3       | 0      | 2\n4       | 0      | 120\n\n4 Zeilen",
               "input": []
             }
           ],
@@ -3856,6 +5704,1092 @@
                 ]
               ],
               "expected": "klasse | punkte | anzahl\n-------+--------+-------\n7a     | 57     | 5\n7b     | 31     | 3\n8a     | 32     | 3\n\n3 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Ticket übernehmen",
+          "task": "Nora Lind (Nummer 1) übernimmt alle offenen Tickets, die noch niemandem gehören. Ihr Status wird in Arbeit.\n\nLernziel: Genau die gemeinten Zeilen ändern.\n\n```\nid | status    | techniker_id\n---+-----------+-------------\n1  | offen     | 2\n2  | in Arbeit | 1\n3  | geloest   | 3\n4  | in Arbeit | 1\n5  | geloest   | 2\n6  | geloest   | 1\n7  | in Arbeit | 1\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "UPDATE ticket SET techniker_id = 1, status = 'in Arbeit' WHERE techniker_id IS NULL AND status = 'offen'\n",
+          "hint": "Prüfe vor dem Ändern in Gedanken, welche Zeilen deine Bedingung trifft.",
+          "requirements": [],
+          "alternatives": [
+            "UPDATE ticket SET status = 'in Arbeit', techniker_id = (SELECT id FROM techniker WHERE name = 'Nora Lind') WHERE status = 'offen' AND techniker_id IS NULL\n"
+          ],
+          "wrong": [
+            "UPDATE ticket SET techniker_id = 1, status = 'in Arbeit' WHERE status = 'offen'\n"
+          ],
+          "topic": "Ändern",
+          "id": "fs15",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "ticket",
+              "probe": "SELECT id, status, techniker_id FROM ticket ORDER BY id",
+              "ordered": true,
+              "columns": [
+                "id",
+                "status",
+                "techniker_id"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "offen",
+                  "2"
+                ],
+                [
+                  "2",
+                  "in Arbeit",
+                  "1"
+                ],
+                [
+                  "3",
+                  "geloest",
+                  "3"
+                ],
+                [
+                  "4",
+                  "in Arbeit",
+                  "1"
+                ],
+                [
+                  "5",
+                  "geloest",
+                  "2"
+                ],
+                [
+                  "6",
+                  "geloest",
+                  "1"
+                ],
+                [
+                  "7",
+                  "in Arbeit",
+                  "1"
+                ]
+              ],
+              "expected": "id | status    | techniker_id\n---+-----------+-------------\n1  | offen     | 2\n2  | in Arbeit | 1\n3  | geloest   | 3\n4  | in Arbeit | 1\n5  | geloest   | 2\n6  | geloest   | 1\n7  | in Arbeit | 1\n\n7 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "ticket\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"ticket\";\nDELETE FROM \"techniker\";\nPRAGMA foreign_keys = ON;",
+              "probe": "SELECT id, status, techniker_id FROM ticket ORDER BY id",
+              "ordered": true,
+              "columns": [
+                "id",
+                "status",
+                "techniker_id"
+              ],
+              "rows": [],
+              "expected": "id | status | techniker_id\n---+--------+-------------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "ticket\nINSERT INTO \"techniker\" (\"id\", \"name\", \"team\") VALUES (5, 'Nora Lind Zusatz', 'Netz Zusatz');\nINSERT INTO \"ticket\" (\"id\", \"betreff\", \"prioritaet\", \"status\", \"techniker_id\", \"erstellt\", \"geloest\") VALUES (8, 'Drucker druckt nicht Zusatz', 3, 'offen Zusatz', 2, '2025-03-03 Zusatz', NULL);",
+              "probe": "SELECT id, status, techniker_id FROM ticket ORDER BY id",
+              "ordered": true,
+              "columns": [
+                "id",
+                "status",
+                "techniker_id"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "offen",
+                  "2"
+                ],
+                [
+                  "2",
+                  "in Arbeit",
+                  "1"
+                ],
+                [
+                  "3",
+                  "geloest",
+                  "3"
+                ],
+                [
+                  "4",
+                  "in Arbeit",
+                  "1"
+                ],
+                [
+                  "5",
+                  "geloest",
+                  "2"
+                ],
+                [
+                  "6",
+                  "geloest",
+                  "1"
+                ],
+                [
+                  "7",
+                  "in Arbeit",
+                  "1"
+                ],
+                [
+                  "8",
+                  "offen Zusatz",
+                  "2"
+                ]
+              ],
+              "expected": "id | status       | techniker_id\n---+--------------+-------------\n1  | offen        | 2\n2  | in Arbeit    | 1\n3  | geloest      | 3\n4  | in Arbeit    | 1\n5  | geloest      | 2\n6  | geloest      | 1\n7  | in Arbeit    | 1\n8  | offen Zusatz | 2\n\n8 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Probelauf zurücknehmen",
+          "task": "Setze in einer Transaktion zuerst Ticket 1 auf in Arbeit. Probiere danach aus, alle Tickets zu entfernen, und nimm nur diesen zweiten Schritt wieder zurück. Am Ende bleibt die erste Änderung dauerhaft gespeichert.\n\nLernziel: Mit Sicherungspunkten einen Teil einer Transaktion verwerfen.\n\n```\nid | status\n---+----------\n1  | in Arbeit\n2  | in Arbeit\n3  | geloest\n4  | offen\n5  | geloest\n6  | geloest\n7  | offen\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "BEGIN;\nUPDATE ticket SET status = 'in Arbeit' WHERE id = 1;\nSAVEPOINT probe;\nDELETE FROM ticket;\nROLLBACK TO probe;\nCOMMIT\n",
+          "hint": "Merke dir zwischen den beiden Schritten eine Stelle, zu der du zurückkehren kannst.",
+          "requirements": [],
+          "alternatives": [
+            "BEGIN TRANSACTION;\nUPDATE ticket SET status = 'in Arbeit' WHERE id = 1;\nSAVEPOINT vor_dem_leeren;\nDELETE FROM ticket WHERE id > 0;\nROLLBACK TO SAVEPOINT vor_dem_leeren;\nRELEASE vor_dem_leeren;\nCOMMIT\n"
+          ],
+          "wrong": [
+            "BEGIN;\nUPDATE ticket SET status = 'in Arbeit' WHERE id = 1;\nDELETE FROM ticket;\nROLLBACK\n"
+          ],
+          "topic": "Transaktion",
+          "id": "fs16",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "ticket",
+              "probe": "SELECT id, status FROM ticket ORDER BY id",
+              "ordered": true,
+              "columns": [
+                "id",
+                "status"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "in Arbeit"
+                ],
+                [
+                  "2",
+                  "in Arbeit"
+                ],
+                [
+                  "3",
+                  "geloest"
+                ],
+                [
+                  "4",
+                  "offen"
+                ],
+                [
+                  "5",
+                  "geloest"
+                ],
+                [
+                  "6",
+                  "geloest"
+                ],
+                [
+                  "7",
+                  "offen"
+                ]
+              ],
+              "expected": "id | status\n---+----------\n1  | in Arbeit\n2  | in Arbeit\n3  | geloest\n4  | offen\n5  | geloest\n6  | geloest\n7  | offen\n\n7 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "ticket\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"ticket\";\nDELETE FROM \"techniker\";\nPRAGMA foreign_keys = ON;",
+              "probe": "SELECT id, status FROM ticket ORDER BY id",
+              "ordered": true,
+              "columns": [
+                "id",
+                "status"
+              ],
+              "rows": [],
+              "expected": "id | status\n---+-------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "ticket\nINSERT INTO \"techniker\" (\"id\", \"name\", \"team\") VALUES (5, 'Nora Lind Zusatz', 'Netz Zusatz');\nINSERT INTO \"ticket\" (\"id\", \"betreff\", \"prioritaet\", \"status\", \"techniker_id\", \"erstellt\", \"geloest\") VALUES (8, 'Drucker druckt nicht Zusatz', 3, 'offen Zusatz', 2, '2025-03-03 Zusatz', NULL);",
+              "probe": "SELECT id, status FROM ticket ORDER BY id",
+              "ordered": true,
+              "columns": [
+                "id",
+                "status"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "in Arbeit"
+                ],
+                [
+                  "2",
+                  "in Arbeit"
+                ],
+                [
+                  "3",
+                  "geloest"
+                ],
+                [
+                  "4",
+                  "offen"
+                ],
+                [
+                  "5",
+                  "geloest"
+                ],
+                [
+                  "6",
+                  "geloest"
+                ],
+                [
+                  "7",
+                  "offen"
+                ],
+                [
+                  "8",
+                  "offen Zusatz"
+                ]
+              ],
+              "expected": "id | status\n---+-------------\n1  | in Arbeit\n2  | in Arbeit\n3  | geloest\n4  | offen\n5  | geloest\n6  | geloest\n7  | offen\n8  | offen Zusatz\n\n8 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Sicht für die Zentrale",
+          "task": "Lege die Sicht offene_dringend an. Sie liefert id und betreff aller nicht gelösten Tickets mit Priorität 1 oder 2.\n\nLernziel: Eine wiederverwendbare Abfrage als Sicht speichern.\n\n```\nid | betreff\n---+---------------------\n2  | VPN bricht ab\n4  | Mailserver langsam\n7  | Laptop startet nicht\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "CREATE VIEW offene_dringend AS SELECT id, betreff FROM ticket WHERE status <> 'geloest' AND prioritaet <= 2\n",
+          "hint": "Eine Sicht speichert die Frage, nicht die Antwort.",
+          "requirements": [],
+          "alternatives": [
+            "CREATE VIEW offene_dringend (id, betreff) AS SELECT t.id, t.betreff FROM ticket t WHERE t.prioritaet IN (1, 2) AND t.status IN ('offen', 'in Arbeit')\n"
+          ],
+          "wrong": [
+            "CREATE VIEW offene_dringend AS SELECT id, betreff FROM ticket WHERE status = 'offen' AND prioritaet <= 2\n"
+          ],
+          "topic": "Sicht",
+          "id": "fs17",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "ticket",
+              "probe": "SELECT id, betreff FROM offene_dringend ORDER BY id",
+              "ordered": true,
+              "columns": [
+                "id",
+                "betreff"
+              ],
+              "rows": [
+                [
+                  "2",
+                  "VPN bricht ab"
+                ],
+                [
+                  "4",
+                  "Mailserver langsam"
+                ],
+                [
+                  "7",
+                  "Laptop startet nicht"
+                ]
+              ],
+              "expected": "id | betreff\n---+---------------------\n2  | VPN bricht ab\n4  | Mailserver langsam\n7  | Laptop startet nicht\n\n3 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "ticket\nUPDATE ticket SET status = 'offen', prioritaet = 1 WHERE id = 3;",
+              "probe": "SELECT id, betreff FROM offene_dringend ORDER BY id",
+              "ordered": true,
+              "columns": [
+                "id",
+                "betreff"
+              ],
+              "rows": [
+                [
+                  "2",
+                  "VPN bricht ab"
+                ],
+                [
+                  "3",
+                  "Passwort vergessen"
+                ],
+                [
+                  "4",
+                  "Mailserver langsam"
+                ],
+                [
+                  "7",
+                  "Laptop startet nicht"
+                ]
+              ],
+              "expected": "id | betreff\n---+---------------------\n2  | VPN bricht ab\n3  | Passwort vergessen\n4  | Mailserver langsam\n7  | Laptop startet nicht\n\n4 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "ticket\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"ticket\";\nDELETE FROM \"techniker\";\nPRAGMA foreign_keys = ON;",
+              "probe": "SELECT id, betreff FROM offene_dringend ORDER BY id",
+              "ordered": true,
+              "columns": [
+                "id",
+                "betreff"
+              ],
+              "rows": [],
+              "expected": "id | betreff\n---+--------\n\n\n0 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Schneller suchen",
+          "task": "Häufig wird zuerst nach dem Standort und darin nach dem Gerätetyp gesucht. Lege dafür den Index idx_geraet_ort_typ an.\n\nLernziel: Einen Index über zwei Spalten in sinnvoller Reihenfolge anlegen.\n\n```\nseqno | name\n------+------------\n0     | standort_id\n1     | typ\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "CREATE INDEX idx_geraet_ort_typ ON geraet (standort_id, typ)\n",
+          "hint": "Die Spalte, nach der immer zuerst gesucht wird, steht vorn.",
+          "requirements": [],
+          "alternatives": [
+            "CREATE INDEX IF NOT EXISTS idx_geraet_ort_typ ON geraet(standort_id ASC, typ ASC)\n"
+          ],
+          "wrong": [
+            "CREATE INDEX idx_geraet_ort_typ ON geraet (typ, standort_id)\n"
+          ],
+          "topic": "Index",
+          "id": "fs18",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "netz",
+              "probe": "SELECT seqno, name FROM pragma_index_info('idx_geraet_ort_typ') ORDER BY seqno",
+              "ordered": true,
+              "columns": [
+                "seqno",
+                "name"
+              ],
+              "rows": [
+                [
+                  "0",
+                  "standort_id"
+                ],
+                [
+                  "1",
+                  "typ"
+                ]
+              ],
+              "expected": "seqno | name\n------+------------\n0     | standort_id\n1     | typ\n\n2 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "netz",
+              "probe": "SELECT seqno, name FROM pragma_index_info('idx_geraet_ort_typx') ORDER BY seqno",
+              "ordered": true,
+              "columns": [
+                "seqno",
+                "name"
+              ],
+              "rows": [],
+              "expected": "seqno | name\n------+-----\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "netz",
+              "probe": "SELECT COUNT(*) AS sqllab_zahl FROM (SELECT seqno, name FROM pragma_index_info('idx_geraet_ort_typ') ORDER BY seqno)",
+              "ordered": true,
+              "columns": [
+                "sqllab_zahl"
+              ],
+              "rows": [
+                [
+                  "2"
+                ]
+              ],
+              "expected": "sqllab_zahl\n-----------\n2\n\n1 Zeile",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Alles hinter einem Switch",
+          "task": "Fällt sw-core aus, sind alle darunter hängenden Geräte betroffen, auch indirekt. Zeige ihre Hostnamen.\n\nLernziel: Eine Hierarchie beliebiger Tiefe durchlaufen.\n\n```\nhostname\n---------\nap-flur\npc-lager1\npc-lager2\nsrv-datei\nsw-lager\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "WITH RECURSIVE unter(id) AS (\n  SELECT unten_id FROM verbindung WHERE oben_id = (SELECT id FROM geraet WHERE hostname = 'sw-core')\n  UNION\n  SELECT v.unten_id FROM verbindung AS v JOIN unter AS u ON v.oben_id = u.id\n)\nSELECT g.hostname FROM unter JOIN geraet AS g ON g.id = unter.id\n",
+          "hint": "Eine gemeinsame Tabellenabfrage darf sich selbst aufrufen, bis nichts Neues mehr dazukommt.",
+          "requirements": [],
+          "alternatives": [
+            "WITH RECURSIVE baum(id, hostname) AS (\n  SELECT id, hostname FROM geraet WHERE hostname = 'sw-core'\n  UNION ALL\n  SELECT g.id, g.hostname FROM baum b JOIN verbindung v ON v.oben_id = b.id JOIN geraet g ON g.id = v.unten_id\n)\nSELECT hostname FROM baum WHERE hostname <> 'sw-core'\n"
+          ],
+          "wrong": [
+            "SELECT g.hostname FROM verbindung v JOIN geraet g ON g.id = v.unten_id WHERE v.oben_id = 2\n"
+          ],
+          "topic": "Rekursion",
+          "id": "fs19",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "netz",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "hostname"
+              ],
+              "rows": [
+                [
+                  "ap-flur"
+                ],
+                [
+                  "pc-lager1"
+                ],
+                [
+                  "pc-lager2"
+                ],
+                [
+                  "srv-datei"
+                ],
+                [
+                  "sw-lager"
+                ]
+              ],
+              "expected": "hostname\n---------\nap-flur\npc-lager1\npc-lager2\nsrv-datei\nsw-lager\n\n5 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "netz\nINSERT INTO geraet (id, hostname, typ, ip, vlan, standort_id) VALUES (30, 'pc-neu', 'PC', '10.0.20.40', 20, 2);\nINSERT INTO verbindung (id, oben_id, unten_id, mbit) VALUES (30, 5, 30, 100);",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "hostname"
+              ],
+              "rows": [
+                [
+                  "ap-flur"
+                ],
+                [
+                  "pc-lager1"
+                ],
+                [
+                  "pc-lager2"
+                ],
+                [
+                  "pc-neu"
+                ],
+                [
+                  "srv-datei"
+                ],
+                [
+                  "sw-lager"
+                ]
+              ],
+              "expected": "hostname\n---------\nap-flur\npc-lager1\npc-lager2\npc-neu\nsrv-datei\nsw-lager\n\n6 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "netz\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"verbindung\";\nDELETE FROM \"geraet\";\nDELETE FROM \"standort\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "hostname"
+              ],
+              "rows": [],
+              "expected": "hostname\n--------\n\n\n0 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Entlassen und löschen",
+          "task": "Bela Beispiel (Patient 2) verlangt die Löschung seiner Daten. Entferne ihn so, dass auch keine Aufenthalte von ihm zurückbleiben.\n\nLernziel: Die Wirkung von Fremdschlüsseln auf abhängige Zeilen nutzen.\n\n```\nart        | id\n-----------+---\naufenthalt | 1\naufenthalt | 1\naufenthalt | 3\naufenthalt | 4\npatient    | 1\npatient    | 3\npatient    | 4\npatient    | 5\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "DELETE FROM patient WHERE id = 2\n",
+          "hint": "Sieh dir an, was die Tabelle aufenthalt beim Verschwinden eines Patienten selbst erledigt.",
+          "requirements": [],
+          "alternatives": [
+            "DELETE FROM aufenthalt WHERE patient_id = 2;\nDELETE FROM patient WHERE name = 'Bela Beispiel'\n"
+          ],
+          "wrong": [
+            "DELETE FROM aufenthalt WHERE patient_id = 2\n"
+          ],
+          "topic": "Integrität",
+          "id": "fs20",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "klinik",
+              "probe": "SELECT 'patient' AS art, id FROM patient UNION ALL SELECT 'aufenthalt', patient_id FROM aufenthalt ORDER BY art, id",
+              "ordered": true,
+              "columns": [
+                "art",
+                "id"
+              ],
+              "rows": [
+                [
+                  "aufenthalt",
+                  "1"
+                ],
+                [
+                  "aufenthalt",
+                  "1"
+                ],
+                [
+                  "aufenthalt",
+                  "3"
+                ],
+                [
+                  "aufenthalt",
+                  "4"
+                ],
+                [
+                  "patient",
+                  "1"
+                ],
+                [
+                  "patient",
+                  "3"
+                ],
+                [
+                  "patient",
+                  "4"
+                ],
+                [
+                  "patient",
+                  "5"
+                ]
+              ],
+              "expected": "art        | id\n-----------+---\naufenthalt | 1\naufenthalt | 1\naufenthalt | 3\naufenthalt | 4\npatient    | 1\npatient    | 3\npatient    | 4\npatient    | 5\n\n8 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "klinik\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"aufenthalt\";\nDELETE FROM \"station\";\nDELETE FROM \"patient\";\nPRAGMA foreign_keys = ON;",
+              "probe": "SELECT 'patient' AS art, id FROM patient UNION ALL SELECT 'aufenthalt', patient_id FROM aufenthalt ORDER BY art, id",
+              "ordered": true,
+              "columns": [
+                "art",
+                "id"
+              ],
+              "rows": [],
+              "expected": "art | id\n----+---\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "klinik\nINSERT INTO \"patient\" (\"id\", \"name\", \"geburtsjahr\") VALUES (6, 'Frieda Muster Zusatz', 1948);\nINSERT INTO \"station\" (\"id\", \"name\", \"betten\") VALUES (4, 'Ahorn Zusatz', 3);\nINSERT INTO \"aufenthalt\" (\"id\", \"patient_id\", \"station_id\", \"aufnahme\", \"entlassung\") VALUES (6, 1, 1, '2025-01-02 Zusatz', '2025-01-09 Zusatz');",
+              "probe": "SELECT 'patient' AS art, id FROM patient UNION ALL SELECT 'aufenthalt', patient_id FROM aufenthalt ORDER BY art, id",
+              "ordered": true,
+              "columns": [
+                "art",
+                "id"
+              ],
+              "rows": [
+                [
+                  "aufenthalt",
+                  "1"
+                ],
+                [
+                  "aufenthalt",
+                  "1"
+                ],
+                [
+                  "aufenthalt",
+                  "1"
+                ],
+                [
+                  "aufenthalt",
+                  "3"
+                ],
+                [
+                  "aufenthalt",
+                  "4"
+                ],
+                [
+                  "patient",
+                  "1"
+                ],
+                [
+                  "patient",
+                  "3"
+                ],
+                [
+                  "patient",
+                  "4"
+                ],
+                [
+                  "patient",
+                  "5"
+                ],
+                [
+                  "patient",
+                  "6"
+                ]
+              ],
+              "expected": "art        | id\n-----------+---\naufenthalt | 1\naufenthalt | 1\naufenthalt | 1\naufenthalt | 3\naufenthalt | 4\npatient    | 1\npatient    | 3\npatient    | 4\npatient    | 5\npatient    | 6\n\n10 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Diagnosen sauber ablegen",
+          "task": "Diagnosen sollen normalisiert gespeichert werden. Lege die Tabelle diagnose (id, text) und die Zwischentabelle befund (aufenthalt_id, diagnose_id) an. In befund bilden beide Spalten zusammen den Primärschlüssel, jede verweist auf ihre Tabelle.\n\nLernziel: Eine n:m-Beziehung mit Zwischentabelle und Schlüsseln entwerfen.\n\n```\nziel       | spalte        | teil_des_schluessels\n-----------+---------------+---------------------\naufenthalt | aufenthalt_id | 1\ndiagnose   | diagnose_id   | 1\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "CREATE TABLE diagnose (id INTEGER PRIMARY KEY, text TEXT NOT NULL);\nCREATE TABLE befund (\n  aufenthalt_id INTEGER NOT NULL REFERENCES aufenthalt(id),\n  diagnose_id INTEGER NOT NULL REFERENCES diagnose(id),\n  PRIMARY KEY (aufenthalt_id, diagnose_id)\n)\n",
+          "hint": "Ein Aufenthalt kann viele Diagnosen haben und umgekehrt. Dafür braucht es eine dritte Tabelle.",
+          "requirements": [],
+          "alternatives": [
+            "CREATE TABLE diagnose (id INTEGER PRIMARY KEY, text TEXT);\nCREATE TABLE befund (\n  aufenthalt_id INTEGER NOT NULL,\n  diagnose_id INTEGER NOT NULL,\n  PRIMARY KEY (aufenthalt_id, diagnose_id),\n  FOREIGN KEY (aufenthalt_id) REFERENCES aufenthalt(id),\n  FOREIGN KEY (diagnose_id) REFERENCES diagnose(id)\n)\n"
+          ],
+          "wrong": [
+            "CREATE TABLE diagnose (id INTEGER PRIMARY KEY, text TEXT);\nCREATE TABLE befund (aufenthalt_id INTEGER, diagnose_id INTEGER)\n"
+          ],
+          "topic": "Entwurf",
+          "id": "fs21",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "klinik",
+              "probe": "SELECT f.\"table\" AS ziel, f.\"from\" AS spalte, p.pk > 0 AS teil_des_schluessels FROM pragma_foreign_key_list('befund') AS f JOIN pragma_table_info('befund') AS p ON p.name = f.\"from\" ORDER BY spalte",
+              "ordered": true,
+              "columns": [
+                "ziel",
+                "spalte",
+                "teil_des_schluessels"
+              ],
+              "rows": [
+                [
+                  "aufenthalt",
+                  "aufenthalt_id",
+                  "1"
+                ],
+                [
+                  "diagnose",
+                  "diagnose_id",
+                  "1"
+                ]
+              ],
+              "expected": "ziel       | spalte        | teil_des_schluessels\n-----------+---------------+---------------------\naufenthalt | aufenthalt_id | 1\ndiagnose   | diagnose_id   | 1\n\n2 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "klinik",
+              "probe": "SELECT f.\"table\" AS ziel, f.\"from\" AS spalte, p.pk > 0 AS teil_des_schluessels FROM pragma_foreign_key_list('befundx') AS f JOIN pragma_table_info('befund') AS p ON p.name = f.\"from\" ORDER BY spalte",
+              "ordered": true,
+              "columns": [
+                "ziel",
+                "spalte",
+                "teil_des_schluessels"
+              ],
+              "rows": [],
+              "expected": "ziel | spalte | teil_des_schluessels\n-----+--------+---------------------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "klinik",
+              "probe": "SELECT f.\"table\" AS ziel, f.\"from\" AS spalte, p.pk > 1 AS teil_des_schluessels FROM pragma_foreign_key_list('befund') AS f JOIN pragma_table_info('befund') AS p ON p.name = f.\"from\" ORDER BY spalte",
+              "ordered": true,
+              "columns": [
+                "ziel",
+                "spalte",
+                "teil_des_schluessels"
+              ],
+              "rows": [
+                [
+                  "aufenthalt",
+                  "aufenthalt_id",
+                  "0"
+                ],
+                [
+                  "diagnose",
+                  "diagnose_id",
+                  "1"
+                ]
+              ],
+              "expected": "ziel       | spalte        | teil_des_schluessels\n-----------+---------------+---------------------\naufenthalt | aufenthalt_id | 0\ndiagnose   | diagnose_id   | 1\n\n2 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Spitzenverdienst je Abteilung",
+          "task": "Zeige für jede Abteilungsnummer die Person mit dem höchsten Gehalt: abteilung_id, name, gehalt.\n\nLernziel: Innerhalb von Teilmengen eine Rangfolge bilden.\n\n```\nabteilung_id | name       | gehalt\n-------------+------------+-------\n1            | Vera Stern | 6200\n2            | Jan Peters | 3900\n3            | Lia Sommer | 4500\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT abteilung_id, name, gehalt FROM (\n  SELECT abteilung_id, name, gehalt, RANK() OVER (PARTITION BY abteilung_id ORDER BY gehalt DESC) AS platz FROM mitarbeiter\n) WHERE platz = 1\n",
+          "hint": "Nummeriere die Personen innerhalb jeder Abteilung und behalte den ersten Platz.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT m.abteilung_id, m.name, m.gehalt FROM mitarbeiter m WHERE m.gehalt = (SELECT MAX(x.gehalt) FROM mitarbeiter x WHERE x.abteilung_id = m.abteilung_id)\n"
+          ],
+          "wrong": [
+            "SELECT abteilung_id, name, gehalt FROM mitarbeiter ORDER BY gehalt DESC LIMIT 3\n"
+          ],
+          "topic": "Fenster",
+          "id": "fs22",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "personal",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "abteilung_id",
+                "name",
+                "gehalt"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "Vera Stern",
+                  "6200"
+                ],
+                [
+                  "2",
+                  "Jan Peters",
+                  "3900"
+                ],
+                [
+                  "3",
+                  "Lia Sommer",
+                  "4500"
+                ]
+              ],
+              "expected": "abteilung_id | name       | gehalt\n-------------+------------+-------\n1            | Vera Stern | 6200\n2            | Jan Peters | 3900\n3            | Lia Sommer | 4500\n\n3 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "personal\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"mitarbeiter\";\nDELETE FROM \"abteilung\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "abteilung_id",
+                "name",
+                "gehalt"
+              ],
+              "rows": [],
+              "expected": "abteilung_id | name | gehalt\n-------------+------+-------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "personal\nUPDATE \"mitarbeiter\" SET \"gehalt\" = -1 WHERE rowid = (SELECT rowid FROM \"mitarbeiter\" LIMIT 1);",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "abteilung_id",
+                "name",
+                "gehalt"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "Kai Roth",
+                  "4100"
+                ],
+                [
+                  "2",
+                  "Jan Peters",
+                  "3900"
+                ],
+                [
+                  "3",
+                  "Lia Sommer",
+                  "4500"
+                ]
+              ],
+              "expected": "abteilung_id | name       | gehalt\n-------------+------------+-------\n1            | Kai Roth   | 4100\n2            | Jan Peters | 3900\n3            | Lia Sommer | 4500\n\n3 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Gehaltsanteil",
+          "task": "Zeige je Person den Namen und in der Spalte anteil ihren Anteil am Gehaltstopf der eigenen Abteilung in ganzen Prozent (gerundet).\n\nLernziel: Einen Einzelwert ins Verhältnis zu seiner Teilsumme setzen.\n\n```\nname       | anteil\n-----------+-------\nVera Stern | 46\nKai Roth   | 30\nMona Weiss | 24\nJan Peters | 100\nLia Sommer | 59\nBen Winter | 41\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT name, CAST(ROUND(100.0 * gehalt / SUM(gehalt) OVER (PARTITION BY abteilung_id)) AS INTEGER) AS anteil FROM mitarbeiter\n",
+          "hint": "Rechne mit Kommazahlen, sonst schneidet die Division alles ab.",
+          "requirements": [],
+          "alternatives": [
+            "WITH topf AS (SELECT abteilung_id, SUM(gehalt) AS alles FROM mitarbeiter GROUP BY abteilung_id)\nSELECT m.name, ROUND(m.gehalt * 100.0 / t.alles) AS anteil FROM mitarbeiter m JOIN topf t ON t.abteilung_id = m.abteilung_id\n"
+          ],
+          "wrong": [
+            "SELECT name, ROUND(100.0 * gehalt / (SELECT SUM(gehalt) FROM mitarbeiter)) AS anteil FROM mitarbeiter\n"
+          ],
+          "topic": "Fenster",
+          "id": "fs23",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "personal",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name",
+                "anteil"
+              ],
+              "rows": [
+                [
+                  "Vera Stern",
+                  "46"
+                ],
+                [
+                  "Kai Roth",
+                  "30"
+                ],
+                [
+                  "Mona Weiss",
+                  "24"
+                ],
+                [
+                  "Jan Peters",
+                  "100"
+                ],
+                [
+                  "Lia Sommer",
+                  "59"
+                ],
+                [
+                  "Ben Winter",
+                  "41"
+                ]
+              ],
+              "expected": "name       | anteil\n-----------+-------\nVera Stern | 46\nKai Roth   | 30\nMona Weiss | 24\nJan Peters | 100\nLia Sommer | 59\nBen Winter | 41\n\n6 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "personal\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"mitarbeiter\";\nDELETE FROM \"abteilung\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name",
+                "anteil"
+              ],
+              "rows": [],
+              "expected": "name | anteil\n-----+-------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "personal\nINSERT INTO \"abteilung\" (\"id\", \"name\") VALUES (4, 'IT Zusatz');\nINSERT INTO \"mitarbeiter\" (\"id\", \"name\", \"abteilung_id\", \"leitung_id\", \"gehalt\", \"eintritt\") VALUES (7, 'Vera Stern Zusatz', 1, NULL, 6200, '2015-04-01 Zusatz');",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "name",
+                "anteil"
+              ],
+              "rows": [
+                [
+                  "Vera Stern",
+                  "31"
+                ],
+                [
+                  "Kai Roth",
+                  "21"
+                ],
+                [
+                  "Mona Weiss",
+                  "17"
+                ],
+                [
+                  "Vera Stern Zusatz",
+                  "31"
+                ],
+                [
+                  "Jan Peters",
+                  "100"
+                ],
+                [
+                  "Lia Sommer",
+                  "59"
+                ],
+                [
+                  "Ben Winter",
+                  "41"
+                ]
+              ],
+              "expected": "name              | anteil\n------------------+-------\nVera Stern        | 31\nKai Roth          | 21\nMona Weiss        | 17\nVera Stern Zusatz | 31\nJan Peters        | 100\nLia Sommer        | 59\nBen Winter        | 41\n\n7 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Bestandsverlauf",
+          "task": "Zeige für Teil 1 und Teil 2 jede Bewegung mit teil_id, tag, menge und in der Spalte verlauf die Summe aller Bewegungen dieses Teils bis dahin.\n\nLernziel: Eine laufende Summe über die Zeit bilden.\n\n```\nteil_id | tag        | menge | verlauf\n--------+------------+-------+--------\n1       | 2025-05-02 | 50    | 50\n1       | 2025-05-06 | -38   | 12\n2       | 2025-05-06 | -5    | -5\n2       | 2025-05-09 | 15    | 10\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT teil_id, tag, menge, SUM(menge) OVER (PARTITION BY teil_id ORDER BY tag) AS verlauf FROM bewegung WHERE teil_id IN (1, 2) ORDER BY teil_id, tag\n",
+          "hint": "Die Summe wächst je Teil getrennt in der Reihenfolge der Tage.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT b.teil_id, b.tag, b.menge, (SELECT SUM(x.menge) FROM bewegung x WHERE x.teil_id = b.teil_id AND x.tag <= b.tag) AS verlauf FROM bewegung b WHERE b.teil_id < 3 ORDER BY b.teil_id, b.tag\n"
+          ],
+          "wrong": [
+            "SELECT teil_id, tag, menge, SUM(menge) OVER (ORDER BY teil_id, tag) AS verlauf FROM bewegung WHERE teil_id IN (1, 2) ORDER BY teil_id, tag\n"
+          ],
+          "topic": "Fenster",
+          "id": "fs24",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "lager",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "teil_id",
+                "tag",
+                "menge",
+                "verlauf"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "2025-05-02",
+                  "50",
+                  "50"
+                ],
+                [
+                  "1",
+                  "2025-05-06",
+                  "-38",
+                  "12"
+                ],
+                [
+                  "2",
+                  "2025-05-06",
+                  "-5",
+                  "-5"
+                ],
+                [
+                  "2",
+                  "2025-05-09",
+                  "15",
+                  "10"
+                ]
+              ],
+              "expected": "teil_id | tag        | menge | verlauf\n--------+------------+-------+--------\n1       | 2025-05-02 | 50    | 50\n1       | 2025-05-06 | -38   | 12\n2       | 2025-05-06 | -5    | -5\n2       | 2025-05-09 | 15    | 10\n\n4 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "lager\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"bewegung\";\nDELETE FROM \"teil\";\nDELETE FROM \"lieferant\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "teil_id",
+                "tag",
+                "menge",
+                "verlauf"
+              ],
+              "rows": [],
+              "expected": "teil_id | tag | menge | verlauf\n--------+-----+-------+--------\n\n\n0 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "lager\nINSERT INTO \"lieferant\" (\"id\", \"name\", \"ort\") VALUES (4, 'Kabelwerk Nord Zusatz', 'Hameln Zusatz');\nINSERT INTO \"teil\" (\"id\", \"bezeichnung\", \"bestand\", \"mindestbestand\", \"lieferant_id\") VALUES (6, 'Patchkabel 1 m Zusatz', 12, 20, 1);\nINSERT INTO \"bewegung\" (\"id\", \"teil_id\", \"menge\", \"tag\") VALUES (7, 1, 50, '2025-05-02 Zusatz');",
+              "probe": "",
+              "ordered": true,
+              "columns": [
+                "teil_id",
+                "tag",
+                "menge",
+                "verlauf"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "2025-05-02",
+                  "50",
+                  "50"
+                ],
+                [
+                  "1",
+                  "2025-05-02 Zusatz",
+                  "50",
+                  "100"
+                ],
+                [
+                  "1",
+                  "2025-05-06",
+                  "-38",
+                  "62"
+                ],
+                [
+                  "2",
+                  "2025-05-06",
+                  "-5",
+                  "-5"
+                ],
+                [
+                  "2",
+                  "2025-05-09",
+                  "15",
+                  "10"
+                ]
+              ],
+              "expected": "teil_id | tag               | menge | verlauf\n--------+-------------------+-------+--------\n1       | 2025-05-02        | 50    | 50\n1       | 2025-05-02 Zusatz | 50    | 100\n1       | 2025-05-06        | -38   | 62\n2       | 2025-05-06        | -5    | -5\n2       | 2025-05-09        | 15    | 10\n\n5 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
+        },
+        {
+          "title": "Entnahme buchen",
+          "task": "Von Teil 2 werden 10 Stück entnommen. Vermerke eine Bewegung (id 7, Menge -10, Tag 2025-05-20) und senke den Bestand. Beides gehört in eine Transaktion.\n\nLernziel: Zwei zusammengehörende Änderungen gemeinsam speichern.\n\n```\nbestand | menge | tag\n--------+-------+-----------\n20      | -10   | 2025-05-20\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "BEGIN;\nINSERT INTO bewegung (id, teil_id, menge, tag) VALUES (7, 2, -10, '2025-05-20');\nUPDATE teil SET bestand = bestand - 10 WHERE id = 2;\nCOMMIT\n",
+          "hint": "Der Bestand soll sich aus seinem bisherigen Wert ergeben, nicht aus einer festen Zahl.",
+          "requirements": [],
+          "alternatives": [
+            "BEGIN IMMEDIATE;\nUPDATE teil SET bestand = bestand + (-10) WHERE id = 2;\nINSERT INTO bewegung VALUES (7, 2, -10, '2025-05-20');\nCOMMIT\n"
+          ],
+          "wrong": [
+            "INSERT INTO bewegung (id, teil_id, menge, tag) VALUES (7, 2, -10, '2025-05-20')\n"
+          ],
+          "topic": "Transaktion",
+          "id": "fs25",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "lager",
+              "probe": "SELECT t.bestand, b.menge, b.tag FROM teil AS t JOIN bewegung AS b ON b.teil_id = t.id AND b.id = 7 WHERE t.id = 2",
+              "ordered": false,
+              "columns": [
+                "bestand",
+                "menge",
+                "tag"
+              ],
+              "rows": [
+                [
+                  "20",
+                  "-10",
+                  "2025-05-20"
+                ]
+              ],
+              "expected": "bestand | menge | tag\n--------+-------+-----------\n20      | -10   | 2025-05-20\n\n1 Zeile",
+              "input": []
+            },
+            {
+              "setup": "lager\nUPDATE teil SET bestand = 77 WHERE id = 2;",
+              "probe": "SELECT t.bestand, b.menge, b.tag FROM teil AS t JOIN bewegung AS b ON b.teil_id = t.id AND b.id = 7 WHERE t.id = 2",
+              "ordered": false,
+              "columns": [
+                "bestand",
+                "menge",
+                "tag"
+              ],
+              "rows": [
+                [
+                  "67",
+                  "-10",
+                  "2025-05-20"
+                ]
+              ],
+              "expected": "bestand | menge | tag\n--------+-------+-----------\n67      | -10   | 2025-05-20\n\n1 Zeile",
+              "input": []
+            },
+            {
+              "setup": "lager",
+              "probe": "SELECT t.bestand, b.menge, b.tag FROM teil AS t JOIN bewegung AS b ON b.teil_id = t.id AND b.id = 8 WHERE t.id = 2",
+              "ordered": false,
+              "columns": [
+                "bestand",
+                "menge",
+                "tag"
+              ],
+              "rows": [],
+              "expected": "bestand | menge | tag\n--------+-------+----\n\n\n0 Zeilen",
               "input": []
             }
           ],

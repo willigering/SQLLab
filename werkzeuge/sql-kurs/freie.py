@@ -1,5 +1,6 @@
 # Freie Aufgaben. Erwartete Zeilen erzeugt kurs.py aus den Musterlösungen.
 from baukasten import A, T, c
+import freie_szenarien as szenarien
 
 LEICHT = [
     A(
@@ -1068,7 +1069,7 @@ SCHWER = [
 ]
 
 LEVELS = [
-    {"id": "leicht", "title": "Leicht", "description": "Lesen, filtern, sortieren und zählen.", "exercises": LEICHT},
-    {"id": "mittel", "title": "Mittel", "description": "Gruppen, Verbindungen und Unterabfragen.", "exercises": MITTEL},
-    {"id": "schwer", "title": "Schwer", "description": "Fenster, Änderungen und Regeln.", "exercises": SCHWER},
+    {"id": "leicht", "title": "Leicht", "description": "Lesen, filtern, sortieren und zählen.", "exercises": LEICHT + szenarien.LEICHT},
+    {"id": "mittel", "title": "Mittel", "description": "Gruppen, Verbindungen und Unterabfragen.", "exercises": MITTEL + szenarien.MITTEL},
+    {"id": "schwer", "title": "Schwer", "description": "Fenster, Änderungen und Regeln.", "exercises": SCHWER + szenarien.SCHWER},
 ]
