@@ -43,9 +43,11 @@ FROM schueler
         if (lernpfad)
         {
             if (aktuelleLektion != null) ZeigeLektion(aktuelleLektion, aktuellerReiter, aktuelleAufgabe);
+            aufteilung?.Anwenden();
             return;
         }
         BaueSeite(neu);
+        aufteilung?.Anwenden();
     }
 
     void Nav_Geschlossen(object sender, EventArgs e)
@@ -55,6 +57,7 @@ FROM schueler
         LektionSpalte.Visibility = Visibility.Collapsed;
         SeitenSpalte.Visibility = Visibility.Collapsed;
         ArbeitsbereichAusbreiten(true);
+        aufteilung?.Anwenden();
     }
 
     void ArbeitsbereichAusbreiten(bool ganz)

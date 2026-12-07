@@ -33,6 +33,12 @@ jobs:
           ./werkzeuge/windows-rauchtest.ps1 -App SQLLab -DatenVariable SQLLAB_DATEN `
             -Setup (Resolve-Path release/SQLLab-Setup.exe) -Zip (Resolve-Path release/SQLLab-Windows.zip) `
             -AltesSetup (Resolve-Path vorher/SQLLab-Setup.exe) -Seiten 'Freie Aufgaben','Werkstatt'
+      - name: Fensteraufteilung (Auflösungen, kleines Fenster, Neustart)
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem "$env:RUNNER_TEMP\Rauchtest Ordner\portabel" -Recurse -Filter SQLLab.exe | Select-Object -First 1
+          if (-not $exe) { throw 'SQLLab.exe fehlt im portablen Paket' }
+          ./werkzeuge/fenstertest.ps1 -Exe $exe.FullName -DatenOrdner "$env:APPDATA\SQLLab"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

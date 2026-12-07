@@ -14,7 +14,7 @@ DATEN = os.path.normpath(os.path.join(HIER, "..", "..", "src", "SQLLab.Engine", 
 AUSGABE = os.path.normpath(os.path.join(HIER, "..", "..", "src", "SQLLab.Engine", "Inhalte"))
 
 from baukasten import STARTCODE, T, block  # noqa: E402
-import stufe1, stufe2, stufe3, stufe4, stufe5, stufe6, freie  # noqa: E402,E401
+import stufe1, stufe2, stufe3, stufe4, stufe5, stufe6, typen, erklaerungen, freie  # noqa: E402,E401
 
 STAGES = [
     {"number": 1, "title": "Grundlagen"},
@@ -24,8 +24,11 @@ STAGES = [
     {"number": 5, "title": "Projekte"},
     {"number": 6, "title": "Fachinformatik"},
 ]
-LESSONS = stufe1.LESSONS + stufe2.LESSONS + stufe3.LESSONS + stufe4.LESSONS + stufe5.LESSONS + stufe6.LESSONS
-GLOSSARY = stufe1.GLOSSARY + stufe2.GLOSSARY + stufe3.GLOSSARY + stufe4.GLOSSARY + stufe5.GLOSSARY + stufe6.GLOSSARY
+ALLE = {l["id"]: l for l in stufe1.LESSONS + stufe2.LESSONS + stufe3.LESSONS + stufe4.LESSONS + stufe5.LESSONS + stufe6.LESSONS + typen.LESSONS}
+# Reihenfolge des Lernpfads. Die IDs bleiben unverändert, damit gespeicherte Lernstände passen.
+REIHENFOLGE = [f"l{i:02d}" for i in range(1, 6)] + ["l33"] + [f"l{i:02d}" for i in range(6, 33)]
+LESSONS = [ALLE[i] for i in REIHENFOLGE]
+GLOSSARY = stufe1.GLOSSARY + stufe2.GLOSSARY + stufe3.GLOSSARY + stufe4.GLOSSARY + stufe5.GLOSSARY + stufe6.GLOSSARY + typen.GLOSSARY
 
 VERRAETER = [
     ("SELECT", r"\bSELECT\b"), ("FROM", r"\bFROM\b"), ("WHERE", r"\bWHERE\b"),
@@ -626,8 +629,12 @@ def fertig(aufgabe, fehler):
 
 def main():
     fehler = []
-    if [l["id"] for l in LESSONS] != [f"l{i:02d}" for i in range(1, len(LESSONS) + 1)]:
-        fehler.append("Lektions-Ids sind nicht l01, l02, … in dieser Reihenfolge")
+    if sorted(l["id"] for l in LESSONS) != [f"l{i:02d}" for i in range(1, len(LESSONS) + 1)]:
+        fehler.append("Lektions-Ids sind nicht lückenlos l01, l02, …")
+    textfehler, ohne = erklaerungen.anwenden(LESSONS, lauf)
+    fehler += textfehler
+    if ohne:
+        fehler.append("ohne ausführlichen Text: " + ", ".join(ohne))
     for l in LESSONS:
         if len(l["exercises"]) != 8:
             fehler.append(f"{l['id']}: {len(l['exercises'])} Aufgaben statt 8")

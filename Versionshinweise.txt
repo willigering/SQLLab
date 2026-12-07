@@ -1,3 +1,11 @@
+SQLLab 1.2.0
+
+- Alle Lektionen sind neu geschrieben: mit Ausgangsdaten, Abfragen und den echten Ergebnistabellen, typischen Fehlern, Verständnisfragen und Zusammenfassung.
+- Neue Lektion „Datentypen und Umwandlung“.
+- Navigation, Theorie, Editor und Ergebnis lassen sich einzeln ein- und ausblenden und in der Größe ändern. Die Aufteilung wird gespeichert und lässt sich zurücksetzen.
+- Aufgaben zeigen die geforderte Ergebnistabelle vor dem Prüfen.
+- Dein Lernstand bleibt erhalten.
+
 SQLLab 1.1.0
 
 - SQLLab hat jetzt ein eigenes Programmsymbol (vorher stand dort das von JSLab).
@@ -5,6 +13,11 @@ SQLLab 1.1.0
 - Fünf neue Übungsdatenbanken: IT-Tickets, Netzwerkgeräte, Klinik (frei erfundene Personen), Personal und Warenlager. Sie stehen auch in der Werkstatt zur Auswahl.
 - Neue Themen in den freien Aufgaben: Transaktionen mit Sicherungspunkten, rekursive Abfragen, Sichten, Indizes, Löschweitergabe, Zwischentabellen.
 - Jede neue Aufgabe nennt ihr Lernziel und wird mit mindestens zwei Datenlagen geprüft.
+
+SQLLab 1.0.2
+
+- Aufgaben zeigen vor dem Prüfen: „Deine Ausgabe sollte wie folgt aussehen:“ mit dem geforderten Ergebnis.
+- Eingaben und Ausgabe sind getrennt; Zeilenumbrüche bleiben sichtbar.
 
 SQLLab 1.0.1
 
