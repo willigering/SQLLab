@@ -11,6 +11,11 @@ public static class BeispielDatenbanken
         ("bibliothek", "Bibliothek"),
         ("shop", "Shop"),
         ("fussball", "Fußballliga"),
+        ("ticket", "IT-Tickets"),
+        ("netz", "Netzwerkgeräte"),
+        ("klinik", "Klinik (erfunden)"),
+        ("personal", "Personal"),
+        ("lager", "Warenlager"),
     };
 
     public static bool Hat(string? name) =>

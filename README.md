@@ -3,7 +3,7 @@
 Eigenständiger Ableger von [PythonLab](https://github.com/willigering/PythonLab) für SQL.
 Windows-App (WPF, .NET 10) mit **eingebettetem SQLite** – kein Server, nichts zu installieren.
 
-**Version 1.0.0** bringt den Kurs: 32 Lektionen in 6 Stufen, 256 Übungen, 119 Quizfragen, 67 Begriffe und 42 freie Aufgaben.
+**Version 1.0.0** bringt den Kurs: 32 Lektionen in 6 Stufen, 256 Übungen, 119 Quizfragen, 67 Begriffe und 75 freie Aufgaben.
 
 Entwickelt von Willi Gering, Gering Digital. MIT-Lizenz.
 
@@ -11,7 +11,7 @@ Entwickelt von Willi Gering, Gering Digital. MIT-Lizenz.
 
 - **Lernpfad** mit 32 Lektionen in 6 Stufen (Grundlagen, Zusammenfassen, Verbinden, Ändern, Projekte, Fachinformatik):
   Theorie-Seite, Quiz, Knopf „Zu den Übungen“ und 8 Übungen pro Lektion
-  („Nächste Lektion“ ab 5 gelösten, grün bei 8). Zusätzlich 119 Quizfragen, 67 Begriffe und 42 freie Aufgaben in drei Schwierigkeitsgraden.
+  („Nächste Lektion“ ab 5 gelösten, grün bei 8). Zusätzlich 119 Quizfragen, 67 Begriffe und 75 freie Aufgaben in drei Schwierigkeitsgraden.
 - **Fachinformatik:** Entitäten, Beziehungen, Schlüssel, referentielle Integrität, ER- und Relationenmodell, Normalformen, DDL/DML/DQL/DCL/TCL, ACID, Sichten, Indizes und die Unterschiede von SQLite, MySQL und MariaDB. Die Übungssimulation ist keine offizielle IHK-Prüfung.
 - **Werkstatt:** eigene Datenbankdatei, mehrere SQL-Reiter, Tabellenentwurf, ER-Diagramm, CSV-Import mit Spaltenzuordnung, Export, Transaktionen.
 - **Editor** (AvalonEdit) mit SQL-Syntaxfarben, Schema-Leiste (Tabellen und Spalten, ohne die gespeicherten Zeilen)

@@ -13,6 +13,11 @@
     <EmbeddedResource Include="Daten\bibliothek.sql" LogicalName="SQLLab.Daten.bibliothek.sql" />
     <EmbeddedResource Include="Daten\shop.sql" LogicalName="SQLLab.Daten.shop.sql" />
     <EmbeddedResource Include="Daten\fussball.sql" LogicalName="SQLLab.Daten.fussball.sql" />
+    <EmbeddedResource Include="Daten\ticket.sql" LogicalName="SQLLab.Daten.ticket.sql" />
+    <EmbeddedResource Include="Daten\netz.sql" LogicalName="SQLLab.Daten.netz.sql" />
+    <EmbeddedResource Include="Daten\klinik.sql" LogicalName="SQLLab.Daten.klinik.sql" />
+    <EmbeddedResource Include="Daten\personal.sql" LogicalName="SQLLab.Daten.personal.sql" />
+    <EmbeddedResource Include="Daten\lager.sql" LogicalName="SQLLab.Daten.lager.sql" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
