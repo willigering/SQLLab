@@ -1,3 +1,7 @@
+SQLLab 1.0.1
+
+- Der Datenschutzhinweis im Feedbackdialog verweist auf den Abschnitt für SQLLab.
+
 SQLLab 1.0.0
 
 - Kurs: 32 Lektionen in 6 Stufen, 256 Übungen, 119 Quizfragen, 67 Begriffe, 42 freie Aufgaben. Stufe 6 ist Fachinformatik (Entitäten, Kardinalitäten, Schlüssel, Integrität, ER- und Relationenmodell, Normalformen, Befehlsklassen, ACID, Sichten, Indizes, Dialekte).
