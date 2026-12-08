@@ -1,3 +1,7 @@
+SQLLab 1.2.1
+
+- Übernimmt den globalen Lernstand-Ordner aus der DEV Suite beim Start. Vorhandene Lernstände werden bei einem leeren Ziel kopiert.
+
 SQLLab 1.2.0
 
 - Alle Lektionen sind neu geschrieben: mit Ausgangsdaten, Abfragen und den echten Ergebnistabellen, typischen Fehlern, Verständnisfragen und Zusammenfassung.
