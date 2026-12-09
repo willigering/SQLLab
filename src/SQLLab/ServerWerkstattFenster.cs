@@ -102,7 +102,7 @@ internal sealed class ServerWerkstattFenster : Window
         {
             if (MessageBox.Show(this,
                 "SQLLab lädt MariaDB Community Server " + MariaDbRuntimeDownload.Version +
-                " (GPLv2) direkt von der MariaDB Foundation bzw. ihrem Downloadspiegel. Dabei werden IP-Adresse und technische Verbindungsdaten an den Downloadanbieter übermittelt. SQLLab sendet keine SQL-Daten oder Zugangsdaten. Die Hersteller-Lizenzdateien bleiben erhalten. Die Runtime wird lokal bereitgestellt, nicht gestartet. Fortfahren?",
+                " (GPLv2) direkt von der MariaDB Foundation bzw. ihrem Downloadspiegel. Dabei werden IP-Adresse und technische Verbindungsdaten an den Downloadanbieter übermittelt. SQLLab sendet keine SQL-Daten oder Zugangsdaten. Die Hersteller-Lizenzdateien bleiben erhalten. Die Runtime wird lokal bereitgestellt, nicht automatisch gestartet. Fortfahren?",
                 "Optionaler MariaDB-Download", MessageBoxButton.YesNo, MessageBoxImage.Information, MessageBoxResult.No) != MessageBoxResult.Yes) return;
             await Work(ct => MariaDbRuntimeDownload.PrepareAsync(new Progress<string>(message => status.Text = message), ct));
         };

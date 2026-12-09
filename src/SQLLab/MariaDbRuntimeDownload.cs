@@ -27,6 +27,7 @@ internal static class MariaDbRuntimeDownload
         if (!Environment.Is64BitOperatingSystem || !System.Runtime.InteropServices.RuntimeInformation.OSArchitecture.Equals(System.Runtime.InteropServices.Architecture.X64))
             throw new PlatformNotSupportedException("Diese Runtime ist ausschließlich für Windows x64 vorgesehen.");
         Directory.CreateDirectory(Root);
+        if ((File.GetAttributes(Root) & FileAttributes.ReparsePoint) != 0) throw new IOException("Umgeleiteter Runtime-Ordner ist nicht zulässig.");
         using var exclusive = new FileStream(Path.Combine(Root, "download.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
         if (Prepared) { progress.Report("MariaDB " + Version + " liegt bereits lokal vor. Noch nicht gestartet."); return; }
         if (Directory.Exists(Runtime)) throw new IOException("Unvollständige Runtime vorhanden. Keine vorhandenen Dateien überschrieben.");

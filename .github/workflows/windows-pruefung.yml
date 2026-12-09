@@ -19,6 +19,8 @@ jobs:
           dotnet-version: '10.0.x'
       - name: Tests unter Windows
         run: dotnet test tests/SQLLab.Tests/SQLLab.Tests.csproj -c Release
+      - name: MariaDB-Lokalserver – realer Download, SQL und Sicherheitsprüfung
+        run: dotnet run --project tests/SQLLab.MariaDbSmoke/SQLLab.MariaDbSmoke.csproj -c Release
       - name: Pakete bauen
         shell: bash
         run: |

@@ -89,7 +89,14 @@ public class SyntaxfarbenTests
         string x = Xshd();
         foreach (var w in new[] { "select", "from", "where", "join", "null" })
             Assert.Contains($"<Word>{w}</Word>", x);
-        Assert.Contains("#3AA0FF", x, StringComparison.OrdinalIgnoreCase);
+        var document = XDocument.Parse(x);
+        XNamespace ns = "http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008";
+        var colors = document.Descendants(ns + "Color").ToDictionary(e => (string)e.Attribute("name")!, e => (string)e.Attribute("foreground")!);
+        Assert.Equal("#739ECA", colors["Schluesselwort"]);
+        Assert.Equal("#C1AA6C", colors["Datentyp"]);
+        Assert.Equal("#669768", colors["Kommentar"]);
+        foreach (var w in new[] { "database", "auto_increment", "varchar", "references" })
+            Assert.Contains($"<Word>{w}</Word>", x);
         Assert.DoesNotContain("<Word>function</Word>", x);
         Assert.DoesNotContain("<Word>let</Word>", x);
         Assert.DoesNotContain("<Word>foreach</Word>", x);
