@@ -14,7 +14,7 @@ Entwickelt von Willi Gering, Gering Digital. MIT-Lizenz.
   („Nächste Lektion“ ab 5 gelösten, grün bei 8). Zusätzlich 119 Quizfragen, 67 Begriffe und 75 freie Aufgaben in drei Schwierigkeitsgraden.
 - **Fachinformatik:** Entitäten, Beziehungen, Schlüssel, referentielle Integrität, ER- und Relationenmodell, Normalformen, DDL/DML/DQL/DCL/TCL, ACID, Sichten, Indizes und die Unterschiede von SQLite, MySQL und MariaDB. Die Übungssimulation ist keine offizielle IHK-Prüfung.
 - **Werkstatt:** eigene Datenbankdatei, mehrere SQL-Reiter, Tabellenentwurf, ER-Diagramm, CSV-Import mit Spaltenzuordnung, Export, Transaktionen.
-- **Optionale Serverwerkstatt (Entwicklungszweig 1.3.0):** echte MariaDB-/MySQL-Abfragen, Tabellenliste und ER-Diagramm; externe Verbindung oder lokaler MariaDB-Community-Server über einen optionalen Herstellerdownload. Kein XAMPP für den lokalen Modus erforderlich. Noch nicht freigegeben; siehe [Abnahmekriterien](docs/serverwerkstatt.md).
+- **Optionale Serverwerkstatt (1.3.0, Vorschau für Übungsdaten):** echte MariaDB-/MySQL-Abfragen, Tabellenliste und ER-Diagramm; externe Verbindung oder lokaler MariaDB-Community-Server über einen optionalen Herstellerdownload. Kein XAMPP für den lokalen Modus erforderlich. SQL-Sicherung von InnoDB-Basistabellen und Wiederherstellung in eine leere Datenbank. Einschränkungen und Sicherheitsinformationen: [Serverwerkstatt](docs/serverwerkstatt.md).
 - **Editor** (AvalonEdit) mit SQL-Syntaxfarben, Schema-Leiste (Tabellen und Spalten, ohne die gespeicherten Zeilen)
   und **Autovervollständigung** für SQL-Wörter, Tabellen und Spalten. Codeausschnitte mit Kürzel + Tab Tab (`sel`, `wh`, `ob`, `jn` …).
 - **Ausführen** in einer frischen Datenbank im Speicher. Das Ergebnis erscheint als Tabelle.

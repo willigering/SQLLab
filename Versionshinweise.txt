@@ -1,6 +1,6 @@
-SQLLab 1.3.0 – geplante Version
+SQLLab 1.3.0
 
-- Zusätzliche MariaDB-/MySQL-Serverwerkstatt neben dem bisherigen SQLite-Lernpfad.
+- Zusätzliche MariaDB-/MySQL-Serverwerkstatt als optionale Vorschau für Übungsdaten neben dem bisherigen SQLite-Lernpfad.
 - Optionaler lokaler MariaDB Community Server (Herstellerdownload, SHA-256, GPLv2), kein XAMPP.
 - Echte SQL-Abfragen, Ergebnistabellen und ER-Diagramme für einspaltige Fremdschlüssel im gewählten Schema.
 - Lokale Instanz auf 127.0.0.1:3307 mit eingeschränktem Arbeitskonto. Externe Verbindungen außerhalb des Loopbacks mit vollständiger TLS-Zertifikatsprüfung.

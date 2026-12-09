@@ -53,6 +53,11 @@ jobs:
       - name: Tests ausführen
         if: steps.version.outputs.exists != 'true'
         run: dotnet test tests/SQLLab.Tests/SQLLab.Tests.csproj -c Release
+      - name: Abhängigkeitsinventar und Sicherheitsprüfung
+        if: steps.version.outputs.exists != 'true'
+        run: |
+          dotnet list src/SQLLab/SQLLab.csproj package --include-transitive
+          dotnet list src/SQLLab/SQLLab.csproj package --include-transitive --vulnerable
       - name: Windows-Pakete erstellen
         if: steps.version.outputs.exists != 'true'
         run: |
