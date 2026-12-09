@@ -87,6 +87,8 @@ CREATE TABLE person (
             knopf.Margin = new Thickness(8, 0, 0, 8);
             aktionen.Children.Add(knopf);
         }
+        aktionen.Children.Add(WerkstattKnopf("MariaDB / MySQL (Vorschau)", (_, _) =>
+            new ServerWerkstattFenster { Owner = this }.ShowDialog(), "\uE8F1"));
         WerkstattLeiste(aktionen);
         SeitenInhalt.Children.Add(aktionen);
         SeitenInhalt.Children.Add(Ui.Text("Eine Kopie ist eine eigene Datei. Änderungen daran ändern die Aufgaben nicht. „Auf Anfang“ stellt den Stand her, der beim Anlegen oder beim letzten Kopieren gesichert wurde. F5 führt das ganze Skript aus. „Auswahl“ und „Aktuelle Anweisung“ (Strg+Enter) führen nur einen Teil aus.", 12, "TextGedimmt", rand: new Thickness(0, 12, 0, 0)));
