@@ -31,6 +31,7 @@ internal sealed class ServerWerkstattFenster : Window
     readonly Button run = new() { Content = "SQL ausführen", IsEnabled = false };
     readonly Button refresh = new() { Content = "Tabellen aktualisieren", IsEnabled = false };
     readonly Button diagram = new() { Content = "ER-Diagramm", IsEnabled = false };
+    readonly Button prepareRuntime = new() { Content = "MariaDB lokal herunterladen (Vorschau)" };
     readonly Button cancel = new() { Content = "Abbrechen", IsEnabled = false };
     MySqlConnection connection;
     CancellationTokenSource operation;
@@ -51,7 +52,7 @@ internal sealed class ServerWerkstattFenster : Window
         AddField(settings, "Datenbank (optional)", schema, 160);
         DockPanel.SetDock(settings, Dock.Top); root.Children.Add(settings);
         var actions = new WrapPanel { Margin = new Thickness(0,8,0,8) };
-        foreach (var b in new[] { connect, disconnect, run, refresh, diagram, cancel })
+        foreach (var b in new[] { connect, disconnect, run, refresh, diagram, prepareRuntime, cancel })
         {
             b.Margin = new Thickness(0,0,6,4); b.Padding = new Thickness(9,5,9,5); actions.Children.Add(b);
         }
@@ -82,6 +83,14 @@ internal sealed class ServerWerkstattFenster : Window
             if (catalog.Count == 0) { status.Text = "Keine Tabellen in der aktuell gewählten Datenbank."; return; }
             new ErDiagrammFenster(catalog) { Owner = this }.ShowDialog();
         });
+        prepareRuntime.Click += async (_, _) =>
+        {
+            if (MessageBox.Show(this,
+                "SQLLab lädt MariaDB Community Server " + MariaDbRuntimeDownload.Version +
+                " (GPLv2) direkt von der MariaDB Foundation bzw. ihrem Downloadspiegel. Dabei werden IP-Adresse und technische Verbindungsdaten an den Downloadanbieter übermittelt. SQLLab sendet keine SQL-Daten oder Zugangsdaten. Die Hersteller-Lizenzdateien bleiben erhalten. Die Runtime wird lokal bereitgestellt, nicht gestartet. Fortfahren?",
+                "Optionaler MariaDB-Download", MessageBoxButton.YesNo, MessageBoxImage.Information, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            await Work(ct => MariaDbRuntimeDownload.PrepareAsync(new Progress<string>(message => status.Text = message), ct));
+        };
         cancel.Click += (_, _) => operation?.Cancel();
         sql.PreviewKeyDown += async (_, e) => {
             if (e.Key == System.Windows.Input.Key.F5 ||
@@ -118,6 +127,7 @@ internal sealed class ServerWerkstattFenster : Window
         disconnect.IsEnabled = !busy && connection != null;
         run.IsEnabled = refresh.IsEnabled = diagram.IsEnabled = !busy && online;
         cancel.IsEnabled = busy;
+        prepareRuntime.IsEnabled = !busy && !online;
         host.IsEnabled = port.IsEnabled = user.IsEnabled = password.IsEnabled = schema.IsEnabled = !busy && !online;
     }
 
