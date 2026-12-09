@@ -3,6 +3,7 @@ using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using MySqlConnector;
 using SQLLab;
+using SQLLab.Engine;
 
 if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException();
 if (Directory.Exists(MariaDbRuntimeDownload.Root))
@@ -56,6 +57,12 @@ await using (var session = await StartWithDiagnostics())
     await Execute(c, "INSERT INTO bestellposition (Bestell_ID,Objektiv_ID) VALUES (1,1);");
     if (Convert.ToInt32(await Execute(c, "SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA=DATABASE() AND REFERENCED_TABLE_NAME IS NOT NULL;")) != 3)
         throw new Exception("Foreign keys missing");
+    var catalog = await MariaDbCatalog.ReadAsync(c, ct);
+    var edges = SqlWerkbank.Beziehungen(catalog);
+    if (catalog.Count != 4 || edges.Count != 3 || !edges.All(x => x.Viele) || !edges.Any(x => x.VonSpalte.Equals("Kunden_ID", StringComparison.OrdinalIgnoreCase)))
+        throw new Exception("ER diagram catalog did not report the expected 1:n foreign keys.");
+    if (!SqlWerkbank.Svg(catalog).Contains("Kunden_ID", StringComparison.OrdinalIgnoreCase))
+        throw new Exception("ER diagram SVG export missing expected column.");
     try { await Execute(c, "INSERT INTO Bestellung (Kunden_ID) VALUES (999);"); throw new Exception("Foreign key not enforced."); }
     catch (MySqlException e) when (e.Number == 1452) { }
     await Denied(c, "SELECT * FROM mysql.global_priv");

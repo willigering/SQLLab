@@ -10,5 +10,7 @@
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.15" />
     <Compile Include="../../src/SQLLab/MariaDbRuntimeDownload.cs" Link="MariaDbRuntimeDownload.cs" />
     <Compile Include="../../src/SQLLab/MariaDbLocalSession.cs" Link="MariaDbLocalSession.cs" />
+    <Compile Include="../../src/SQLLab/MariaDbCatalog.cs" Link="MariaDbCatalog.cs" />
+    <ProjectReference Include="../../src/SQLLab.Engine/SQLLab.Engine.csproj" />
   </ItemGroup>
 </Project>
