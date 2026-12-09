@@ -190,7 +190,7 @@ internal sealed class MariaDbLocalSession : IAsyncDisposable
             session.server = Process.Start(StartInfo("mariadbd.exe", "--no-defaults",
                 "--basedir=" + MariaDbRuntimeDownload.Runtime, "--datadir=" + Data,
                 "--bind-address=127.0.0.1", "--port=" + Port, "--skip-named-pipe",
-                "--skip-shared-memory", "--local-infile=0", "--skip-log-bin",
+                "--local-infile=0", "--skip-log-bin",
                 "--general-log=0", "--slow-query-log=0", "--log-error=" + Path.Combine(Instance, "mariadb-error.log")))
                 ?? throw new IOException("MariaDB konnte nicht gestartet werden.");
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
