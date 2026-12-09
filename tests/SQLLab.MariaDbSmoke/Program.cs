@@ -11,6 +11,7 @@ using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(12));
 var ct = timeout.Token;
 await MariaDbRuntimeDownload.PrepareAsync(new Progress<string>(Console.WriteLine), ct);
 if (!MariaDbRuntimeDownload.Prepared) throw new Exception("Runtime missing");
+MariaDbLocalSession.TestDiagnostic = Console.WriteLine;
 const string db = "photoladen";
 async Task<object> Execute(MySqlConnection c, string sql)
 {
@@ -32,7 +33,7 @@ using (var blocker = new TcpListener(IPAddress.Loopback, (int)MariaDbLocalSessio
     catch (IOException) { rejected = true; }
     if (!rejected) throw new Exception("Port conflict was not rejected.");
 }
-await using (var session = await MariaDbLocalSession.StartAsync(db, ct))
+await using (var session = await StartWithDiagnostics())
 {
     var c = session.Connection;
     var listeners = IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners()
@@ -71,3 +72,15 @@ await using (var session = await MariaDbLocalSession.StartAsync(db, ct))
         throw new Exception("Foreign key data did not persist.");
 }
 Console.WriteLine("MariaDB real download, loopback, privilege restrictions, four tables, three foreign keys, persistence and shutdown passed.");
+
+async Task<MariaDbLocalSession> StartWithDiagnostics()
+{
+    try { return await MariaDbLocalSession.StartAsync(db, ct); }
+    catch
+    {
+        string log = Path.Combine(MariaDbRuntimeDownload.Root, "instance", "mariadb-error.log");
+        if (File.Exists(log))
+            Console.Error.WriteLine(System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(log), @"(?i)\*?[a-f0-9]{40,64}", "[redacted]"));
+        throw;
+    }
+}

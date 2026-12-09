@@ -56,6 +56,8 @@ internal sealed class MariaDbLocalSession : IAsyncDisposable
         return info;
     }
 
+    internal static Action<string> TestDiagnostic { get; set; }
+
     static async Task OfflineProcessAsync(ProcessStartInfo info, string script, CancellationToken ct)
     {
         info.RedirectStandardOutput = true;
@@ -76,7 +78,12 @@ internal sealed class MariaDbLocalSession : IAsyncDisposable
             }
             await process.WaitForExitAsync(timeout.Token);
             await Task.WhenAll(stdout, stderr);
-            if (process.ExitCode != 0) throw new IOException("MariaDB-Initialisierung fehlgeschlagen (Exitcode " + process.ExitCode + ").");
+            if (process.ExitCode != 0)
+            {
+                TestDiagnostic?.Invoke(Path.GetFileName(info.FileName) + " exit " + process.ExitCode +
+                    "\n" + Regex.Replace((await stdout) + "\n" + (await stderr), @"(?i)\*?[a-f0-9]{40,64}", "[redacted]"));
+                throw new IOException("MariaDB-Initialisierung fehlgeschlagen (" + Path.GetFileName(info.FileName) + ", Exitcode " + process.ExitCode + ").");
+            }
         }
         catch
         {
@@ -218,11 +225,12 @@ internal sealed class MariaDbLocalSession : IAsyncDisposable
             await session.Connection.OpenAsync(ct);
             return session;
         }
-        catch
+        catch (Exception ex)
         {
+            TestDiagnostic?.Invoke(ex.GetType().Name + ": " + Regex.Replace(ex.Message, @"(?i)\*?[a-f0-9]{40,64}", "[redacted]"));
             // Only a process launched by this instance may be terminated. No foreign server is stopped.
             try { await session.DisposeAsync(); } catch { }
-            throw new IOException("Lokaler MariaDB-Start fehlgeschlagen oder abgebrochen. Daten wurden nicht gelöscht; ggf. Port und lokales Fehlerprotokoll prüfen.");
+            throw new IOException("Lokaler MariaDB-Start fehlgeschlagen oder abgebrochen. Daten wurden nicht gelöscht; ggf. Port und lokales Fehlerprotokoll prüfen.", ex);
         }
     }
 
