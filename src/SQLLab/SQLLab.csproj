@@ -34,6 +34,7 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Ressourcen\SqlDunkel.xshd" LogicalName="SQLLab.SqlDunkel.xshd" />
+    <EmbeddedResource Include="Ressourcen\SqlHell.xshd" LogicalName="SQLLab.SqlHell.xshd" />
     <EmbeddedResource Include="..\..\LICENSE" LogicalName="SQLLab.LICENSE" Link="Ressourcen\LICENSE" />
     <EmbeddedResource Include="..\..\THIRD-PARTY-NOTICES.txt" LogicalName="SQLLab.THIRD-PARTY-NOTICES.txt" Link="Ressourcen\THIRD-PARTY-NOTICES.txt" />
     <Resource Include="Ressourcen\app.ico" />
