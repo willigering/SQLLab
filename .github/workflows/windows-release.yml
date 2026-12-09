@@ -16,18 +16,9 @@ concurrency:
 jobs:
   windows_gate:
     if: github.ref == 'refs/heads/main'
-    runs-on: windows-latest
+    uses: ./.github/workflows/windows-pruefung.yml
     permissions:
       contents: read
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.x'
-      - name: Windows-Tests
-        run: dotnet test tests/SQLLab.Tests/SQLLab.Tests.csproj -c Release
-      - name: Lokalen MariaDB-Server real prüfen
-        run: dotnet run --project tests/SQLLab.MariaDbSmoke/SQLLab.MariaDbSmoke.csproj -c Release
   release:
     needs: windows_gate
     if: github.ref == 'refs/heads/main'
