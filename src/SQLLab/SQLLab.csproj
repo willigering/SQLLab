@@ -10,14 +10,14 @@
     <RootNamespace>SQLLab</RootNamespace>
     <AssemblyName>SQLLab</AssemblyName>
     <ApplicationIcon>Ressourcen\app.ico</ApplicationIcon>
-    <Version>1.2.1</Version>
+    <Version>1.3.0</Version>
     <Product>SQLLab – Der interaktive SQL-Trainer</Product>
     <Title>SQLLab</Title>
     <Authors>Willi Gering</Authors>
     <Company>Gering Digital</Company>
     <Copyright>Copyright (c) 2026 Willi Gering, Gering Digital</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <Description>SQLLab – interaktiver SQL-Trainer mit eingebettetem SQLite</Description>
+    <Description>SQLLab – interaktiver SQL-Trainer mit SQLite und optionaler MariaDB/MySQL-Serverwerkstatt</Description>
     <SatelliteResourceLanguages>de</SatelliteResourceLanguages>
     <InvariantGlobalization>false</InvariantGlobalization>
     <!-- Veröffentlichen als eine einzige .exe -->

@@ -257,7 +257,7 @@ FROM schueler
 
     void SeiteCompiler()
     {
-        SeitenKopf("SQL", "SQLLab bringt SQLite mit. Es gibt keinen Server und nichts zu installieren. Dieselbe Abfrage läuft hier und, mit den Hinweisen aus dem Kurs, auch in MySQL und MariaDB.", "\uE90F");
+        SeitenKopf("SQL", "SQLLab bringt SQLite mit. Für den Lernmodus ist kein Server nötig. In der separaten Serverwerkstatt kannst du echte MariaDB- und MySQL-Abfragen ausführen.", "\uE90F");
 
         var schritte = new StackPanel();
         schritte.Children.Add(Ui.Text("So wird dein Code ausgeführt", 15.5, "TextHell", FontWeights.SemiBold, new Thickness(0, 0, 0, 10)));
@@ -292,7 +292,7 @@ FROM schueler
         daten.Children.Add(Ui.Text("Technische Daten", 15.5, "TextHell", FontWeights.SemiBold, new Thickness(0, 0, 0, 10)));
         foreach (var (k, v) in new[]
                  {
-                     ("Datenbank", "SQLite, eingebettet. Kein Server, keine Installation."),
+                     ("Datenbank", "SQLite, eingebettet. Optional MariaDB/MySQL in der Serverwerkstatt."),
                      ("Autovervollständigung", "SQL-Wörter und die Spalten der geladenen Tabellen – abschaltbar in den Einstellungen"),
                      ("Ergebnis", "Die letzte Abfrage mit Spalten wird als Tabelle gezeigt. Änderungen melden, wie viele Zeilen betroffen sind."),
                      ("Zahlenformat", "Dezimalzahlen mit Punkt: 3.5. Preise im Kurs sind ganze Euro."),
