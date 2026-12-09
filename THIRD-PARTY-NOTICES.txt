@@ -12,6 +12,7 @@ under its own license. The complete license texts are reproduced in this file.
 Übersicht
 ---------
 - MySqlConnector 2.6.2 – MIT (siehe Abschnitt 7)
+- System.Security.Cryptography.ProtectedData 10.0.15 – MIT (Copyright (c) .NET Foundation and Contributors; Lizenztext Abschnitt 2)
 - Microsoft.Extensions.Logging.Abstractions / DependencyInjection.Abstractions (transitive Abhängigkeiten, MIT; siehe Abschnitt 7)
 - AvalonEdit 6.3.0.90 – MIT
 - .NET-Laufzeit 10 (self-contained) – MIT

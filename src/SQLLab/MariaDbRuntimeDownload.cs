@@ -90,7 +90,7 @@ internal static class MariaDbRuntimeDownload
                 File.WriteAllText(Path.Combine(dir, "sqllab-download-info.txt"), "MariaDB Community Server " + Version + "\nQuelle: " + Api + "\nSHA-256: " + expected + "\n");
                 Directory.Move(dir, Runtime);
             }, ct);
-            progress.Report("Runtime " + Version + " geprüft und lokal bereitgestellt. Serverstart ist in dieser Vorschau noch gesperrt.");
+            progress.Report("Runtime " + Version + " geprüft und lokal bereitgestellt. Lokaler Serverstart ist als ungetesteter Entwicklungsentwurf verfügbar.");
         }
         finally
         {

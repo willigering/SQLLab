@@ -31,6 +31,8 @@ internal sealed class ServerWerkstattFenster : Window
     readonly Button run = new() { Content = "SQL ausführen", IsEnabled = false };
     readonly Button refresh = new() { Content = "Tabellen aktualisieren", IsEnabled = false };
     readonly Button diagram = new() { Content = "ER-Diagramm", IsEnabled = false };
+    readonly Button startLocal = new() { Content = "Lokalen Server starten (Entwurf)" };
+    MariaDbLocalSession local;
     readonly Button prepareRuntime = new() { Content = "MariaDB lokal herunterladen (Vorschau)" };
     readonly Button cancel = new() { Content = "Abbrechen", IsEnabled = false };
     MySqlConnection connection;
@@ -52,7 +54,7 @@ internal sealed class ServerWerkstattFenster : Window
         AddField(settings, "Datenbank (optional)", schema, 160);
         DockPanel.SetDock(settings, Dock.Top); root.Children.Add(settings);
         var actions = new WrapPanel { Margin = new Thickness(0,8,0,8) };
-        foreach (var b in new[] { connect, disconnect, run, refresh, diagram, prepareRuntime, cancel })
+        foreach (var b in new[] { connect, disconnect, run, refresh, diagram, prepareRuntime, startLocal, cancel })
         {
             b.Margin = new Thickness(0,0,6,4); b.Padding = new Thickness(9,5,9,5); actions.Children.Add(b);
         }
@@ -83,6 +85,19 @@ internal sealed class ServerWerkstattFenster : Window
             if (catalog.Count == 0) { status.Text = "Keine Tabellen in der aktuell gewählten Datenbank."; return; }
             new ErDiagrammFenster(catalog) { Owner = this }.ShowDialog();
         });
+        startLocal.Click += async (_, _) =>
+        {
+            if (MessageBox.Show(this, "Experimenteller lokaler MariaDB-Server. Nur Testdaten verwenden. Im Feld Datenbank den Namen eingeben, z. B. photoladen. Der Server wird ausschließlich auf 127.0.0.1:3307 gestartet, ohne XAMPP oder Windows-Dienst. Fortfahren?", "Lokaler Server – Entwicklungsentwurf", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            await Work(async ct =>
+            {
+                await DisconnectAsync();
+                local = await MariaDbLocalSession.StartAsync(schema.Text.Trim(), ct);
+                connection = local.Connection;
+                host.Text = "127.0.0.1"; port.Text = "3307"; user.Text = "sqllab_local"; password.Clear();
+                status.Text = "Lokaler MariaDB-Server – Entwicklungsentwurf";
+                await CatalogAsync(ct);
+            });
+        };
         prepareRuntime.Click += async (_, _) =>
         {
             if (MessageBox.Show(this,
@@ -97,10 +112,12 @@ internal sealed class ServerWerkstattFenster : Window
                 (e.Key == System.Windows.Input.Key.Enter && System.Windows.Input.Keyboard.Modifiers == System.Windows.Input.ModifierKeys.Control))
             { e.Handled = true; if (run.IsEnabled) await ExecuteConfirmed(); }
         };
-        Closing += (_, e) => {
-            if (busy) { e.Cancel = true; operation?.Cancel(); status.Text = "Abbruch angefordert. Danach erneut schließen."; }
+        Closing += async (_, e) => {
+            if (busy) { e.Cancel = true; operation?.Cancel(); status.Text = "Abbruch angefordert. Danach erneut schließen."; return; }
+            if (local != null) { e.Cancel = true; await Work(async ct => await DisconnectAsync()); if (local == null && !status.Text.StartsWith("Fehler:")) Close(); }
         };
         Closed += (_, _) => { connection?.Dispose(); password.Clear(); };
+        UpdateButtons();
     }
 
     void SetEditorTheme(bool light)
@@ -128,6 +145,7 @@ internal sealed class ServerWerkstattFenster : Window
         run.IsEnabled = refresh.IsEnabled = diagram.IsEnabled = !busy && online;
         cancel.IsEnabled = busy;
         prepareRuntime.IsEnabled = !busy && !online;
+        startLocal.IsEnabled = !busy && !online && MariaDbRuntimeDownload.Prepared;
         host.IsEnabled = port.IsEnabled = user.IsEnabled = password.IsEnabled = schema.IsEnabled = !busy && !online;
     }
 
@@ -169,7 +187,8 @@ internal sealed class ServerWerkstattFenster : Window
 
     async Task DisconnectAsync()
     {
-        if (connection != null) { await connection.DisposeAsync(); connection = null; }
+        if (local != null) { var old = local; local = null; connection = null; await old.DisposeAsync(); }
+        else if (connection != null) { await connection.DisposeAsync(); connection = null; }
         tables.ItemsSource = null; results.Items.Clear();
     }
 

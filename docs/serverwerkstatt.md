@@ -11,7 +11,7 @@
 - DBeaver-Dark-Farbwerte aus https://github.com/dbeaver/dbeaver/blob/devel/plugins/org.jkiss.dbeaver.ui.editors.sql/css/e4-dark-sql-editor.css ; Light aus den Farbdefinitionen in https://github.com/dbeaver/dbeaver/blob/devel/plugins/org.jkiss.dbeaver.ui.editors.sql/plugin.xml . Lexikalische Hervorhebung; keine vollständige semantische DBeaver-Analyse. Haupteditor weiterhin dunkel; Servereditor hell/dunkel umschaltbar.
 - Keine Änderung am SQLite-Lernpfad oder an dessen Übungsdaten.
 
-## Lokale Runtime: Download-Vorschau implementiert; Serverstart noch nicht freigegeben
+## Lokale Runtime: Download und Start als nicht freigegebener Entwicklungsentwurf
 
 Freigabe erst nach vollständiger Umsetzung und Prüfung:
 1. MariaDB Community Server 11.4.14 (LTS, 16.11.2026) ist für den optionalen Direktdownload gepinnt. SHA-256 aus offizieller HTTPS-API; HTTPS-Spiegel, begrenzte Downloadgröße, sichere Extraktion in lokalen AppData-Ordner, Lizenzdateien bleiben erhalten. SQLLab verteilt den Server nicht. Noch offen: realen Windows-Download samt Archivlayout und Prüfsummen-API testen, Versionspflege, Signaturprüfung und Installer/Portable testen.
@@ -34,4 +34,4 @@ Freigabe erst nach vollständiger Umsetzung und Prüfung:
 - Quellen: https://mariadb.com/docs/general-resources/community/community/faq/licensing-questions/licensing-faq ; https://mariadb.org/downloads-rest-api/ ; https://www.gnu.org/licenses/old-licenses/gpl-2.0.html ; https://digital-strategy.ec.europa.eu/en/policies/cra-open-source ; https://digital-strategy.ec.europa.eu/en/policies/cra-reporting .
 - Keine abschließende Rechtsberatung oder Freigabe; tatsächliche Verteilung und Geschäftsmodell vor Release juristisch prüfen.
 
-Dieser Branch ist ein ungetesteter Entwicklungsentwurf, kein freigegebenes Serverpaket. Der lokale Serverstart bleibt absichtlich gesperrt, bis Initialisierung, Konten, Prozessverwaltung und Sicherheitstests nachgewiesen sind.
+Dieser Branch ist ein ungetesteter Entwicklungsentwurf, kein freigegebenes Serverpaket. Der lokale Serverstart ist im Entwurf implementiert, aber nicht abgenommen: separate Offline-Bootstrap-Phasen, Zufallsgeheimnis und DPAPI CurrentUser, Loopback 3307, Instanzprüfung, Passwortlos-Test, Arbeitskonto auf ein ausgewähltes Schema begrenzt, kein FILE/SUPER/GRANT OPTION, Prozessstopp beim Trennen. Die MariaDB-11.4-spezifische zweite Bootstrap-Phase sowie alle Windows- und Sicherheitsannahmen müssen real verifiziert werden. Schema-Namen sind vorläufig nur ASCII-Buchstaben und Ziffern; weitere Datenbank per Trennen/Start mit neuem Namen auswählen. Kein automatischer Upgrade oder Backup/Restore; ausschließlich Testdaten verwenden. Kein Release vor vollständiger Abnahme.
