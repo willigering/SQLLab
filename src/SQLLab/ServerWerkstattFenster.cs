@@ -43,9 +43,7 @@ internal sealed class ServerWerkstattFenster : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
         Background = new SolidColorBrush(Color.FromRgb(35,39,43));
         Foreground = Brushes.White;
-        using (var stream = typeof(MainWindow).Assembly.GetManifestResourceStream("SQLLab.SqlDunkel.xshd"))
-        using (var reader = XmlReader.Create(stream))
-            sql.SyntaxHighlighting = HighlightingLoader.Load(reader, HighlightingManager.Instance);
+        SetEditorTheme(false);
         var root = new DockPanel { Margin = new Thickness(12) };
         var settings = new WrapPanel();
         AddField(settings, "Server", host, 145); AddField(settings, "Port", port, 75);
@@ -57,6 +55,10 @@ internal sealed class ServerWerkstattFenster : Window
         {
             b.Margin = new Thickness(0,0,6,4); b.Padding = new Thickness(9,5,9,5); actions.Children.Add(b);
         }
+        var theme = new CheckBox { Content = "DBeaver hell", Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8,0,0,0) };
+        theme.Checked += (_, _) => SetEditorTheme(true);
+        theme.Unchecked += (_, _) => SetEditorTheme(false);
+        actions.Children.Add(theme);
         DockPanel.SetDock(actions, Dock.Top); root.Children.Add(actions);
         status.Margin = new Thickness(0,0,0,8); DockPanel.SetDock(status, Dock.Bottom); root.Children.Add(status);
         var side = new DockPanel { Width = 200, Margin = new Thickness(0,0,10,0) };
@@ -90,6 +92,16 @@ internal sealed class ServerWerkstattFenster : Window
             if (busy) { e.Cancel = true; operation?.Cancel(); status.Text = "Abbruch angefordert. Danach erneut schließen."; }
         };
         Closed += (_, _) => { connection?.Dispose(); password.Clear(); };
+    }
+
+    void SetEditorTheme(bool light)
+    {
+        string resource = light ? "SQLLab.SqlHell.xshd" : "SQLLab.SqlDunkel.xshd";
+        using var stream = typeof(MainWindow).Assembly.GetManifestResourceStream(resource);
+        using var reader = XmlReader.Create(stream);
+        sql.SyntaxHighlighting = HighlightingLoader.Load(reader, HighlightingManager.Instance);
+        sql.Background = light ? Brushes.White : Brushes.Black;
+        sql.Foreground = light ? Brushes.Black : new SolidColorBrush(Color.FromRgb(158,158,158));
     }
 
     static void AddField(Panel panel, string label, Control field, double width)
