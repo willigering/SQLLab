@@ -34,6 +34,8 @@ internal sealed class ServerWerkstattFenster : Window
     readonly Button startLocal = new() { Content = "Lokalen Server starten (Entwurf)" };
     MariaDbLocalSession local;
     readonly Button prepareRuntime = new() { Content = "MariaDB lokal herunterladen (Vorschau)" };
+    readonly Button backup = new() { Content = "SQL-Sicherung" };
+    readonly Button restore = new() { Content = "SQL wiederherstellen" };
     readonly Button cancel = new() { Content = "Abbrechen", IsEnabled = false };
     MySqlConnection connection;
     CancellationTokenSource operation;
@@ -54,7 +56,7 @@ internal sealed class ServerWerkstattFenster : Window
         AddField(settings, "Datenbank (optional)", schema, 160);
         DockPanel.SetDock(settings, Dock.Top); root.Children.Add(settings);
         var actions = new WrapPanel { Margin = new Thickness(0,8,0,8) };
-        foreach (var b in new[] { connect, disconnect, run, refresh, diagram, prepareRuntime, startLocal, cancel })
+        foreach (var b in new[] { connect, disconnect, run, refresh, diagram, prepareRuntime, startLocal, backup, restore, cancel })
         {
             b.Margin = new Thickness(0,0,6,4); b.Padding = new Thickness(9,5,9,5); actions.Children.Add(b);
         }
@@ -106,6 +108,20 @@ internal sealed class ServerWerkstattFenster : Window
                 "Optionaler MariaDB-Download", MessageBoxButton.YesNo, MessageBoxImage.Information, MessageBoxResult.No) != MessageBoxResult.Yes) return;
             await Work(ct => MariaDbRuntimeDownload.PrepareAsync(new Progress<string>(message => status.Text = message), ct));
         };
+        backup.Click += async (_, _) =>
+        {
+            var dialog = new Microsoft.Win32.SaveFileDialog { Filter = "SQL-Sicherung (*.sql)|*.sql", FileName = "sqllab-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".sql", OverwritePrompt = true };
+            if (dialog.ShowDialog(this) != true) return;
+            if (MessageBox.Show(this, "Die Sicherungsdatei enthält deine Tabellendaten im Klartext. Wähle einen vertrauenswürdigen Speicherort. Fortfahren?", "SQL-Sicherung", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            await Work(async ct => { await local.BackupAsync(dialog.FileName, ct); status.Text = "SQL-Sicherung gespeichert."; });
+        };
+        restore.Click += async (_, _) =>
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "SQL-Sicherung (*.sql)|*.sql" };
+            if (dialog.ShowDialog(this) != true) return;
+            if (MessageBox.Show(this, "Nur eigene, vertrauenswürdige Sicherungen importieren. Die gewählte Datenbank muss leer sein. Bei einem Fehler kann ein Teil der Tabellen bereits importiert sein. Fortfahren?", "SQL-Wiederherstellung", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+            await Work(async ct => { await local.RestoreAsync(dialog.FileName, ct); await CatalogAsync(ct); status.Text = "SQL-Sicherung wiederhergestellt."; });
+        };
         cancel.Click += (_, _) => operation?.Cancel();
         sql.PreviewKeyDown += async (_, e) => {
             if (e.Key == System.Windows.Input.Key.F5 ||
@@ -146,6 +162,7 @@ internal sealed class ServerWerkstattFenster : Window
         cancel.IsEnabled = busy;
         prepareRuntime.IsEnabled = !busy && !online;
         startLocal.IsEnabled = !busy && !online && MariaDbRuntimeDownload.Prepared;
+        backup.IsEnabled = restore.IsEnabled = !busy && online && local != null;
         host.IsEnabled = port.IsEnabled = user.IsEnabled = password.IsEnabled = schema.IsEnabled = !busy && !online;
     }
 

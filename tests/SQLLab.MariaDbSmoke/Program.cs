@@ -13,6 +13,7 @@ await MariaDbRuntimeDownload.PrepareAsync(new Progress<string>(Console.WriteLine
 if (!MariaDbRuntimeDownload.Prepared) throw new Exception("Runtime missing");
 MariaDbLocalSession.TestDiagnostic = Console.WriteLine;
 const string db = "photoladen";
+string backup = Path.Combine(Path.GetTempPath(), "sqllab-" + Guid.NewGuid().ToString("N") + ".sql");
 async Task<object> Execute(MySqlConnection c, string sql)
 {
     using var cmd = c.CreateCommand();
@@ -61,6 +62,11 @@ await using (var session = await StartWithDiagnostics())
     await Denied(c, "CREATE DATABASE forbidden");
     await Denied(c, "CREATE USER 'forbidden'@'localhost'");
     await Denied(c, "SHUTDOWN");
+    await session.BackupAsync(backup, ct);
+    if (!File.Exists(backup)) throw new Exception("Backup missing.");
+    bool refused = false;
+    try { await session.RestoreAsync(backup, ct); } catch (IOException) { refused = true; }
+    if (!refused) throw new Exception("Restore into populated schema was not refused.");
 }
 if (IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(x => x.Port == MariaDbLocalSession.Port))
     throw new Exception("Listener survived shutdown.");
@@ -71,7 +77,16 @@ await using (var session = await MariaDbLocalSession.StartAsync(db, ct))
     if (Convert.ToInt32(await Execute(session.Connection, "SELECT COUNT(*) FROM bestellposition")) != 1)
         throw new Exception("Foreign key data did not persist.");
 }
-Console.WriteLine("MariaDB real download, loopback, privilege restrictions, four tables, three foreign keys, persistence and shutdown passed.");
+await using (var restored = await MariaDbLocalSession.StartAsync("photoladenrestore", ct))
+{
+    await restored.RestoreAsync(backup, ct);
+    if (Convert.ToInt32(await Execute(restored.Connection, "SELECT COUNT(*) FROM bestellposition")) != 1)
+        throw new Exception("Restored data missing.");
+    if (Convert.ToInt32(await Execute(restored.Connection, "SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA=DATABASE() AND REFERENCED_TABLE_NAME IS NOT NULL;")) != 3)
+        throw new Exception("Restored foreign keys missing.");
+}
+File.Delete(backup);
+Console.WriteLine("MariaDB real download, loopback, privilege restrictions, four tables, three foreign keys, persistence, SQL backup/restore and shutdown passed.");
 
 async Task<MariaDbLocalSession> StartWithDiagnostics()
 {

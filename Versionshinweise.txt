@@ -5,7 +5,7 @@ SQLLab 1.3.0 – geplante Version
 - Echte SQL-Abfragen, Ergebnistabellen und ER-Diagramme für einspaltige Fremdschlüssel im gewählten Schema.
 - Lokale Instanz auf 127.0.0.1:3307 mit eingeschränktem Arbeitskonto. Externe Verbindungen außerhalb des Loopbacks mit vollständiger TLS-Zertifikatsprüfung.
 - SQL-Syntaxfarben für MariaDB, ergänzte Datenschutz- und Lizenzhinweise.
-- Vorläufig kein automatischer Engine-Upgrade und keine integrierte Backup-/Restore-Oberfläche. Nicht als Produktivdatenbank verwenden.
+- SQL-Sicherung und Wiederherstellung lokaler InnoDB-Tabellen in eine leere Datenbank. Kein automatischer Engine-Upgrade. Die Serverwerkstatt ist für Übungsdaten, nicht für Produktivdatenbanken vorgesehen.
 
 SQLLab 1.2.1
 

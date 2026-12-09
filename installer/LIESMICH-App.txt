@@ -6,7 +6,7 @@ Version 1.3.0 · Entwickelt von Willi Gering · Gering Digital
    Optional in Werkstatt > MariaDB/MySQL: externer Server oder lokaler Herstellerdownload.
    Lokaler Modus: eigenen Datenbanknamen (Buchstaben/Ziffern, z. B. photoladen) eintragen, Runtime herunterladen, dann lokalen Server starten.
    Datenbankdateien bleiben unter %LocalAppData%\Gering Digital\SQLLab\MariaDB, außerhalb der Lernstand-Synchronisation.
-   Nur Übungsdaten; kein automatischer Engine-Upgrade oder integriertes Backup/Restore. Vor Änderungen sichern; nicht die aktiven Dateien kopieren.
+   Nur Übungsdaten; kein automatischer Engine-Upgrade. SQL-Sicherung für InnoDB-Tabellen und Wiederherstellung in eine leere Datenbank sind vorgesehen. Sicherungsdateien enthalten Daten im Klartext; nicht die aktiven Dateien kopieren.
 3. Falls Windows SmartScreen warnt: Prüfe Downloadquelle und SHA-256-Prüfsumme.
    Die Anwendung ist derzeit nicht digital signiert. Sicherheitswarnungen nicht ungeprüft umgehen.
 

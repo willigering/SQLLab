@@ -22,6 +22,8 @@ internal sealed class MariaDbLocalSession : IAsyncDisposable
     readonly FileStream exclusive;
     Process server;
     MySqlConnection admin;
+    string workerSecret;
+    string assignedSchema;
     internal MySqlConnection Connection { get; private set; }
 
     MariaDbLocalSession(FileStream exclusive) => this.exclusive = exclusive;
@@ -221,6 +223,8 @@ internal sealed class MariaDbLocalSession : IAsyncDisposable
                 await session.ExecuteAdmin("GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, INDEX, ALTER, REFERENCES, CREATE VIEW, SHOW VIEW, CREATE TEMPORARY TABLES ON \x60" +
                     schema + "\x60.* TO " + account, ct);
             }
+            session.workerSecret = worker;
+            session.assignedSchema = schema;
             session.Connection = NewConnection("sqllab_local", worker, schema);
             await session.Connection.OpenAsync(ct);
             return session;
@@ -232,6 +236,115 @@ internal sealed class MariaDbLocalSession : IAsyncDisposable
             try { await session.DisposeAsync(); } catch { }
             throw new IOException("Lokaler MariaDB-Start fehlgeschlagen oder abgebrochen. Daten wurden nicht gelöscht; ggf. Port und lokales Fehlerprotokoll prüfen.", ex);
         }
+    }
+
+
+    static string OutsideRuntime(string path)
+    {
+        string full = Path.GetFullPath(path);
+        string relative = Path.GetRelativePath(MariaDbRuntimeDownload.Root, full);
+        if (!Path.IsPathRooted(relative) && relative != ".." &&
+            !relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+            throw new IOException("Sicherungen müssen außerhalb des aktiven MariaDB-Ordners liegen.");
+        return full;
+    }
+
+    async Task<object> Scalar(string sql, CancellationToken ct)
+    {
+        if (Connection?.State != System.Data.ConnectionState.Open)
+            throw new IOException("Lokale MariaDB-Verbindung ist nicht geöffnet.");
+        using var cmd = Connection.CreateCommand();
+        cmd.CommandText = sql;
+        cmd.Parameters.AddWithValue("@schema", assignedSchema);
+        return await cmd.ExecuteScalarAsync(ct);
+    }
+
+    async Task EnsureIdle(CancellationToken ct)
+    {
+        if (Convert.ToInt32(await Scalar("SELECT @@in_transaction", ct)) != 0)
+            throw new IOException("Bitte offene Transaktionen zuerst abschließen (COMMIT oder ROLLBACK).");
+    }
+
+    async Task RunClientAsync(string exe, string[] arguments, Stream input, CancellationToken ct)
+    {
+        // This temporary configuration is inside the per-user ACL-protected instance,
+        // contains only the restricted session password and is deleted even on cancellation.
+        string dir = Path.Combine(Instance, "client-" + Guid.NewGuid().ToString("N"));
+        SecureDirectory(dir);
+        string ini = Path.Combine(dir, "client.ini");
+        try
+        {
+            await File.WriteAllTextAsync(ini, "[client]\nprotocol=tcp\nhost=127.0.0.1\nport=" + Port +
+                "\nuser=sqllab_local\npassword=" + workerSecret + "\n", new UTF8Encoding(false), ct);
+            var info = StartInfo(exe, new[] { "--defaults-file=" + ini }.Concat(arguments).ToArray());
+            info.RedirectStandardInput = input != null;
+            info.RedirectStandardOutput = true;
+            info.RedirectStandardError = true;
+            using var process = Process.Start(info) ?? throw new IOException("MariaDB-Client konnte nicht gestartet werden.");
+            using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            limit.CancelAfter(TimeSpan.FromMinutes(3));
+            var stdout = process.StandardOutput.ReadToEndAsync(limit.Token);
+            var stderr = process.StandardError.ReadToEndAsync(limit.Token);
+            try
+            {
+                if (input != null)
+                {
+                    await input.CopyToAsync(process.StandardInput.BaseStream, limit.Token);
+                    process.StandardInput.Close();
+                }
+                await process.WaitForExitAsync(limit.Token);
+                await Task.WhenAll(stdout, stderr);
+                if (process.ExitCode != 0)
+                {
+                    TestDiagnostic?.Invoke(exe + ": " + Regex.Replace(await stderr, @"(?i)\*?[a-f0-9]{40,64}", "[redacted]"));
+                    throw new IOException("MariaDB-Client meldet Fehler (Exitcode " + process.ExitCode + ").");
+                }
+            }
+            catch
+            {
+                if (!process.HasExited) { process.Kill(entireProcessTree: true); await process.WaitForExitAsync(); }
+                throw;
+            }
+        }
+        finally
+        {
+            if (Directory.Exists(dir)) Directory.Delete(dir, true);
+        }
+    }
+
+    internal async Task BackupAsync(string destination, CancellationToken ct)
+    {
+        await EnsureIdle(ct);
+        if (Convert.ToInt32(await Scalar("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=@schema AND (TABLE_TYPE<>'BASE TABLE' OR COALESCE(ENGINE,'')<>'InnoDB')", ct)) != 0)
+            throw new IOException("Diese Sicherung unterstützt InnoDB-Tabellen, keine Views oder anderen Speicher-Engines.");
+        string target = OutsideRuntime(destination);
+        if (File.Exists(target)) throw new IOException("Vorhandene Sicherungen werden nicht überschrieben.");
+        string tmp = target + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        using (File.Create(tmp)) { }
+        try
+        {
+            await RunClientAsync("mariadb-dump.exe", new[] {
+                "--single-transaction", "--skip-lock-tables", "--skip-add-locks", "--skip-triggers",
+                "--no-tablespaces", "--skip-add-drop-table", "--hex-blob", "--default-character-set=utf8mb4",
+                "--result-file=" + tmp, assignedSchema
+            }, null, ct);
+            if (new FileInfo(tmp).Length == 0) throw new IOException("Leere Sicherungsdatei.");
+            File.Move(tmp, target);
+        }
+        finally { if (File.Exists(tmp)) File.Delete(tmp); }
+    }
+
+    internal async Task RestoreAsync(string source, CancellationToken ct)
+    {
+        await EnsureIdle(ct);
+        if (Convert.ToInt32(await Scalar("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=@schema", ct)) != 0)
+            throw new IOException("Wiederherstellung nur in eine leere Datenbank; vorhandene Tabellen bleiben unangetastet.");
+        await using var input = File.OpenRead(OutsideRuntime(source));
+        if (input.Length > 512L * 1024 * 1024) throw new IOException("Sicherung überschreitet 512 MB.");
+        // Binary batch mode disables client shell commands; LOCAL INFILE stays disabled.
+        // The restricted account cannot restore into other schemas or modify server privileges.
+        await RunClientAsync("mariadb.exe", new[] { "--binary-mode", "--batch", "--local-infile=0",
+            "--default-character-set=utf8mb4", assignedSchema }, input, ct);
     }
 
     public async ValueTask DisposeAsync()
@@ -258,6 +371,7 @@ internal sealed class MariaDbLocalSession : IAsyncDisposable
         }
         finally
         {
+            workerSecret = null;
             if (admin != null) await admin.DisposeAsync();
             server?.Dispose();
             exclusive.Dispose();
