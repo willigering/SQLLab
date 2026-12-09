@@ -2,6 +2,10 @@ name: SQLLab Windows-Release
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - src/SQLLab/SQLLab.csproj
 
 permissions:
   contents: write
@@ -10,7 +14,13 @@ concurrency:
   group: sqllab-windows-release
 
 jobs:
+  windows_gate:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/windows-pruefung.yml
+    permissions:
+      contents: read
   release:
+    needs: windows_gate
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     env:
@@ -34,6 +44,11 @@ jobs:
       - name: Tests ausführen
         if: steps.version.outputs.exists != 'true'
         run: dotnet test tests/SQLLab.Tests/SQLLab.Tests.csproj -c Release
+      - name: Abhängigkeitsinventar und Sicherheitsprüfung
+        if: steps.version.outputs.exists != 'true'
+        run: |
+          dotnet list src/SQLLab/SQLLab.csproj package --include-transitive
+          dotnet list src/SQLLab/SQLLab.csproj package --include-transitive --vulnerable
       - name: Windows-Pakete erstellen
         if: steps.version.outputs.exists != 'true'
         run: |

@@ -11,6 +11,9 @@ under its own license. The complete license texts are reproduced in this file.
 
 Übersicht
 ---------
+- MySqlConnector 2.6.2 – MIT (siehe Abschnitt 7)
+- System.Security.Cryptography.ProtectedData (Windows/.NET-Laufzeit, MIT; Copyright (c) .NET Foundation and Contributors; Lizenztext Abschnitt 2)
+- Microsoft.Extensions.Logging.Abstractions / DependencyInjection.Abstractions (transitive Abhängigkeiten, MIT; siehe Abschnitt 7)
 - AvalonEdit 6.3.0.90 – MIT
 - .NET-Laufzeit 10 (self-contained) – MIT
 - Microsoft.Data.Sqlite 10.0.15 – MIT
@@ -1722,3 +1725,51 @@ Licensed under the Apache License, Version 2.0.
 
 Available at
 https://github.com/SixLabors/ImageSharp/blob/f4f689ce67ecbcc35cebddba5aacb603e6d1068a/LICENSE
+
+
+==============================================================================
+7. MySqlConnector 2.6.2 – MIT
+   Quelle: https://github.com/mysql-net/MySqlConnector/tree/2.6.2
+   Paket: https://www.nuget.org/packages/MySqlConnector/2.6.2
+==============================================================================
+
+MIT License
+
+Copyright (c) 2016-2026 Bradley Grainger
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Transitive Microsoft.Extensions.Logging.Abstractions und Microsoft.Extensions.DependencyInjection.Abstractions (Mindestversion 8.0.2): MIT, Copyright (c) .NET Foundation and Contributors; vollständiger MIT-Lizenztext siehe Abschnitt 2. Die tatsächlich aufgelösten Versionen und ihre Drittanbieterhinweise sind vor jedem Release anhand der NuGet-Abhängigkeitsliste zu prüfen.
+
+==============================================================================
+8. Optionale MariaDB-Runtime – nicht Bestandteil des SQLLab-Installationspakets
+==============================================================================
+MariaDB Community Server 11.4.14: GNU General Public License, Version 2 only.
+Upstream: https://mariadb.org/download/
+Quellcode: https://github.com/MariaDB/server/tree/mariadb-11.4.14
+Lizenz: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+SQLLab lädt auf ausdrückliche Anforderung des Nutzers die unveränderte Windows-ZIP-Datei direkt vom offiziellen Download-Dienst bzw. dessen HTTPS-Spiegel. Das Archiv enthält die eigenen Lizenz- und Urheberrechtshinweise; diese werden vollständig erhalten. Keine MariaDB-Binärdateien in SQLLab, DEV Suite oder deren Release-Archiven hosten bzw. weitergeben. Bei späterer eigener Weiterverteilung ist vor Veröffentlichung der vollständige korrespondierende Quellcode nach GPLv2 § 3 einschließlich erforderlicher Build-Skripte und weiterer Lizenzpflichten bereitzustellen. SQLLab bleibt eine unabhängige MIT-Anwendung, die über das normale Datenbankprotokoll kommuniziert.
+MariaDB ist die Marke ihrer jeweiligen Inhaber; keine Zugehörigkeit, Zertifizierung oder Partnerschaft wird behauptet.
+
+9. Farbvorbild – DBeaver Community (Apache License 2.0)
+Quelle: https://github.com/dbeaver/dbeaver/blob/devel/LICENSE.md
+Farbvorbilder (Upstream):
+https://github.com/dbeaver/dbeaver/blob/devel/plugins/org.jkiss.dbeaver.ui.editors.sql/css/e4-dark-sql-editor.css
+https://github.com/dbeaver/dbeaver/blob/devel/plugins/org.jkiss.dbeaver.ui.editors.sql/plugin.xml
+Upstream: DBeaver contributors / DBeaver Corp. SQLLab verwendet daraus Farbwerte und setzt diese in eigenen AvalonEdit-XSHD-Regeln um; keine DBeaver-Binärdateien oder Markenlogos werden mitgeliefert. Vorsorglich gilt für die übernommenen Farbdefinitionen die Apache License 2.0 (vollständiger Text in Anhang A). DBeaver ist die Marke ihrer jeweiligen Inhaber; keine Zugehörigkeit oder Partnerschaft wird behauptet.
