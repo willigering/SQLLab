@@ -12,7 +12,7 @@ namespace SQLLab;
 // SQLLab and DEV Suite do not redistribute the server binary.
 internal static class MariaDbRuntimeDownload
 {
-    internal const string Version = "11.4.24";
+    internal const string Version = "11.4.14";
     internal const string Archive = "mariadb-" + Version + "-winx64.zip";
     const string Api = "https://downloads.mariadb.org/rest-api/mariadb/" + Version + "/" + Archive;
     const long MaxBytes = 512L * 1024 * 1024;
