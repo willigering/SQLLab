@@ -1,3 +1,7 @@
+SQLLab 1.4.1
+
+- Neues verstecktes Extra: ein Code-Chat, der Code und Konsole auswertet.
+
 SQLLab 1.4.0
 
 - Neuer geführter MariaDB-Lernpfad „Datenbankaufbau“ in der lokalen Serverwerkstatt (Vorschau).
