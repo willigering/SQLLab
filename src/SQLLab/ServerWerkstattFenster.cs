@@ -40,6 +40,18 @@ internal sealed class ServerWerkstattFenster : Window
     MySqlConnection connection;
     CancellationTokenSource operation;
     bool busy;
+    bool kursAktiv;
+    bool kursBestanden;
+    int kursIndex;
+    readonly Button kursStart = new() { Content = "MariaDB-Lernpfad: Datenbankaufbau" };
+    readonly Button kursPruefen = new() { Content = "Aufgabe prüfen", Margin = new Thickness(0,8,0,4) };
+    readonly Button kursWeiter = new() { Content = "Nächste Lektion", Margin = new Thickness(0,4,0,4) };
+    readonly Button kursHinweis = new() { Content = "Hinweis", Margin = new Thickness(0,4,0,4) };
+    readonly Button kursBeispiel = new() { Content = "Lösung anzeigen", Margin = new Thickness(0,4,0,4) };
+    readonly TextBlock kursText = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White, FontSize = 14 };
+    readonly TextBlock kursFeedback = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White, Margin = new Thickness(0,8,0,0) };
+    readonly TextBlock kursHilfe = new() { TextWrapping = TextWrapping.Wrap, Foreground = Brushes.White, Margin = new Thickness(0,4,0,0) };
+    readonly ScrollViewer kursPanel = new() { Width = 320, Margin = new Thickness(10,0,0,0), Visibility = Visibility.Collapsed, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
 
     public ServerWerkstattFenster()
     {
@@ -56,7 +68,7 @@ internal sealed class ServerWerkstattFenster : Window
         AddField(settings, "Datenbank (optional)", schema, 160);
         DockPanel.SetDock(settings, Dock.Top); root.Children.Add(settings);
         var actions = new WrapPanel { Margin = new Thickness(0,8,0,8) };
-        foreach (var b in new[] { connect, disconnect, run, refresh, diagram, prepareRuntime, startLocal, backup, restore, cancel })
+        foreach (var b in new[] { connect, disconnect, run, refresh, diagram, prepareRuntime, startLocal, kursStart, backup, restore, cancel })
         {
             b.Margin = new Thickness(0,0,6,4); b.Padding = new Thickness(9,5,9,5); actions.Children.Add(b);
         }
@@ -70,6 +82,33 @@ internal sealed class ServerWerkstattFenster : Window
         var title = new TextBlock { Text = "Tabellen der gewählten Datenbank", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,0,0,6) };
         DockPanel.SetDock(title, Dock.Top); side.Children.Add(title); side.Children.Add(tables);
         DockPanel.SetDock(side, Dock.Left); root.Children.Add(side);
+        var kursStack = new StackPanel { Margin = new Thickness(6) };
+        foreach (var item in new UIElement[] { kursText, kursPruefen, kursWeiter, kursHinweis, kursBeispiel, kursHilfe, kursFeedback })
+            kursStack.Children.Add(item);
+        kursPanel.Content = kursStack;
+        DockPanel.SetDock(kursPanel, Dock.Right); root.Children.Add(kursPanel);
+        kursStart.Click += async (_, _) => await StartKursAsync();
+        kursPruefen.Click += async (_, _) => await Work(async ct =>
+        {
+            kursBestanden = false;
+            try
+            {
+                kursBestanden = await MariaDbAufbauKurs.PruefenAsync(connection, kursIndex, ct);
+                kursFeedback.Text = kursBestanden ? "Richtig! Der erwartete Datenbankzustand ist vorhanden." :
+                    "Noch nicht richtig. Vergleiche die erwartete Struktur mit deinem Ergebnis.";
+            }
+            catch (MySqlException ex) when (ex.Number is 1046 or 1049 or 1054 or 1146)
+            {
+                kursFeedback.Text = "Noch nicht richtig: benötigte Datenbank, Tabelle oder Spalte fehlt.";
+            }
+        });
+        kursWeiter.Click += (_, _) =>
+        {
+            if (!kursBestanden || kursIndex >= MariaDbAufbauKurs.Lektionen.Count - 1) return;
+            kursIndex++; ZeigeKurslektion();
+        };
+        kursHinweis.Click += (_, _) => kursHilfe.Text = MariaDbAufbauKurs.Lektionen[kursIndex].Hinweis;
+        kursBeispiel.Click += (_, _) => kursHilfe.Text = MariaDbAufbauKurs.Lektionen[kursIndex].Beispiel;
         var main = new Grid();
         main.RowDefinitions.Add(new RowDefinition { Height = new GridLength(3, GridUnitType.Star) });
         main.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -136,6 +175,39 @@ internal sealed class ServerWerkstattFenster : Window
         UpdateButtons();
     }
 
+    async Task StartKursAsync()
+    {
+        if (busy || connection != null || !MariaDbRuntimeDownload.Prepared) return;
+        if (MessageBox.Show(this, "Der Lernpfad verwendet ausschließlich eine lokale Übungsdatenbank namens " +
+            MariaDbAufbauKurs.Schema + ". Vorhandene Übungsdaten werden nicht gelöscht; du kannst sie erneut prüfen. " +
+            "Starte mit Lektion 1 und führe deine eigenen SQL-Befehle aus. Fortfahren?", "MariaDB-Lernpfad",
+            MessageBoxButton.YesNo, MessageBoxImage.Information, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        await Work(async ct =>
+        {
+            local = await MariaDbLocalSession.StartAsync(MariaDbAufbauKurs.Schema, ct, createSchema: false);
+            connection = local.Connection;
+            host.Text = "127.0.0.1"; port.Text = "3307"; user.Text = "sqllab_local"; password.Clear();
+            schema.Text = MariaDbAufbauKurs.Schema;
+            kursAktiv = true; kursIndex = 0;
+            kursPanel.Visibility = Visibility.Visible;
+            sql.Text = "-- Schreibe deinen SQL-Befehl hier.\n";
+            status.Text = "Lokaler MariaDB-Lernpfad: noch keine Datenbank ausgewählt.";
+            ZeigeKurslektion();
+            await CatalogAsync(ct);
+        });
+    }
+
+    void ZeigeKurslektion()
+    {
+        var lektion = MariaDbAufbauKurs.Lektionen[kursIndex];
+        kursText.Text = $"DATENBANKAUFBAU · {kursIndex + 1}/{MariaDbAufbauKurs.Lektionen.Count}\n\n" +
+            lektion.Titel + "\n\nWAS UND WARUM?\n" + lektion.Theorie +
+            "\n\nDEINE AUFGABE\n" + lektion.Aufgabe + "\n\nERWARTETES ERGEBNIS\n" + lektion.Erwartet;
+        kursBestanden = false; kursHilfe.Text = ""; kursFeedback.Text = "";
+        kursWeiter.Content = "Nächste Lektion";
+        UpdateButtons();
+    }
+
     void SetEditorTheme(bool light)
     {
         string resource = light ? "SQLLab.SqlHell.xshd" : "SQLLab.SqlDunkel.xshd";
@@ -162,7 +234,12 @@ internal sealed class ServerWerkstattFenster : Window
         cancel.IsEnabled = busy;
         prepareRuntime.IsEnabled = !busy && !online;
         startLocal.IsEnabled = !busy && !online && MariaDbRuntimeDownload.Prepared;
-        backup.IsEnabled = restore.IsEnabled = !busy && online && local != null;
+        backup.IsEnabled = restore.IsEnabled = !busy && online && local != null && !kursAktiv;
+        kursStart.IsEnabled = !busy && connection == null && MariaDbRuntimeDownload.Prepared;
+        kursPruefen.IsEnabled = !busy && online && kursAktiv;
+        kursWeiter.IsEnabled = !busy && online && kursAktiv && kursBestanden && kursIndex < MariaDbAufbauKurs.Lektionen.Count - 1;
+        if (kursAktiv && kursBestanden && kursIndex == MariaDbAufbauKurs.Lektionen.Count - 1)
+            kursFeedback.Text = "Richtig! Gitarrenshop-Lernprojekt abgeschlossen. Öffne das ER-Diagramm, um die Beziehungen zu überprüfen.";
         host.IsEnabled = port.IsEnabled = user.IsEnabled = password.IsEnabled = schema.IsEnabled = !busy && !online;
     }
 
@@ -207,6 +284,7 @@ internal sealed class ServerWerkstattFenster : Window
         if (local != null) { var old = local; local = null; connection = null; await old.DisposeAsync(); }
         else if (connection != null) { await connection.DisposeAsync(); connection = null; }
         tables.ItemsSource = null; results.Items.Clear();
+        kursAktiv = false; kursBestanden = false; kursPanel.Visibility = Visibility.Collapsed;
     }
 
     async Task ExecuteConfirmed()
@@ -218,6 +296,7 @@ internal sealed class ServerWerkstattFenster : Window
         if (MessageBox.Show(this, "Dieses SQL wird auf dem verbundenen Server ausgeführt und kann Daten verändern oder löschen. Fortfahren?",
             "Server-SQL bestätigen", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
         await Work(async ct => {
+            if (kursAktiv) { kursBestanden = false; kursFeedback.Text = ""; }
             results.Items.Clear();
             using var command = connection.CreateCommand();
             command.CommandText = text; command.CommandTimeout = 30;
