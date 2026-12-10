@@ -1760,9 +1760,9 @@ Transitive Microsoft.Extensions.Logging.Abstractions und Microsoft.Extensions.De
 ==============================================================================
 8. Optionale MariaDB-Runtime – nicht Bestandteil des SQLLab-Installationspakets
 ==============================================================================
-MariaDB Community Server 11.4.14: GNU General Public License, Version 2 only.
+MariaDB Community Server 11.4.24: GNU General Public License, Version 2 only.
 Upstream: https://mariadb.org/download/
-Quellcode: https://github.com/MariaDB/server/tree/mariadb-11.4.14
+Quellcode: https://github.com/MariaDB/server/tree/mariadb-11.4.24
 Lizenz: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 SQLLab lädt auf ausdrückliche Anforderung des Nutzers die unveränderte Windows-ZIP-Datei direkt vom offiziellen Download-Dienst bzw. dessen HTTPS-Spiegel. Das Archiv enthält die eigenen Lizenz- und Urheberrechtshinweise; diese werden vollständig erhalten. Keine MariaDB-Binärdateien in SQLLab, DEV Suite oder deren Release-Archiven hosten bzw. weitergeben. Bei späterer eigener Weiterverteilung ist vor Veröffentlichung der vollständige korrespondierende Quellcode nach GPLv2 § 3 einschließlich erforderlicher Build-Skripte und weiterer Lizenzpflichten bereitzustellen. SQLLab bleibt eine unabhängige MIT-Anwendung, die über das normale Datenbankprotokoll kommuniziert.
 MariaDB ist die Marke ihrer jeweiligen Inhaber; keine Zugehörigkeit, Zertifizierung oder Partnerschaft wird behauptet.
