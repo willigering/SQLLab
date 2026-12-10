@@ -92,6 +92,27 @@ await using (var restored = await MariaDbLocalSession.StartAsync("photoladenrest
     if (Convert.ToInt32(await Execute(restored.Connection, "SELECT COUNT(*) FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA=DATABASE() AND REFERENCED_TABLE_NAME IS NOT NULL;")) != 3)
         throw new Exception("Restored foreign keys missing.");
 }
+await using (var kurs = await MariaDbLocalSession.StartAsync(MariaDbAufbauKurs.Schema, ct, createSchema: false))
+{
+    var c = kurs.Connection;
+    if (await MariaDbAufbauKurs.PruefenAsync(c, 0, ct))
+        throw new Exception("Course schema was created before the first lesson.");
+    await Denied(c, "CREATE DATABASE forbidden");
+    await Denied(c, "SELECT * FROM mysql.global_priv");
+    for (int i = 0; i < MariaDbAufbauKurs.Lektionen.Count; i++)
+    {
+        bool alreadySolved = false;
+        try { alreadySolved = await MariaDbAufbauKurs.PruefenAsync(c, i, ct); }
+        catch (MySqlException e) when (e.Number is 1046 or 1049 or 1054 or 1146) { }
+        if (alreadySolved) throw new Exception("Unexpected solved lesson before executing SQL: " + i);
+        await Execute(c, MariaDbAufbauKurs.Lektionen[i].Beispiel);
+        if (!await MariaDbAufbauKurs.PruefenAsync(c, i, ct))
+            throw new Exception("Course check failed: " + MariaDbAufbauKurs.Lektionen[i].Titel);
+    }
+    var catalog = await MariaDbCatalog.ReadAsync(c, ct);
+    if (catalog.Count != 4 || SqlWerkbank.Beziehungen(catalog).Count != 3)
+        throw new Exception("Course ER diagram incomplete.");
+}
 File.Delete(backup);
 Console.WriteLine("MariaDB real download, loopback, privilege restrictions, four tables, three foreign keys, persistence, SQL backup/restore and shutdown passed.");
 

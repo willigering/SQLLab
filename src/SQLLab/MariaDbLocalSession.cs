@@ -172,7 +172,7 @@ internal sealed class MariaDbLocalSession : IAsyncDisposable
             throw new IOException("Die gestartete Serverinstanz konnte nicht eindeutig verifiziert werden.");
     }
 
-    internal static async Task<MariaDbLocalSession> StartAsync(string schema, CancellationToken ct)
+    internal static async Task<MariaDbLocalSession> StartAsync(string schema, CancellationToken ct, bool createSchema = true)
     {
         if (!MariaDbRuntimeDownload.Prepared) throw new IOException("Zuerst die geprüfte MariaDB-Runtime herunterladen.");
         // GRANT treats _ and % as patterns. Only literal ASCII alphanumeric schema names are allowed in this preview.
@@ -214,7 +214,7 @@ internal sealed class MariaDbLocalSession : IAsyncDisposable
                 catch (MySqlException e) when (e.Number == 1045) { }
             }
             string worker = RandomPassword();
-            await session.ExecuteAdmin("CREATE DATABASE IF NOT EXISTS \x60" + schema + "\x60", ct);
+            if (createSchema) await session.ExecuteAdmin("CREATE DATABASE IF NOT EXISTS \x60" + schema + "\x60", ct);
             foreach (string host in new[] { "localhost", "127.0.0.1" })
             {
                 string account = "'sqllab_local'@'" + host + "'";
@@ -225,7 +225,7 @@ internal sealed class MariaDbLocalSession : IAsyncDisposable
             }
             session.workerSecret = worker;
             session.assignedSchema = schema;
-            session.Connection = NewConnection("sqllab_local", worker, schema);
+            session.Connection = NewConnection("sqllab_local", worker, createSchema ? schema : "");
             await session.Connection.OpenAsync(ct);
             return session;
         }

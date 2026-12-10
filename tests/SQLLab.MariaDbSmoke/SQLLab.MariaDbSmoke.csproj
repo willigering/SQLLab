@@ -11,6 +11,7 @@
     <Compile Include="../../src/SQLLab/MariaDbRuntimeDownload.cs" Link="MariaDbRuntimeDownload.cs" />
     <Compile Include="../../src/SQLLab/MariaDbLocalSession.cs" Link="MariaDbLocalSession.cs" />
     <Compile Include="../../src/SQLLab/MariaDbCatalog.cs" Link="MariaDbCatalog.cs" />
+    <Compile Include="../../src/SQLLab/MariaDbAufbauKurs.cs" Link="MariaDbAufbauKurs.cs" />
     <ProjectReference Include="../../src/SQLLab.Engine/SQLLab.Engine.csproj" />
   </ItemGroup>
 </Project>

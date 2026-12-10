@@ -1,3 +1,10 @@
+SQLLab 1.4.0
+
+- Neuer geführter MariaDB-Lernpfad „Datenbankaufbau“ in der lokalen Serverwerkstatt (Vorschau).
+- Neun aufeinander aufbauende Lektionen am Gitarrenshop: CREATE DATABASE, USE, Datentypen, CREATE TABLE, Primär- und Fremdschlüssel, ALTER TABLE, INSERT und verbundene Bestellungen.
+- Theorie, Aufgaben, erwartete Datenbankstruktur, Hinweise und Lösungen; automatische Prüfung des tatsächlichen MariaDB-Zustands.
+- Dediziertes lokales Übungsschema; bestehende Übungsdaten bleiben erhalten. SQLite-Lernpfad und bisherige Lernstände bleiben unverändert. Der MariaDB-Kursfortschritt wird noch nicht synchronisiert.
+
 SQLLab 1.3.0
 
 - Zusätzliche MariaDB-/MySQL-Serverwerkstatt als optionale Vorschau für Übungsdaten neben dem bisherigen SQLite-Lernpfad.
