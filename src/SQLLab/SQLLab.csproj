@@ -10,7 +10,7 @@
     <RootNamespace>SQLLab</RootNamespace>
     <AssemblyName>SQLLab</AssemblyName>
     <ApplicationIcon>Ressourcen\app.ico</ApplicationIcon>
-    <Version>1.4.2</Version>
+    <Version>1.4.3</Version>
     <Product>SQLLab – Der interaktive SQL-Trainer</Product>
     <Title>SQLLab</Title>
     <Authors>Willi Gering</Authors>
