@@ -1,3 +1,7 @@
+SQLLab 1.4.2
+
+- Das versteckte Extra reagiert jetzt nach einem Klick auf jede Stelle der Konsole.
+
 SQLLab 1.4.1
 
 - Neues verstecktes Extra: ein Code-Chat, der Code und Konsole auswertet.
