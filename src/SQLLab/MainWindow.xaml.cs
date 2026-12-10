@@ -69,6 +69,7 @@ public partial class MainWindow : Window
         lektionen = kurs.Lektionen;
 
         EditorEinrichten();
+        ChiquitaEinrichten();
         DatenbankenEinrichten();
 
         ausgabeTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(60) };
