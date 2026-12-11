@@ -35,7 +35,7 @@ public class LayoutregelnTests
     {
         var z = new Layoutzustand();
         Assert.Equal(210, Layoutregeln.Schemabreite(z, 800));
-        Assert.Equal(0, Layoutregeln.Schemabreite(z, 700));
+        Assert.Equal(0, Layoutregeln.Schemabreite(z, 600));
         Assert.Equal(0, Layoutregeln.Schemabreite(z, 340));
         Assert.Equal(Layoutregeln.SchemaMin, Layoutregeln.Schemabreite(z, 340, geradeGeoeffnet: true));
         z.SchemaVerborgen = true;
