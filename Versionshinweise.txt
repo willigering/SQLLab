@@ -1,3 +1,7 @@
+SQLLab <Version>1.4.4</Version>
+
+- Die Beispiele sind aus den Aufgaben entfernt.
+
 SQLLab 1.4.3
 
 - Das versteckte Extra reagiert jetzt im ganzen Programmfenster, auch im Editor.
