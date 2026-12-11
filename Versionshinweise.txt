@@ -1,4 +1,11 @@
-SQLLab <Version>1.4.4</Version>
+SQLLab <Version>1.4.5</Version>
+
+- Neue Aufteilung: Das Menü ist standardmäßig eine schmale Symbolleiste, der Arbeitsbereich mit Editor und Ausgabe wird breiter.
+- Die Lektionsliste ist ausgeblendet und öffnet sich über „Lektionen“ in der Aufgabe, nach der Auswahl schließt sie wieder.
+- Die Aufgabenspalte ist schmaler, die Ausführen-Leiste kompakter. Ältere gespeicherte Aufteilungen werden einmal auf die neue Standardaufteilung gesetzt.
+- Die Tabellenübersicht klappt weg, wenn der Editor sonst zu schmal würde.
+
+SQLLab 1.4.4
 
 - Die Beispiele sind aus den Aufgaben entfernt.
 
