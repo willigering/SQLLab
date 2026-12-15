@@ -72,6 +72,8 @@ public sealed class Fortschritt
     public int Ausfuehrungen { get; set; }
     public int ErfolgreicheLaeufe { get; set; }
     public int SpielwieseLaeufe { get; set; }
+    /// <summary>Datenbank des Code-Editors (Spielwiese): eine Übungsdatenbank, "nordwind" oder "" für leer.</summary>
+    public string SpielwieseDatenbank { get; set; } = "schule";
     public bool FehlerBehoben { get; set; }
     public bool EndlosschleifeGestoppt { get; set; }
     public bool AllesFreigeschaltet { get; set; }
@@ -257,6 +259,9 @@ public sealed class Fortschritt
         Ausfuehrungen = Math.Max(0, Ausfuehrungen);
         ErfolgreicheLaeufe = Math.Max(0, ErfolgreicheLaeufe);
         SpielwieseLaeufe = Math.Max(0, SpielwieseLaeufe);
+        SpielwieseDatenbank = SpielwieseDatenbank != null && (SpielwieseDatenbank == "" || SQLLab.Engine.BeispielDatenbanken.Hat(SpielwieseDatenbank))
+            ? SpielwieseDatenbank.Trim().ToLowerInvariant()
+            : "schule";
     }
 
     static HashSet<string> Ohne(HashSet<string> menge) =>

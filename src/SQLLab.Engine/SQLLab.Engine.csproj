@@ -18,6 +18,7 @@
     <EmbeddedResource Include="Daten\klinik.sql" LogicalName="SQLLab.Daten.klinik.sql" />
     <EmbeddedResource Include="Daten\personal.sql" LogicalName="SQLLab.Daten.personal.sql" />
     <EmbeddedResource Include="Daten\lager.sql" LogicalName="SQLLab.Daten.lager.sql" />
+    <EmbeddedResource Include="Daten\nordwind.sql" LogicalName="SQLLab.Daten.nordwind.sql" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />

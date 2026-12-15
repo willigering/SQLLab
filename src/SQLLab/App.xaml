@@ -232,6 +232,37 @@
             </Setter>
         </Style>
 
+        <!-- Umschalter mit zwei Teilen (Datenbank: Übungsdatenbank | Nordwind) -->
+        <Style x:Key="DatenbankSegment" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{StaticResource TextMittel}" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Margin" Value="0,0,6,6" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Rahmen" Background="{StaticResource Eingabeflaeche}" Padding="9,5" BorderThickness="1" BorderBrush="{StaticResource Rand}">
+                            <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Rahmen" Property="BorderBrush" Value="{StaticResource RandHell}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Rahmen" Property="Background" Value="{StaticResource AkzentHintergrund}" />
+                                <Setter TargetName="Rahmen" Property="BorderBrush" Value="{StaticResource Akzent}" />
+                                <Setter Property="Foreground" Value="{StaticResource TextHell}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5" />
+                                <Setter Property="Cursor" Value="Arrow" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- Quiz-Antwort -->
         <Style x:Key="AntwortKnopf" TargetType="RadioButton">
             <Setter Property="Foreground" Value="{StaticResource TextHell}" />

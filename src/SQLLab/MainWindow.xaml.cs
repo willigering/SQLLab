@@ -206,6 +206,8 @@ public partial class MainWindow : Window
 
     // ===================================================== Editor
 
+    SqlSemantikFarben sqlFarben;
+
     void EditorEinrichten()
     {
         try
@@ -220,6 +222,7 @@ public partial class MainWindow : Window
         }
 
         _ = new Klammerfarben(Editor);
+        sqlFarben = new SqlSemantikFarben(Editor);
         KiMark = new KiMarkierung(Editor);
         Editor.Options.ConvertTabsToSpaces = true;
         Editor.Options.IndentationSize = 4;

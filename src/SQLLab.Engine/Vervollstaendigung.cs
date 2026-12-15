@@ -18,7 +18,7 @@ public sealed class Vorschlag
         Liste = liste;
         Anzeige = name;
         FilterText = name;
-        Einfuegen = name;
+        Einfuegen = eigen && jediTyp is "class" or "property" && BrauchtAnfuehrung(name) ? "\"" + name + "\"" : name;   // z. B. "Order Details"
         Eigen = eigen;
         Art = jediTyp switch
         {
@@ -43,6 +43,10 @@ public sealed class Vorschlag
         Art = VorschlagArt.Codeausschnitt;
         Einfuegen = ausschnitt.Kuerzel;
     }
+
+    /// <summary>Namen mit Leerzeichen oder Sonderzeichen müssen in SQL in Anführungszeichen stehen.</summary>
+    static bool BrauchtAnfuehrung(string name) =>
+        name.Length > 0 && (char.IsDigit(name[0]) || name.Any(c => !(char.IsLetterOrDigit(c) || c == '_')));
 
     /// <summary>Gesetzt, wenn dieser Vorschlag ein Codeausschnitt ist.</summary>
     public Codeausschnitt? Ausschnitt { get; }

@@ -20,6 +20,7 @@ under its own license. The complete license texts are reproduced in this file.
 - SQLitePCLRaw.core 2.1.13 – Apache License 2.0
 - SQLite (eingebettet über SQLitePCLRaw) – gemeinfrei
 - JetBrains Mono NL 2.304 (JetBrains Mono) – SIL Open Font License 1.1
+- Beispieldatenbank „Nordwind“ (abgeleitet von Microsofts Northwind, SQLite-Fassung von JP White) – MIT (siehe Abschnitt 10)
 
 ==============================================================================
 1. AvalonEdit
@@ -1773,3 +1774,61 @@ Farbvorbilder (Upstream):
 https://github.com/dbeaver/dbeaver/blob/devel/plugins/org.jkiss.dbeaver.ui.editors.sql/css/e4-dark-sql-editor.css
 https://github.com/dbeaver/dbeaver/blob/devel/plugins/org.jkiss.dbeaver.ui.editors.sql/plugin.xml
 Upstream: DBeaver contributors / DBeaver Corp. SQLLab verwendet daraus Farbwerte und setzt diese in eigenen AvalonEdit-XSHD-Regeln um; keine DBeaver-Binärdateien oder Markenlogos werden mitgeliefert. Vorsorglich gilt für die übernommenen Farbdefinitionen die Apache License 2.0 (vollständiger Text in Anhang A). DBeaver ist die Marke ihrer jeweiligen Inhaber; keine Zugehörigkeit oder Partnerschaft wird behauptet.
+
+==============================================================================
+10. Beispieldatenbank „Nordwind“ (abgeleitet von Northwind) – MIT
+==============================================================================
+Die Datei Daten/nordwind.sql (Beispieldatenbank „Nordwind“ im Code-Editor) ist eine Ableitung der Beispieldatenbank „Northwind“. Sie beruht auf der SQLite-Fassung von JP White, die ihrerseits Microsofts Northwind-Beispieldatenbank umsetzt. Beide Quellen stehen unter der MIT-Lizenz; die Daten sind erfundene Beispieldaten. Die deutschen Namen folgen dem Vorbild der deutschen Access-Ausgabe „Nordwind“; übernommen wurde nur die Idee der Benennung, keine Dateien.
+Quelle (SQLite-Fassung): https://github.com/jpwhite3/northwind-SQLite3 (src/create.sql, Commit 4f56e7f)
+Quelle (Original):       https://github.com/microsoft/sql-server-samples (samples/databases/northwind-pubs, license.txt)
+Änderungen durch SQLLab (Übersetzung und Ableitung): Tabellen und Spalten auf Deutsch benannt (z. B. Products → Artikel, Order Details → Bestelldetails, UnitPrice → Einzelpreis) und ohne Leerzeichen und Umlaute; Kategorienamen und -beschreibungen auf Deutsch; ohne die Bildspalten (Photo, Picture, PhotoPath), ohne die zwei leeren Demo-Tabellen und ohne die zwei Zusatz-Kunden der SQLite-Fassung; Datumswerte als JJJJ-MM-TT; Auslaufartikel als 0/1. Firmen-, Produkt- und Personennamen und Länder bleiben wie im Original. Der Umfang entspricht dem Original (91 Kunden, 830 Bestellungen, 2155 Bestelldetails, 77 Artikel). Das Umwandlungsskript liegt unter werkzeuge/nordwind/erzeuge.py.
+
+10a. Microsoft SQL Server Sample Code (Northwind)
+
+Copyright (c) Microsoft Corporation
+All rights reserved.
+
+MIT License.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+10b. northwind-SQLite3
+
+The MIT License (MIT)
+
+Copyright (c) 2016 JP White
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+

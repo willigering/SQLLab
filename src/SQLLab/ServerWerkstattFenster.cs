@@ -210,9 +210,8 @@ internal sealed class ServerWerkstattFenster : Window
 
     void SetEditorTheme(bool light)
     {
-        string resource = light ? "SQLLab.SqlHell.xshd" : "SQLLab.SqlDunkel.xshd";
-        using var stream = typeof(MainWindow).Assembly.GetManifestResourceStream(resource);
-        using var reader = XmlReader.Create(stream);
+        // MariaDB: "…" ist eine Zeichenkette, in SQLite ein Name – die Farben kommen aus SqlSyntax.
+        using var reader = XmlReader.Create(new StringReader(SqlSyntax.Xshd(light, sqlite: false)));
         sql.SyntaxHighlighting = HighlightingLoader.Load(reader, HighlightingManager.Instance);
         sql.Background = light ? Brushes.White : Brushes.Black;
         sql.Foreground = light ? Brushes.Black : new SolidColorBrush(Color.FromRgb(158,158,158));

@@ -364,23 +364,8 @@ public static class Ui
         };
     }
 
-    static readonly HashSet<string> Schluessel = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "select", "from", "where", "and", "or", "not", "in", "is", "null", "like", "between",
-        "order", "by", "asc", "desc", "group", "having", "limit", "offset", "as", "on", "join",
-        "inner", "left", "outer", "cross", "union", "all", "distinct",
-        "insert", "into", "values", "update", "set", "delete", "create", "table", "alter", "drop",
-        "primary", "key", "foreign", "references", "unique", "check", "constraint", "default",
-        "with", "over", "partition", "case", "when", "then", "else", "end", "exists", "cast",
-    };
-    static readonly HashSet<string> Typen = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "count", "sum", "avg", "min", "max", "round", "length", "substr", "upper", "lower",
-        "coalesce", "ifnull", "printf", "row_number", "rank", "dense_rank", "integer", "text", "real",
-    };
-
     static readonly Regex Token = new(
-        @"(?<k>--[^\n]*|/\*[\s\S]*?\*/)|(?<s>(?:'(?:''|[^'])*'|""(?:""""|[^""])*""))|(?<n>\b\d+(?:\.\d+)?\b)|(?<w>[A-Za-z_][A-Za-z0-9_]*)",
+        @"(?<k>--[^\n]*|/\*[\s\S]*?\*/)|(?<s>'(?:''|[^'])*')|(?<q>""(?:""""|[^""])*"")|(?<n>\b\d+(?:\.\d+)?\b)|(?<w>[A-Za-z_][A-Za-z0-9_]*)",
         RegexOptions.Compiled);
 
     public static void Hervorheben(InlineCollection inlines, string code)
@@ -391,24 +376,33 @@ public static class Ui
             if (m.Index > pos) Hinzu(inlines, code[pos..m.Index], null);
             string t = m.Value;
             string farbe = null;
-            if (m.Groups["k"].Success) farbe = "#7D8696";
-            else if (m.Groups["s"].Success) farbe = "#E7C98A";
-            else if (m.Groups["n"].Success) farbe = "#A8D4F2";
-            else if (Typen.Contains(t)) farbe = "#8FC4F2";
-            else if (Schluessel.Contains(t)) farbe = "#3AA0FF";
+            bool fett = false;
+            var d = SqlSyntax.Dunkel;   // dieselben DBeaver-Farben wie im Editor
+            if (m.Groups["k"].Success) farbe = d.Kommentar;
+            else if (m.Groups["s"].Success) farbe = d.Text;
+            else if (m.Groups["q"].Success) farbe = null;
+            else if (m.Groups["n"].Success) farbe = d.Zahl;
             else
             {
                 int nach = m.Index + m.Length;
                 while (nach < code.Length && code[nach] == ' ') nach++;
-                if (nach < code.Length && code[nach] == '(') farbe = "#F3E9A0";
+                bool klammer = nach < code.Length && code[nach] == '(';
+                if (SqlSyntax.IstFunktion(t) && klammer) farbe = d.Funktion;
+                else if (SqlSyntax.IstSchluesselwort(t))
+                {
+                    bool konstante = SqlSyntax.KonstantenFunktionen.Contains(t, StringComparer.OrdinalIgnoreCase);
+                    farbe = konstante ? d.Funktion : d.Schluesselwort;
+                    fett = !konstante;
+                }
+                else if (SqlSyntax.IstDatentyp(t)) farbe = d.Datentyp;
             }
-            Hinzu(inlines, t, farbe);
+            Hinzu(inlines, t, farbe, fett);
             pos = m.Index + m.Length;
         }
         if (pos < code.Length) Hinzu(inlines, code[pos..], null);
     }
 
-    static void Hinzu(InlineCollection inlines, string text, string farbe)
+    static void Hinzu(InlineCollection inlines, string text, string farbe, bool fett = false)
     {
         var teile = text.Split('\n');
         for (int i = 0; i < teile.Length; i++)
@@ -417,6 +411,7 @@ public static class Ui
             if (teile[i].Length == 0) continue;
             var r = new Run(teile[i]);
             if (farbe != null) r.Foreground = Farbe(farbe);
+            if (fett) r.FontWeight = FontWeights.Bold;
             inlines.Add(r);
         }
     }

@@ -11,7 +11,7 @@ public partial class MainWindow
 {
     const string SpielwieseStart = """
 -- Spielwiese: Hier kannst du alles ausprobieren.
--- F5 = Ausführen. Oben rechts wählst du die Beispieldatenbank.
+-- F5 = Ausführen. Links wählst du die Datenbank: die Übungsdatenbank oder Nordwind (ein Feinkosthandel mit Kunden, Bestellungen und Artikeln).
 
 SELECT vorname, nachname
 FROM schueler

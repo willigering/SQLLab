@@ -1,10 +1,11 @@
 <?xml version="1.0"?>
-<!-- SQLLab: DBeaver-Dunkelpalette (Upstream e4-dark-sql-editor.css); lexikalische Hervorhebung. -->
+<!-- SQLLab: DBeaver-Dunkelpalette (Upstream e4-dark-sql-editor.css); erzeugt aus SqlSyntax.cs. -->
 <SyntaxDefinition name="SQL" extensions=".sql" xmlns="http://icsharpcode.net/sharpdevelop/syntaxdefinition/2008">
-  <Color name="Kommentar" foreground="#669768" fontStyle="italic" />
+  <Color name="Kommentar" foreground="#669768" />
   <Color name="Text" foreground="#CAC580" />
+  <Color name="Bezeichner" foreground="#9E9E9E" />
   <Color name="Zahl" foreground="#C0C0C0" />
-  <Color name="Schluesselwort" foreground="#739ECA" />
+  <Color name="Schluesselwort" foreground="#739ECA" fontWeight="bold" />
   <Color name="Funktion" foreground="#C1AA6C" />
   <Color name="Datentyp" foreground="#C1AA6C" />
   <Color name="Trenner" foreground="#EECC64" />
@@ -13,64 +14,23 @@
   <RuleSet ignoreCase="true">
     <Span color="Kommentar" begin="--" />
     <Span color="Kommentar" multiline="true" begin="/\*" end="\*/" />
-
-    <Span color="Text" multiline="true">
-      <Begin>'</Begin>
-      <End>'</End>
-      <RuleSet>
-        <Rule>''</Rule>
-      </RuleSet>
-    </Span>
-    <Span color="Text">
-      <Begin>"</Begin>
-      <End>"</End>
-      <RuleSet>
-        <Rule>""</Rule>
-      </RuleSet>
-    </Span>
-
+    <Span color="Text" multiline="true"><Begin>'</Begin><End>'</End><RuleSet><Rule>''</Rule></RuleSet></Span>
+    <Span color="Bezeichner"><Begin>"</Begin><End>"</End><RuleSet><Rule>""</Rule></RuleSet></Span>
+    <Span color="Bezeichner"><Begin>\[</Begin><End>\]</End></Span>
+    <Span color="Bezeichner"><Begin>`</Begin><End>`</End></Span>
+    <!-- Funktionen nur mit Klammer dahinter: replace(…) ist eine Funktion, REPLACE INTO ein Schlüsselwort -->
+    <Rule color="Funktion">\b(?:abs|changes|char|coalesce|concat|concat_ws|format|glob|hex|ifnull|iif|instr|last_insert_rowid|length|like|likelihood|likely|lower|ltrim|max|min|nullif|octet_length|printf|quote|random|randomblob|replace|round|rtrim|sign|soundex|sqlite_version|substr|substring|total_changes|trim|typeof|unhex|unicode|unlikely|upper|zeroblob|avg|count|group_concat|string_agg|sum|total|date|time|datetime|julianday|unixepoch|strftime|timediff|row_number|rank|dense_rank|percent_rank|cume_dist|ntile|lag|lead|first_value|last_value|nth_value|acos|acosh|asin|asinh|atan|atan2|atanh|ceil|ceiling|cos|cosh|degrees|exp|floor|ln|log|log10|log2|mod|pi|pow|power|radians|sin|sinh|sqrt|tan|tanh|trunc|json|json_array|json_array_length|json_extract|json_insert|json_object|json_patch|json_remove|json_replace|json_set|json_type|json_valid|json_quote|json_group_array|json_group_object|json_each|json_tree|now|curdate|curtime|date_format|datediff|date_add|date_sub|timestampdiff|left|right|if|lcase|ucase|char_length)\b(?=\s*\()</Rule>
     <Keywords color="Schluesselwort">
-      <Word>select</Word><Word>from</Word><Word>where</Word><Word>and</Word><Word>or</Word><Word>not</Word>
-      <Word>in</Word><Word>is</Word><Word>null</Word><Word>like</Word><Word>between</Word>
-      <Word>order</Word><Word>by</Word><Word>asc</Word><Word>desc</Word><Word>group</Word><Word>having</Word>
-      <Word>limit</Word><Word>offset</Word><Word>as</Word><Word>on</Word><Word>join</Word>
-      <Word>inner</Word><Word>left</Word><Word>outer</Word><Word>cross</Word>
-      <Word>union</Word><Word>all</Word><Word>distinct</Word>
-      <Word>insert</Word><Word>into</Word><Word>values</Word><Word>update</Word><Word>set</Word><Word>delete</Word>
-      <Word>create</Word><Word>table</Word><Word>alter</Word><Word>drop</Word><Word>add</Word><Word>column</Word>
-      <Word>primary</Word><Word>key</Word><Word>foreign</Word><Word>references</Word>
-      <Word>unique</Word><Word>check</Word><Word>constraint</Word><Word>default</Word>
-      <Word>with</Word><Word>over</Word><Word>partition</Word>
-      <Word>case</Word><Word>when</Word><Word>then</Word><Word>else</Word><Word>end</Word>
-      <Word>exists</Word><Word>cast</Word><Word>pragma</Word><Word>index</Word><Word>view</Word>
+      <Word>abort</Word><Word>action</Word><Word>add</Word><Word>after</Word><Word>all</Word><Word>alter</Word><Word>always</Word><Word>analyze</Word><Word>and</Word><Word>as</Word><Word>asc</Word><Word>attach</Word><Word>autoincrement</Word><Word>before</Word><Word>begin</Word><Word>between</Word><Word>by</Word><Word>cascade</Word><Word>case</Word><Word>cast</Word><Word>check</Word><Word>collate</Word><Word>column</Word><Word>commit</Word><Word>conflict</Word><Word>constraint</Word><Word>create</Word><Word>cross</Word><Word>current</Word><Word>deferrable</Word><Word>deferred</Word><Word>default</Word><Word>delete</Word><Word>desc</Word><Word>detach</Word><Word>distinct</Word><Word>do</Word><Word>drop</Word><Word>each</Word><Word>else</Word><Word>end</Word><Word>escape</Word><Word>except</Word><Word>exclude</Word><Word>exclusive</Word><Word>exists</Word><Word>explain</Word><Word>fail</Word><Word>filter</Word><Word>first</Word><Word>following</Word><Word>for</Word><Word>foreign</Word><Word>from</Word><Word>full</Word><Word>generated</Word><Word>glob</Word><Word>group</Word><Word>groups</Word><Word>having</Word><Word>if</Word><Word>ignore</Word><Word>immediate</Word><Word>in</Word><Word>index</Word><Word>indexed</Word><Word>initially</Word><Word>inner</Word><Word>insert</Word><Word>instead</Word><Word>intersect</Word><Word>into</Word><Word>is</Word><Word>isnull</Word><Word>join</Word><Word>key</Word><Word>last</Word><Word>left</Word><Word>like</Word><Word>limit</Word><Word>match</Word><Word>materialized</Word><Word>natural</Word><Word>no</Word><Word>not</Word><Word>nothing</Word><Word>notnull</Word><Word>null</Word><Word>nulls</Word><Word>of</Word><Word>offset</Word><Word>on</Word><Word>or</Word><Word>order</Word><Word>others</Word><Word>outer</Word><Word>over</Word><Word>partition</Word><Word>plan</Word><Word>pragma</Word><Word>preceding</Word><Word>primary</Word><Word>query</Word><Word>raise</Word><Word>range</Word><Word>recursive</Word><Word>references</Word><Word>regexp</Word><Word>reindex</Word><Word>release</Word><Word>rename</Word><Word>replace</Word><Word>restrict</Word><Word>returning</Word><Word>right</Word><Word>rollback</Word><Word>row</Word><Word>rows</Word><Word>savepoint</Word><Word>select</Word><Word>set</Word><Word>table</Word><Word>temp</Word><Word>temporary</Word><Word>then</Word><Word>ties</Word><Word>to</Word><Word>transaction</Word><Word>trigger</Word><Word>unbounded</Word><Word>union</Word><Word>unique</Word><Word>update</Word><Word>using</Word><Word>vacuum</Word><Word>values</Word><Word>view</Word><Word>virtual</Word><Word>when</Word><Word>where</Word><Word>window</Word><Word>with</Word><Word>without</Word><Word>strict</Word><Word>true</Word><Word>false</Word><Word>rowid</Word><Word>database</Word><Word>databases</Word><Word>schema</Word><Word>use</Word><Word>show</Word><Word>describe</Word><Word>auto_increment</Word><Word>unsigned</Word><Word>zerofill</Word><Word>modify</Word><Word>change</Word><Word>truncate</Word><Word>engine</Word><Word>grant</Word><Word>revoke</Word><Word>tables</Word><Word>columns</Word><Word>status</Word><Word>variables</Word><Word>processlist</Word><Word>kill</Word><Word>lock</Word><Word>unlock</Word><Word>charset</Word><Word>character_set</Word><Word>names</Word><Word>duplicate</Word><Word>straight_join</Word><Word>div</Word><Word>mod</Word><Word>xor</Word><Word>sql_no_cache</Word><Word>distinctrow</Word><Word>high_priority</Word><Word>low_priority</Word><Word>delayed</Word>
     </Keywords>
     <Keywords color="Funktion">
-      <Word>count</Word><Word>sum</Word><Word>avg</Word><Word>min</Word><Word>max</Word><Word>round</Word>
-      <Word>length</Word><Word>substr</Word><Word>upper</Word><Word>lower</Word><Word>trim</Word>
-      <Word>coalesce</Word><Word>nullif</Word><Word>ifnull</Word><Word>printf</Word>
-      <Word>row_number</Word><Word>rank</Word><Word>dense_rank</Word><Word>lag</Word><Word>lead</Word>
-      
+      <Word>current_date</Word><Word>current_time</Word><Word>current_timestamp</Word>
     </Keywords>
-
     <Keywords color="Datentyp">
-      <Word>int</Word><Word>integer</Word><Word>tinyint</Word><Word>smallint</Word><Word>mediumint</Word><Word>bigint</Word>
-      <Word>varchar</Word><Word>char</Word><Word>text</Word><Word>tinytext</Word><Word>mediumtext</Word><Word>longtext</Word>
-      <Word>decimal</Word><Word>numeric</Word><Word>double</Word><Word>float</Word><Word>real</Word>
-      <Word>date</Word><Word>datetime</Word><Word>timestamp</Word><Word>time</Word><Word>year</Word>
-      <Word>bool</Word><Word>boolean</Word><Word>bit</Word><Word>binary</Word><Word>varbinary</Word>
-      <Word>blob</Word><Word>longblob</Word><Word>json</Word><Word>enum</Word><Word>serial</Word>
-    </Keywords>
-    <Keywords color="Schluesselwort">
-      <Word>database</Word><Word>databases</Word><Word>schema</Word><Word>use</Word><Word>show</Word>
-      <Word>describe</Word><Word>explain</Word><Word>auto_increment</Word><Word>autoincrement</Word>
-      <Word>unsigned</Word><Word>zerofill</Word><Word>if</Word><Word>rename</Word><Word>to</Word>
-      <Word>modify</Word><Word>change</Word><Word>truncate</Word><Word>engine</Word><Word>cascade</Word>
-      <Word>restrict</Word><Word>begin</Word><Word>commit</Word><Word>rollback</Word><Word>transaction</Word>
-      <Word>savepoint</Word><Word>release</Word><Word>grant</Word><Word>revoke</Word><Word>right</Word>
-      <Word>full</Word><Word>recursive</Word><Word>replace</Word><Word>collate</Word>
+      <Word>int</Word><Word>integer</Word><Word>tinyint</Word><Word>smallint</Word><Word>mediumint</Word><Word>bigint</Word><Word>int2</Word><Word>int8</Word><Word>unsigned</Word><Word>varchar</Word><Word>char</Word><Word>character</Word><Word>nchar</Word><Word>nvarchar</Word><Word>varying</Word><Word>native</Word><Word>text</Word><Word>tinytext</Word><Word>mediumtext</Word><Word>longtext</Word><Word>clob</Word><Word>blob</Word><Word>tinyblob</Word><Word>mediumblob</Word><Word>longblob</Word><Word>real</Word><Word>double</Word><Word>precision</Word><Word>float</Word><Word>numeric</Word><Word>decimal</Word><Word>dec</Word><Word>number</Word><Word>boolean</Word><Word>bool</Word><Word>bit</Word><Word>date</Word><Word>datetime</Word><Word>timestamp</Word><Word>time</Word><Word>year</Word><Word>binary</Word><Word>varbinary</Word><Word>json</Word><Word>enum</Word><Word>serial</Word><Word>uuid</Word>
     </Keywords>
     <Rule color="Trenner">;</Rule>
-    <Rule color="Variable">@@?[a-zA-Z_][a-zA-Z_0-9.]*</Rule>
-    <Rule color="Zahl">\b\d+(\.\d+)?\b</Rule>
+    <Rule color="Variable">@@?[a-zA-Z_][a-zA-Z_0-9.]*|[:$][A-Za-z_][A-Za-z_0-9]*|\?\d*</Rule>
+    <Rule color="Zahl">\b0[xX][0-9A-Fa-f]+\b|\b\d+(\.\d+)?([eE][+-]?\d+)?\b|(?&lt;![\w.])\.\d+\b</Rule>
   </RuleSet>
 </SyntaxDefinition>

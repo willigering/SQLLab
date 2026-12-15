@@ -250,7 +250,15 @@
                         </Grid.ColumnDefinitions>
                         <Border x:Name="SchemaFlaeche" Background="{StaticResource CodeHintergrund}" BorderBrush="{StaticResource Rand}" BorderThickness="1">
                             <DockPanel>
-                                <TextBlock DockPanel.Dock="Top" Text="Tabellen" Margin="10,8,10,6" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Akzent}" />
+                                <StackPanel DockPanel.Dock="Top" Margin="10,8,10,4">
+                                    <TextBlock Text="Datenbank" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Akzent}" />
+                                    <WrapPanel x:Name="DatenbankUmschalter" Margin="0,6,0,0">
+                                        <RadioButton x:Name="DbUebung" Style="{StaticResource DatenbankSegment}" GroupName="DatenbankArt" Content="Übungsdatenbank" Checked="DatenbankArt_Checked" AutomationProperties.Name="Übungsdatenbank" ToolTip="Die Übungsdatenbanken der Kurse (Schule, Shop, Bibliothek …). Welche, wählst du unten rechts." />
+                                        <RadioButton x:Name="DbNordwind" Style="{StaticResource DatenbankSegment}" GroupName="DatenbankArt" Content="Nordwind" Checked="DatenbankArt_Checked" AutomationProperties.Name="Nordwind" ToolTip="Nordwind: die bekannte Beispieldatenbank eines Feinkosthandels mit Kunden, Bestellungen und Artikeln (deutsche Namen wie in der Access-Ausgabe). Jeder Lauf beginnt mit frischen Daten." />
+                                    </WrapPanel>
+                                    <TextBlock x:Name="DatenbankHinweis" FontSize="10.5" TextWrapping="Wrap" Foreground="{StaticResource TextGedimmt}" />
+                                </StackPanel>
+                                <TextBlock DockPanel.Dock="Top" Text="Tabellen" Margin="10,6,10,6" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Akzent}" />
                                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                     <StackPanel x:Name="SchemaListe" Margin="8,0,8,8" />
                                 </ScrollViewer>

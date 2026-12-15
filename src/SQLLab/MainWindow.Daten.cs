@@ -10,34 +10,81 @@ namespace SQLLab;
 public partial class MainWindow
 {
     string spielwieseDb = "schule";
+    /// <summary>Zuletzt gewählte Übungsdatenbank, zu der „Übungsdatenbank“ im Umschalter zurückkehrt.</summary>
+    string letzteUebungsDb = "schule";
     bool dbSync;
 
     void DatenbankenEinrichten()
     {
         dbSync = true;
         FrameworkAuswahl.Items.Clear();
-        foreach (var (id, titel) in BeispielDatenbanken.Alle)
+        foreach (var (id, titel) in BeispielDatenbanken.MitNordwind)
             FrameworkAuswahl.Items.Add(new ComboBoxItem { Content = titel, Tag = id });
         FrameworkAuswahl.Items.Add(new ComboBoxItem { Content = "Leer", Tag = "" });
         FrameworkAuswahl.SelectedIndex = 0;
         FrameworkAuswahl.SelectionChanged += DatenbankGewaehlt;
         dbSync = false;
+        // Die zuletzt gewählte Datenbank des Code-Editors bleibt über den Neustart erhalten.
+        spielwieseDb = fortschritt.SpielwieseDatenbank ?? "schule";
+        if (spielwieseDb.Length > 0 && !BeispielDatenbanken.IstNordwind(spielwieseDb)) letzteUebungsDb = spielwieseDb;
+        ComboWaehlen(spielwieseDb);
     }
 
     void DatenbankGewaehlt(object sender, SelectionChangedEventArgs e)
     {
         if (dbSync) return;
         if (FrameworkAuswahl.SelectedItem is not ComboBoxItem item) return;
-        spielwieseDb = item.Tag as string ?? "";
+        SpielwieseDbMerken(item.Tag as string ?? "");
         if (editorSchluessel == "spielwiese") SchemaSetzen(spielwieseDb);
+        DatenbankUmschalterZeigen(false);
     }
 
-    /// <summary>Stellt die Beispieldatenbank der Spielwiese um und lädt ihr Schema.</summary>
+    /// <summary>Stellt die Datenbank der Spielwiese um (Übungsdatenbank, Nordwind oder leer) und lädt ihr Schema.</summary>
     void WaehleDatenbank(string id)
     {
-        spielwieseDb = id ?? "";
+        SpielwieseDbMerken(id ?? "");
         ComboWaehlen(spielwieseDb);
         if (editorSchluessel == "spielwiese") SchemaSetzen(spielwieseDb);
+        DatenbankUmschalterZeigen(false);
+    }
+
+    void SpielwieseDbMerken(string id)
+    {
+        spielwieseDb = id;
+        if (id.Length > 0 && !BeispielDatenbanken.IstNordwind(id)) letzteUebungsDb = id;
+        if (fortschritt.SpielwieseDatenbank == id) return;
+        fortschritt.SpielwieseDatenbank = id;
+        fortschritt.Speichern();
+    }
+
+    /// <summary>Der Umschalter „Übungsdatenbank | Nordwind“ links im Code-Editor.</summary>
+    void DatenbankArt_Checked(object sender, RoutedEventArgs e)
+    {
+        if (dbSync || !IsLoaded) return;
+        if (!DbUebung.IsEnabled) return;
+        WaehleDatenbank(DbNordwind.IsChecked == true ? BeispielDatenbanken.NordwindId : letzteUebungsDb);
+    }
+
+    /// <summary>
+    /// Stellt den Umschalter passend zur gezeigten Datenbank. <paramref name="festgelegt"/>: Aufgabe oder Lektion,
+    /// dort bestimmt der Kurs die Datenbank. In der Werkstatt gehört die Datenbank zur eigenen Kopie.
+    /// </summary>
+    void DatenbankUmschalterZeigen(bool festgelegt)
+    {
+        bool werkstatt = IstWerkstattEditor();
+        bool frei = !festgelegt && !werkstatt && editorSchluessel == "spielwiese";
+        dbSync = true;
+        DbNordwind.IsChecked = frei && BeispielDatenbanken.IstNordwind(spielwieseDb);
+        DbUebung.IsChecked = !DbNordwind.IsChecked;
+        DbUebung.IsEnabled = DbNordwind.IsEnabled = frei;
+        dbSync = false;
+        DatenbankHinweis.Text = frei
+            ? (BeispielDatenbanken.IstNordwind(spielwieseDb)
+                ? "Nordwind: 11 Tabellen mit Kunden, Bestellungen und Artikeln. Jeder Lauf beginnt mit frischen Daten – nichts geht kaputt."
+                : "Die Übungsdatenbank wählst du unten rechts.")
+            : werkstatt
+                ? "In der Werkstatt arbeitest du mit eigenen Kopien."
+                : "Bei Aufgaben und Lektionen legt der Kurs die Datenbank fest.";
     }
 
     void ComboWaehlen(string id)
@@ -63,6 +110,7 @@ public partial class MainWindow
         if (IstWerkstattEditor())
         {
             FrameworkAuswahl.IsEnabled = false;
+            DatenbankUmschalterZeigen(false);
             _ = WerkstattSchemaZeigen();
             return;
         }
@@ -88,6 +136,7 @@ public partial class MainWindow
         if (fest) ComboWaehlen(DatenbankName(setup));
         else ComboWaehlen(spielwieseDb);
         SchemaSetzen(fest ? setup : spielwieseDb);
+        DatenbankUmschalterZeigen(fest);
     }
 
     static string DatenbankName(string setup)
@@ -123,6 +172,7 @@ public partial class MainWindow
 
     void ZeichneSchema()
     {
+        sqlFarben?.Neuzeichnen();   // Tabellen- und Spaltennamen im Editor neu einfärben
         SchemaListe.Children.Clear();
         var schema = SqlKontext.Schema;
         if (schema.Count == 0 && SqlKontext.Objekte.Count == 0)

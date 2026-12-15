@@ -79,7 +79,7 @@ CREATE TABLE person (
         aktionen.Children.Add(WerkstattKnopf("Sicherung schreiben", async (_, _) => await WerkstattSichern(), "\uE74E"));
         aktionen.Children.Add(WerkstattKnopf("SQL-Dump speichern", async (_, _) => await WerkstattDump(), "\uE7B8"));
         aktionen.Children.Add(WerkstattKnopf("SQLite-Datei übernehmen", async (_, _) => await WerkstattDateiUebernehmen(), "\uE8E5"));
-        foreach (var (id, titel) in BeispielDatenbanken.Alle)
+        foreach (var (id, titel) in BeispielDatenbanken.MitNordwind)
         {
             string beispiel = id;
             string name = titel;

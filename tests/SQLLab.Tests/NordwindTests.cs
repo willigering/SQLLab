@@ -1,0 +1,172 @@
+using SQLLab.Engine;
+using Xunit;
+
+namespace SQLLab.Tests;
+
+/// <summary>Nordwind im Code-Editor: Daten, frischer Stand je Lauf, Umschalten, Merken und unveränderte Aufgaben.</summary>
+public class NordwindTests
+{
+    static async Task<string[][]> Zeilen(string sql, string vorbereitung = "nordwind")
+    {
+        var r = await CodeAusfuehrer.AusfuehrenAsync(sql, new Laufoptionen { Vorbereitung = vorbereitung });
+        Assert.True(r.Ausgang == Ausgang.Erfolg, r.FehlerText);
+        return r.Tabelle!.Zeilen.Select(z => z.Select(x => x ?? "NULL").ToArray()).ToArray();
+    }
+
+    static async Task<string> Wert(string sql) => (await Zeilen(sql))[0][0];
+
+    [Fact]
+    public void Nordwind_ist_bekannt_aber_keine_Uebungsdatenbank()
+    {
+        Assert.True(BeispielDatenbanken.Hat("nordwind"));
+        Assert.True(BeispielDatenbanken.Hat(" Nordwind "));
+        Assert.True(BeispielDatenbanken.IstNordwind("NORDWIND"));
+        Assert.False(BeispielDatenbanken.IstNordwind("schule"));
+        Assert.DoesNotContain(BeispielDatenbanken.Alle, a => a.Id == "nordwind");
+        Assert.Equal(BeispielDatenbanken.Alle.Count + 1, BeispielDatenbanken.MitNordwind.Count);
+        Assert.Equal("Nordwind", BeispielDatenbanken.MitNordwind.Single(a => a.Id == "nordwind").Titel);
+    }
+
+    [Fact]
+    public void Nordwind_hat_elf_Tabellen_im_Originalumfang()
+    {
+        var namen = SqlMotor.TabellenNamen("nordwind");
+        Assert.Equal(11, namen.Count);
+        foreach (var n in new[] { "Artikel", "Bestelldetails", "Bestellungen", "Gebiete", "Kategorien", "Kunden", "Lieferanten", "Personal", "PersonalGebiete", "Regionen", "Versandfirmen" })
+            Assert.Contains(n, namen);
+    }
+
+    [Theory]
+    [InlineData("Kunden", "91")]
+    [InlineData("Bestellungen", "830")]
+    [InlineData("Bestelldetails", "2155")]
+    [InlineData("Artikel", "77")]
+    [InlineData("Lieferanten", "29")]
+    [InlineData("Personal", "9")]
+    [InlineData("Kategorien", "8")]
+    public async Task Zeilenzahlen_wie_im_Original(string tabelle, string erwartet) =>
+        Assert.Equal(erwartet, await Wert("SELECT COUNT(*) FROM " + tabelle));
+
+    [Fact]
+    public async Task Gesamtumsatz_stimmt_mit_dem_Original_ueberein() =>
+        Assert.Equal("1265793.04", await Wert("SELECT ROUND(SUM(Einzelpreis * Anzahl * (1 - Rabatt)), 2) FROM Bestelldetails"));
+
+    [Fact]
+    public async Task Fremdschluessel_sind_in_Ordnung()
+    {
+        var r = await CodeAusfuehrer.AusfuehrenAsync("PRAGMA foreign_key_check", new Laufoptionen { Vorbereitung = "nordwind" });
+        Assert.Equal(Ausgang.Erfolg, r.Ausgang);
+        Assert.True(r.Tabelle == null || r.Tabelle.Zeilen.Count == 0);
+    }
+
+    [Fact]
+    public async Task Join_ueber_vier_Tabellen_klappt()
+    {
+        string ergebnis = await Wert("SELECT COUNT(*) FROM Kunden k JOIN Bestellungen b ON b.KundenCode = k.KundenCode " +
+            "JOIN Bestelldetails d ON d.BestellNr = b.BestellNr JOIN Artikel a ON a.ArtikelNr = d.ArtikelNr WHERE k.KundenCode = 'ALFKI'");
+        Assert.Equal("12", ergebnis);
+        Assert.Equal("Getränke", await Wert("SELECT Kategoriename FROM Kategorien WHERE KategorieNr = 1"));
+        Assert.Equal("Chai", await Wert("SELECT Artikelname FROM Artikel WHERE ArtikelNr = 1"));
+    }
+
+    [Fact]
+    public async Task Namen_haben_weder_Leerzeichen_noch_Umlaute()
+    {
+        foreach (var t in SqlMotor.Schema("nordwind"))
+        {
+            Assert.Matches("^[A-Za-z_][A-Za-z0-9_]*$", t.Name);
+            foreach (var s in t.Spalten) Assert.Matches("^[A-Za-z_][A-Za-z0-9_]*$", s.Name);
+        }
+        await Task.CompletedTask;
+    }
+
+    [Fact]
+    public async Task Jeder_Lauf_beginnt_mit_frischen_Daten()
+    {
+        // Ein Lauf zerstört Daten – der nächste sieht trotzdem wieder alles (nichts bleibt kaputt).
+        var kaputt = await CodeAusfuehrer.AusfuehrenAsync("DELETE FROM Bestelldetails;\nDELETE FROM Bestellungen;\nDROP TABLE Versandfirmen;\n", new Laufoptionen { Vorbereitung = "nordwind" });
+        Assert.Equal(Ausgang.Erfolg, kaputt.Ausgang);
+        Assert.Equal("91", await Wert("SELECT COUNT(*) FROM Kunden"));
+        Assert.Equal("830", await Wert("SELECT COUNT(*) FROM Bestellungen"));
+        Assert.Equal("3", await Wert("SELECT COUNT(*) FROM Versandfirmen"));
+    }
+
+    [Fact]
+    public async Task Laden_dauert_nicht_lange()
+    {
+        var uhr = System.Diagnostics.Stopwatch.StartNew();
+        await Wert("SELECT 1");
+        Assert.True(uhr.Elapsed < TimeSpan.FromSeconds(5), uhr.Elapsed.ToString());
+    }
+
+    [Fact]
+    public void Umschalten_tauscht_Schema_und_Vorschlaege()
+    {
+        SqlKontext.Setzen("nordwind");
+        Assert.Equal(11, SqlKontext.Schema.Count);
+        Assert.Contains(SqlKontext.Schema, t => t.Name == "Bestelldetails");
+        SqlKontext.Setzen("schule");
+        Assert.DoesNotContain(SqlKontext.Schema, t => t.Name == "Kunden");
+        Assert.Contains(SqlKontext.Schema, t => t.Name == "schueler");
+        SqlKontext.Setzen("nordwind");
+        Assert.Contains(SqlKontext.Schema, t => t.Name == "Kunden");
+    }
+
+    [Fact]
+    public async Task Vorschlaege_kennen_die_deutschen_Namen()
+    {
+        SqlKontext.Setzen("nordwind");
+        try
+        {
+            var liste = await Vervollstaendigung.Standard.VorschlaegeAsync("", 0);
+            foreach (var n in new[] { "Artikel", "Bestelldetails", "Kunden", "Artikelname", "Einzelpreis", "Frachtkosten", "Bestelldatum" })
+                Assert.Equal(n, liste!.Vorschlaege.Single(x => x.FilterText == n).Einfuegen);
+            Assert.Equal("ORDER", liste!.Vorschlaege.First(x => x.FilterText == "ORDER").Einfuegen);
+        }
+        finally { SqlKontext.Setzen("schule"); }
+    }
+
+    [Fact]
+    public async Task Vorschlag_setzt_Namen_mit_Leerzeichen_in_Anfuehrungszeichen()
+    {
+        SqlKontext.Setzen("CREATE TABLE \"Mein Ding\" (\"a b\" INTEGER, c INTEGER);");
+        try
+        {
+            var liste = await Vervollstaendigung.Standard.VorschlaegeAsync("", 0);
+            Assert.Equal("\"Mein Ding\"", liste!.Vorschlaege.Single(x => x.FilterText == "Mein Ding").Einfuegen);
+            Assert.Equal("\"a b\"", liste.Vorschlaege.Single(x => x.FilterText == "a b").Einfuegen);
+            Assert.Equal("c", liste.Vorschlaege.Single(x => x.FilterText == "c").Einfuegen);
+        }
+        finally { SqlKontext.Setzen("schule"); }
+    }
+
+    [Fact]
+    public void Kein_Kurs_und_keine_Aufgabe_nutzt_Nordwind()
+    {
+        var kurs = KursLader.Laden();
+        Assert.All(kurs.Lektionen, l => Assert.False(BeispielDatenbanken.IstNordwind(l.Datenbank), l.Id));
+        foreach (var a in kurs.Lektionen.SelectMany(l => l.Aufgaben))
+            Assert.All(a.Tests, t => Assert.DoesNotContain("nordwind", t.Vorbereitung ?? "", StringComparison.OrdinalIgnoreCase));
+        foreach (var a in FreieAufgabenLader.Laden().Alle)
+            Assert.All(a.Tests, t => Assert.DoesNotContain("nordwind", t.Vorbereitung ?? "", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Theory]
+    [InlineData("""{"SpielwieseDatenbank":"nordwind"}""", "nordwind")]
+    [InlineData("""{"SpielwieseDatenbank":" Nordwind "}""", "nordwind")]
+    [InlineData("""{"SpielwieseDatenbank":"shop"}""", "shop")]
+    [InlineData("""{"SpielwieseDatenbank":""}""", "")]
+    [InlineData("""{"SpielwieseDatenbank":"gibt_es_nicht"}""", "schule")]
+    [InlineData("""{"SpielwieseDatenbank":null}""", "schule")]
+    [InlineData("""{}""", "schule")]
+    public void Auswahl_wird_gemerkt_und_ungueltiges_wird_ersetzt(string json, string erwartet) =>
+        Assert.Equal(erwartet, Fortschritt.AusJson(json).SpielwieseDatenbank);
+
+    [Fact]
+    public void Auswahl_ueberlebt_Speichern_und_Laden()
+    {
+        var f = Fortschritt.AusJson("""{"SpielwieseDatenbank":"nordwind"}""");
+        string json = System.Text.Json.JsonSerializer.Serialize(f);
+        Assert.Equal("nordwind", Fortschritt.AusJson(json).SpielwieseDatenbank);
+    }
+}

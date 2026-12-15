@@ -129,7 +129,7 @@ public static class SqlMotor
     public static (IReadOnlyList<SqlTabelleInfo> Tabellen, IReadOnlyList<SqlObjektInfo> Objekte) Katalog(string? setup)
     {
         using var sitzung = Oeffnen();
-        var fehler = Skript(sitzung, Aufloesen(setup), null);
+        var fehler = Vorbereiten(sitzung, setup, null, null);
         if (fehler != null) return (Array.Empty<SqlTabelleInfo>(), Array.Empty<SqlObjektInfo>());
         return KatalogLesen(sitzung.Conn);
     }
@@ -283,7 +283,7 @@ public static class SqlMotor
     {
         abbruch.ThrowIfCancellationRequested();
         using var sitzung = Oeffnen(abbruch, zeitlimit);
-        var vor = Skript(sitzung, Aufloesen(vorbereitung), abbruch, TimeSpan.FromSeconds(8), out _);
+        var vor = Vorbereiten(sitzung, vorbereitung, abbruch, TimeSpan.FromSeconds(8));
         if (vor != null) return Fehler(vor, false);
 
         var nutzer = Skript(sitzung, sql ?? "", abbruch, zeitlimit, out var tabelle);
@@ -305,7 +305,7 @@ public static class SqlMotor
     {
         var meldungen = new List<CompilerMeldung>();
         using var sitzung = Oeffnen();
-        Skript(sitzung, Aufloesen(vorbereitung), null);
+        Vorbereiten(sitzung, vorbereitung, null, null);
         foreach (var (text, zeile) in Teile(sitzung.Db, sql ?? ""))
         {
             if (Verboten.IsMatch(Nackt(text)))
@@ -381,6 +381,19 @@ public static class SqlMotor
         tabelle ??= new SqlTabelle { Kurz = "Ausgeführt." };
         string text = tabelle.HatSpalten ? Format(tabelle) : tabelle.Kurz;
         return new SqlLauf { Ausgang = Ausgang.Erfolg, Ausgabe = text, Kurz = tabelle.Kurz, Tabelle = tabelle };
+    }
+
+    /// <summary>Obergrenze für die Länge einer Eingabe, die der Nutzer schreibt (Bytes).</summary>
+    const int MaxSqlLaenge = 200_000;
+    /// <summary>Beispieldatenbanken und Aufgaben-Vorbereitungen sind eigene Skripte (Nordwind ist größer als 200 000 Bytes).</summary>
+    const int MaxVorbereitungLaenge = 2_000_000;
+
+    /// <summary>Führt die Vorbereitung (Beispieldatenbank oder Aufgaben-Setup) aus – mit der größeren Längengrenze für eigene Skripte.</summary>
+    static SqlProblem? Vorbereiten(Sitzung sitzung, string? setup, CancellationToken? abbruch, TimeSpan? zeitlimit)
+    {
+        sitzung.SqlLaenge(MaxVorbereitungLaenge);
+        try { return Skript(sitzung, Aufloesen(setup), abbruch, zeitlimit ?? TimeSpan.FromSeconds(5), out _); }
+        finally { sitzung.SqlLaenge(MaxSqlLaenge); }
     }
 
     static SqlProblem? Skript(Sitzung sitzung, string sql, CancellationToken? abbruch, TimeSpan? zeitlimit, out SqlTabelle? letzte)
@@ -1013,7 +1026,7 @@ public static class SqlMotor
             DbConfig(raw.SQLITE_DBCONFIG_TRUSTED_SCHEMA, 0);
             raw.sqlite3_enable_load_extension(Db, 0);
             raw.sqlite3_limit(Db, raw.SQLITE_LIMIT_LENGTH, 1_000_000);
-            raw.sqlite3_limit(Db, raw.SQLITE_LIMIT_SQL_LENGTH, 200_000);
+            SqlLaenge(MaxSqlLaenge);
             raw.sqlite3_limit(Db, raw.SQLITE_LIMIT_VDBE_OP, 8_000_000);
             raw.sqlite3_limit(Db, raw.SQLITE_LIMIT_ATTACHED, 0);
             raw.sqlite3_limit(Db, raw.SQLITE_LIMIT_TRIGGER_DEPTH, 16);
@@ -1021,6 +1034,8 @@ public static class SqlMotor
             HandlerHalten();
             _reg = token.Register(static s => ((Sitzung)s!).Abbrechen(), this);
         }
+
+        public void SqlLaenge(int bytes) => raw.sqlite3_limit(Db, raw.SQLITE_LIMIT_SQL_LENGTH, bytes);
 
         public void AbbruchSetzen(CancellationToken token, TimeSpan limit)
         {
@@ -1253,7 +1268,10 @@ public static class SqlMotor
                 if (drop.Ausgang != Ausgang.Erfolg) return drop;
             }
             Ausfuehren("PRAGMA foreign_keys = ON", CancellationToken.None, TimeSpan.FromSeconds(5));
-            var lauf = Ausfuehren(sql, CancellationToken.None, TimeSpan.FromSeconds(20));
+            SqlLauf lauf;
+            _sitzung.SqlLaenge(MaxVorbereitungLaenge);   // die Beispieldatenbank ist ein eigenes, großes Skript
+            try { lauf = Ausfuehren(sql, CancellationToken.None, TimeSpan.FromSeconds(20)); }
+            finally { _sitzung.SqlLaenge(MaxSqlLaenge); }
             if (lauf.Ausgang == Ausgang.Erfolg) AnfangSichern();
             return lauf;
         }
