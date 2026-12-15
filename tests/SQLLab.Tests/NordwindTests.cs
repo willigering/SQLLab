@@ -87,6 +87,20 @@ public class NordwindTests
         Assert.Equal("1265793.04", await Wert("SELECT ROUND(SUM(Einzelpreis * Anzahl * (1 - Rabatt)), 2) FROM Bestelldetails"));
 
     [Fact]
+    public async Task Laender_stehen_auf_Deutsch()
+    {
+        // Land (Kunden, Lieferanten, Personal) und Bestimmungsland (Bestellungen) auf Deutsch; Firmennamen bleiben wie im Original.
+        Assert.Equal("11", await Wert("SELECT COUNT(*) FROM Kunden WHERE Land = 'Deutschland'"));
+        Assert.Equal("122", await Wert("SELECT COUNT(*) FROM Bestellungen WHERE Bestimmungsland = 'Deutschland'"));
+        Assert.Equal("4", await Wert("SELECT COUNT(*) FROM Personal WHERE Land = 'Großbritannien'"));
+        Assert.Equal("Frankreich", await Wert("SELECT Land FROM Kunden WHERE `Kunden-Code` = 'FRANR'"));
+        Assert.Equal("France restauration", await Wert("SELECT Firma FROM Kunden WHERE `Kunden-Code` = 'FRANR'"));
+        Assert.Equal("0", await Wert("SELECT COUNT(*) FROM (SELECT Land AS l FROM Kunden UNION ALL SELECT Land FROM Lieferanten " +
+            "UNION ALL SELECT Land FROM Personal UNION ALL SELECT Bestimmungsland FROM Bestellungen) " +
+            "WHERE l IN ('Germany', 'UK', 'France', 'Brazil', 'Sweden', 'Sweden ', 'Austria', 'Spain', 'Italy', 'Mexico') OR l <> TRIM(l)"));
+    }
+
+    [Fact]
     public async Task Fremdschluessel_sind_in_Ordnung()
     {
         var r = await CodeAusfuehrer.AusfuehrenAsync("PRAGMA foreign_key_check", new Laufoptionen { Vorbereitung = "nordwind" });

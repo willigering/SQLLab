@@ -96,7 +96,7 @@ public class SchemaBaumTests
     [Fact]
     public async Task Eingefuegte_Namen_laufen_in_Nordwind()
     {
-        string sql = "SELECT " + SchemaBaum.NameZumEinfuegen("Kunden-Code") + ", " + SchemaBaum.NameZumEinfuegen("Straße") + " FROM " + SchemaBaum.NameZumEinfuegen("Kunden") + " WHERE Land = 'Germany'";
+        string sql = "SELECT " + SchemaBaum.NameZumEinfuegen("Kunden-Code") + ", " + SchemaBaum.NameZumEinfuegen("Straße") + " FROM " + SchemaBaum.NameZumEinfuegen("Kunden") + " WHERE Land = 'Deutschland'";
         var r = await CodeAusfuehrer.AusfuehrenAsync(sql, new Laufoptionen { Vorbereitung = "nordwind" });
         Assert.True(r.Ausgang == Ausgang.Erfolg, r.FehlerText);
         Assert.Equal(11, r.Tabelle!.Zeilen.Count);

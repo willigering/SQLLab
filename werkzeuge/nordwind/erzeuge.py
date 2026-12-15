@@ -14,7 +14,8 @@ Was geändert wird (die Daten bleiben im Originalumfang):
   - Spalten ohne Leerzeichen; Umlaute und ß wie in Access (Straße, Empfänger, VersandÜber)
   - Typen wie im SQL-Server-Original (VARCHAR(5), VARCHAR(40) …, DATE, REAL); die Daten passen in jede Länge
   - ohne die Tabellen Regions, Territories und EmployeeTerritories, die es in der Access-Ausgabe nicht gibt
-  - Kategorienamen und -beschreibungen auf Deutsch; Firmen-, Produkt- und Personennamen sowie Länder bleiben wie im Original
+  - Kategorienamen und -beschreibungen auf Deutsch; Länder auf Deutsch (Land, Bestimmungsland: Germany → Deutschland,
+    UK → Großbritannien …); Firmen-, Produkt- und Personennamen bleiben wie im Original
   - ohne die Foto-/Bild-Spalten (Photo, Picture, PhotoPath) und ohne die zwei leeren Demo-Tabellen
   - ohne die zwei Zusatz-Kunden der SQLite-Fassung (VAL2, VALON), die nicht im Original stehen
   - Datumswerte als JJJJ-MM-TT (im Original immer 00:00:00 Uhr), Auslaufartikel als 0/1, Preise als REAL
@@ -37,6 +38,17 @@ KATEGORIEN = {
     "Produce": ("Obst/Gemüse", "Trockenobst und Bohnenquark"),
     "Seafood": ("Meeresfrüchte", "Seetang und Fisch"),
 }
+
+# Länder auf Deutsch (Spalten Land und Bestimmungsland). Die Quelle schreibt einmal "Sweden " mit Leerzeichen.
+LAENDER = {
+    "Argentina": "Argentinien", "Australia": "Australien", "Austria": "Österreich", "Belgium": "Belgien",
+    "Brazil": "Brasilien", "Canada": "Kanada", "Denmark": "Dänemark", "Finland": "Finnland", "France": "Frankreich",
+    "Germany": "Deutschland", "Ireland": "Irland", "Italy": "Italien", "Japan": "Japan", "Mexico": "Mexiko",
+    "Netherlands": "Niederlande", "Norway": "Norwegen", "Poland": "Polen", "Portugal": "Portugal",
+    "Singapore": "Singapur", "Spain": "Spanien", "Sweden": "Schweden", "Switzerland": "Schweiz",
+    "UK": "Großbritannien", "USA": "USA", "Venezuela": "Venezuela",
+}
+LAND_SPALTEN = {"Country", "ShipCountry"}
 
 # (Quelltabelle, Zieltabelle, [(Quellspalte, Zielspalte, Typ und Einschränkungen)], Tabellenzusätze)
 # Aufbau wie die deutsche Access-Ausgabe: acht Tabellen, Schlüssel mit Bindestrich (Kunden-Code, Artikel-Nr …),
@@ -173,6 +185,8 @@ def lit(spalte, v, tabelle):
     if tabelle == "Categories" and spalte in ("CategoryName", "Description"):
         name, beschr = KATEGORIEN[CAT_NAME]
         v = name if spalte == "CategoryName" else beschr
+    if spalte in LAND_SPALTEN:
+        v = LAENDER[str(v).strip()]
     if spalte in DATUM:
         return "'" + str(v)[:10] + "'"
     if spalte == "Discontinued":
@@ -204,6 +218,8 @@ for qt, zt, spalten, extra in T:
             continue
         i = qc.index(s)
         laengste = max((len(str(r[i])) for r in zeilen if r[i] is not None), default=0)
+        if s in LAND_SPALTEN:
+            laengste = max([laengste] + [len(n) for n in LAENDER.values()])
         if qt == "Categories" and s == "CategoryName":
             laengste = max(len(n) for n, _ in KATEGORIEN.values())
         assert laengste <= int(m.group(1)), (zt, z, laengste)

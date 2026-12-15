@@ -14,6 +14,7 @@ public partial class MainWindow
 -- Strg+Enter führt den Befehl aus, in dem der Cursor steht.
 -- Alt+X oder F5 führt das ganze Skript aus. Ist etwas markiert, läuft nur die Markierung.
 -- Links im Navigator wählst du die Datenbank: die Übungsdatenbank oder Nordwind.
+-- In Nordwind zum Beispiel: SELECT Firma, Ort FROM Kunden WHERE Land = 'Deutschland';
 
 SELECT vorname, nachname
 FROM schueler;
