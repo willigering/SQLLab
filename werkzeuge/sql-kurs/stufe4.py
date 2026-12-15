@@ -206,11 +206,11 @@ Du schreibst nur das Einfügen. Die Prüfung liest die Tabelle danach selbst, so
             """),),
         ),
         A(
-            "Verein SV Lage",
-            "In der Tabelle verein soll eine neue Zeile stehen: Nummer 4, Name SV Lage, Stadt Lage.",
+            "Verein SV Detmold",
+            "In der Tabelle verein soll eine neue Zeile stehen: Nummer 4, Name SV Detmold, Stadt Detmold.",
             c("""
             INSERT INTO verein (id, name, stadt)
-            VALUES (4, 'SV Lage', 'Lage');
+            VALUES (4, 'SV Detmold', 'Detmold');
             """),
             "Nummer, Name und Stadt gehören in die Vereinsliste. Die Nummer 4 ist frei.",
             "fussball",
@@ -221,11 +221,11 @@ Du schreibst nur das Einfügen. Die Prüfung liest die Tabelle danach selbst, so
             """),
             alt=(c("""
             INSERT INTO verein (stadt, name, id)
-            VALUES ('Lage', 'SV Lage', 4);
+            VALUES ('Detmold', 'SV Detmold', 4);
             """),),
             falsch=(c("""
             INSERT INTO verein (id, name, stadt)
-            VALUES (4, 'SV Lage', 'Herford');
+            VALUES (4, 'SV Detmold', 'Herford');
             """),),
         ),
         A(
@@ -489,7 +489,7 @@ Du schreibst nur die Änderung oder das Löschen. Die Prüfung liest danach die 
             """),),
         ),
         A(
-            "Tim spielt in Lage",
+            "Tim spielt in Detmold",
             "Tim Kraft (Spieler Nummer 6) hat danach in der Spalte verein_id den Wert 1. Die anderen Spieler bleiben.",
             c("""
             UPDATE spieler
@@ -893,7 +893,7 @@ Du legst nur die Tabelle oder die Spalte an. Die Ergebnistabelle in der Aufgabe 
             "Die drei Spalten heißen id, datum und ort.",
             "schule",
             probe=c("""
-            INSERT INTO spieltag (id, datum, ort) VALUES (1, '2024-09-08', 'Lage');
+            INSERT INTO spieltag (id, datum, ort) VALUES (1, '2024-09-08', 'Detmold');
             SELECT id, datum, ort FROM spieltag;
             """),
             alt=(c("""

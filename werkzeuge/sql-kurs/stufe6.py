@@ -1179,7 +1179,7 @@ LESSONS.append(lektion(
           "Der Ort gehört zum Schüler und steht nicht in jeder Note noch einmal.",
           "schule",
           probe=c("""
-            INSERT INTO ort (id, schueler_id, name) VALUES (1, 1, 'Lage');
+            INSERT INTO ort (id, schueler_id, name) VALUES (1, 1, 'Detmold');
             SELECT schueler_id, name FROM ort;
           """),
           falsch=(c("""

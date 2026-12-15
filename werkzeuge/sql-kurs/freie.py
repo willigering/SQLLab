@@ -40,7 +40,7 @@ LEICHT = [
         falsch=(c("""
         SELECT name
         FROM kunde
-        WHERE stadt = 'Lage'
+        WHERE stadt = 'Detmold'
         """),),
         thema="Filtern",
         extra=(T("shop\nINSERT INTO kunde (id, name, stadt) VALUES (5, 'Mia Kurz', 'Bielefeld');"),),
@@ -171,7 +171,7 @@ LEICHT = [
         falsch=(c("""
         SELECT name
         FROM verein
-        WHERE stadt = 'Lage'
+        WHERE stadt = 'Detmold'
         """),),
         thema="Filtern",
         extra=(T("fussball\nINSERT INTO verein (id, name, stadt) VALUES (4, 'SV Enger', 'Herford');"),),
@@ -418,11 +418,11 @@ MITTEL = [
         WHERE b.id IS NULL
         """),),
         thema="Unterabfrage",
-        extra=(T("shop\nINSERT INTO kunde (id, name, stadt) VALUES (5, 'Mia Kurz', 'Lage');"),),
+        extra=(T("shop\nINSERT INTO kunde (id, name, stadt) VALUES (5, 'Mia Kurz', 'Detmold');"),),
     ),
     A(
-        "Spiele des FC Lage",
-        "Zeige Datum, Heimverein, Gastverein, Heimtore und Gasttore aller Spiele, in denen der FC Lage mitspielt, als Heim oder als Gast.",
+        "Spiele des FC Detmold",
+        "Zeige Datum, Heimverein, Gastverein, Heimtore und Gasttore aller Spiele, in denen der FC Detmold mitspielt, als Heim oder als Gast.",
         c("""
         SELECT s.datum, h.name AS heim, g.name AS gast, s.heim_tore, s.gast_tore
         FROM spiel AS s
@@ -430,20 +430,20 @@ MITTEL = [
         JOIN verein AS g ON g.id = s.gast_id
         WHERE s.heim_id = 1 OR s.gast_id = 1
         """),
-        "Der FC Lage spielt dreimal mit, einmal nur als Gast. Beide Vereinsnamen gehören in die Zeile.",
+        "Der FC Detmold spielt dreimal mit, einmal nur als Gast. Beide Vereinsnamen gehören in die Zeile.",
         "fussball",
         alt=(c("""
         SELECT s.datum, h.name AS heim, g.name AS gast, s.heim_tore, s.gast_tore
         FROM spiel AS s
         JOIN verein AS h ON h.id = s.heim_id
         JOIN verein AS g ON g.id = s.gast_id
-        WHERE h.name = 'FC Lage'
+        WHERE h.name = 'FC Detmold'
         UNION
         SELECT s.datum, h.name AS heim, g.name AS gast, s.heim_tore, s.gast_tore
         FROM spiel AS s
         JOIN verein AS h ON h.id = s.heim_id
         JOIN verein AS g ON g.id = s.gast_id
-        WHERE g.name = 'FC Lage'
+        WHERE g.name = 'FC Detmold'
         """),),
         falsch=(c("""
         SELECT s.datum, h.name AS heim, g.name AS gast, s.heim_tore, s.gast_tore

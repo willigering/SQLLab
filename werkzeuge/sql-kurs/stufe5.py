@@ -680,7 +680,7 @@ LESSONS.append(lektion(
     5,
     "Ein Bericht über Spiele, Tore und die Tabelle.",
     c("""
-        Die Datenbank fussball ist eine kleine Liga. verein speichert die drei Vereine FC Lage, SC Bielefeld und TuS Herford mit ihrer Stadt. spieler speichert Name, Verein, Position und Tore. Tim Kraft hat keinen Verein, bei ihm ist der Verein leer. spiel speichert Heim, Gast, die Tore beider Seiten und das Datum. Ein Spiel endet unentschieden: TuS Herford gegen FC Lage, 0:0.
+        Die Datenbank fussball ist eine kleine Liga. verein speichert die drei Vereine FC Detmold, SC Bielefeld und TuS Herford mit ihrer Stadt. spieler speichert Name, Verein, Position und Tore. Tim Kraft hat keinen Verein, bei ihm ist der Verein leer. spiel speichert Heim, Gast, die Tore beider Seiten und das Datum. Ein Spiel endet unentschieden: TuS Herford gegen FC Detmold, 0:0.
 
         Der Bericht zeigt jedes Spiel mit beiden Namen und dem Ergebnis, die Tore und die Punkte je Verein, die Spieler samt Verein, den besten Torschützen und die Vereine, die mindestens einmal verloren haben. Danach trägst du ein weiteres Spiel ein und baust die Tabelle: die meisten Punkte zuerst, bei gleicher Punktzahl der Name von A nach Z.
 
@@ -874,7 +874,7 @@ LESSONS.append(lektion(
             JOIN spiel s ON s.heim_id = v.id AND s.heim_tore < s.gast_tore
           """),)),
         A("Spiel 5 eintragen",
-          "Trage das Spiel mit der Nummer 5 ein. Heim ist TuS Herford mit der Nummer 3, Gast ist FC Lage mit der Nummer 1. Ergebnis 1:1. Datum 2024-09-08.",
+          "Trage das Spiel mit der Nummer 5 ein. Heim ist TuS Herford mit der Nummer 3, Gast ist FC Detmold mit der Nummer 1. Ergebnis 1:1. Datum 2024-09-08.",
           c("""
             INSERT INTO spiel (id, heim_id, gast_id, heim_tore, gast_tore, datum)
             VALUES (5, 3, 1, 1, 1, '2024-09-08')

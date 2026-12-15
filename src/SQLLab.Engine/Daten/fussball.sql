@@ -22,7 +22,7 @@ CREATE TABLE spiel (
   FOREIGN KEY (gast_id) REFERENCES verein(id)
 );
 INSERT INTO verein (id, name, stadt) VALUES
-  (1, 'FC Lage', 'Lage'),
+  (1, 'FC Detmold', 'Detmold'),
   (2, 'SC Bielefeld', 'Bielefeld'),
   (3, 'TuS Herford', 'Herford');
 INSERT INTO spieler (id, name, verein_id, position, tore) VALUES

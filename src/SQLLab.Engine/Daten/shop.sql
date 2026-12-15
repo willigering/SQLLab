@@ -24,9 +24,9 @@ CREATE TABLE position (
   FOREIGN KEY (artikel_id) REFERENCES artikel(id)
 );
 INSERT INTO kunde (id, name, stadt) VALUES
-  (1, 'Lena Berg', 'Lage'),
+  (1, 'Lena Berg', 'Detmold'),
   (2, 'Tim Kraft', 'Bielefeld'),
-  (3, 'Ayla Demir', 'Lage'),
+  (3, 'Ayla Demir', 'Detmold'),
   (4, 'Jonas Vogel', 'Herford');
 INSERT INTO artikel (id, name, preis, lager) VALUES
   (1, 'Heft', 2, 40),

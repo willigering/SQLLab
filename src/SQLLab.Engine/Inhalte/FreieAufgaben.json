@@ -114,7 +114,7 @@
             "SELECT name\nFROM kunde\nWHERE stadt IN ('Bielefeld')\n"
           ],
           "wrong": [
-            "SELECT name\nFROM kunde\nWHERE stadt = 'Lage'\n"
+            "SELECT name\nFROM kunde\nWHERE stadt = 'Detmold'\n"
           ],
           "topic": "Filtern",
           "id": "fl2",
@@ -290,7 +290,7 @@
               "input": []
             },
             {
-              "setup": "fussball\nINSERT INTO \"verein\" (\"id\", \"name\", \"stadt\") VALUES (4, 'FC Lage Zusatz', 'Lage Zusatz');\nINSERT INTO \"spiel\" (\"id\", \"heim_id\", \"gast_id\", \"heim_tore\", \"gast_tore\", \"datum\") VALUES (5, 1, 2, 2, 1, '2024-08-10 Zusatz');\nINSERT INTO \"spieler\" (\"id\", \"name\", \"verein_id\", \"position\", \"tore\") VALUES (7, 'Mara Hoff Zusatz', 1, 'Sturm Zusatz', 7);",
+              "setup": "fussball\nINSERT INTO \"verein\" (\"id\", \"name\", \"stadt\") VALUES (4, 'FC Detmold Zusatz', 'Detmold Zusatz');\nINSERT INTO \"spiel\" (\"id\", \"heim_id\", \"gast_id\", \"heim_tore\", \"gast_tore\", \"datum\") VALUES (5, 1, 2, 2, 1, '2024-08-10 Zusatz');\nINSERT INTO \"spieler\" (\"id\", \"name\", \"verein_id\", \"position\", \"tore\") VALUES (7, 'Mara Hoff Zusatz', 1, 'Sturm Zusatz', 7);",
               "probe": "",
               "ordered": false,
               "columns": [
@@ -570,7 +570,7 @@
             "SELECT v.name\nFROM verein AS v\nWHERE v.stadt = 'Herford'\n"
           ],
           "wrong": [
-            "SELECT name\nFROM verein\nWHERE stadt = 'Lage'\n"
+            "SELECT name\nFROM verein\nWHERE stadt = 'Detmold'\n"
           ],
           "topic": "Filtern",
           "id": "fl8",
@@ -966,7 +966,7 @@
               "input": []
             },
             {
-              "setup": "shop\nINSERT INTO \"artikel\" (\"id\", \"name\", \"preis\", \"lager\") VALUES (5, 'Heft Zusatz', 2, 40);\nINSERT INTO \"kunde\" (\"id\", \"name\", \"stadt\") VALUES (5, 'Lena Berg Zusatz', 'Lage Zusatz');\nINSERT INTO \"bestellung\" (\"id\", \"kunde_id\", \"datum\") VALUES (5, 1, '2024-09-01 Zusatz');\nINSERT INTO \"position\" (\"id\", \"bestellung_id\", \"artikel_id\", \"menge\") VALUES (7, 1, 1, 3);",
+              "setup": "shop\nINSERT INTO \"artikel\" (\"id\", \"name\", \"preis\", \"lager\") VALUES (5, 'Heft Zusatz', 2, 40);\nINSERT INTO \"kunde\" (\"id\", \"name\", \"stadt\") VALUES (5, 'Lena Berg Zusatz', 'Detmold Zusatz');\nINSERT INTO \"bestellung\" (\"id\", \"kunde_id\", \"datum\") VALUES (5, 1, '2024-09-01 Zusatz');\nINSERT INTO \"position\" (\"id\", \"bestellung_id\", \"artikel_id\", \"menge\") VALUES (7, 1, 1, 3);",
               "probe": "",
               "ordered": true,
               "columns": [
@@ -1078,7 +1078,7 @@
         },
         {
           "title": "Dringende Meldungen",
-          "task": "Der Bereitschaftsdienst braucht die Betreffzeilen aller offenen Tickets mit Priorität 1 oder 2.\n\nLernziel: Zeilen nach zwei Bedingungen gleichzeitig auswählen.\n\n```ausgabe\nbetreff\n--------------------\nMailserver langsam\nLaptop startet nicht\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "task": "Der Bereitschaftsdienst braucht die Betreffzeilen aller offenen Tickets mit Priorität 1 oder 2.\n\nLernziel: Zeilen nach zwei Bedingungen gleichzeitig auswählen.\n\n```ausgabe\nbetreff\n------------------------------\nDetmold: Internet sehr langsam\nLaptop startet nicht\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT betreff FROM ticket WHERE status = 'offen' AND prioritaet <= 2\n",
           "hint": "Beide Bedingungen müssen zusammen gelten. Eine kleine Zahl bedeutet dringend.",
           "requirements": [],
@@ -1101,13 +1101,13 @@
               ],
               "rows": [
                 [
-                  "Mailserver langsam"
+                  "Detmold: Internet sehr langsam"
                 ],
                 [
                   "Laptop startet nicht"
                 ]
               ],
-              "expected": "betreff\n--------------------\nMailserver langsam\nLaptop startet nicht\n\n2 Zeilen",
+              "expected": "betreff\n------------------------------\nDetmold: Internet sehr langsam\nLaptop startet nicht\n\n2 Zeilen",
               "input": []
             },
             {
@@ -1130,10 +1130,10 @@
               ],
               "rows": [
                 [
-                  "Mailserver langsam"
+                  "Detmold: Internet sehr langsam"
                 ]
               ],
-              "expected": "betreff\n------------------\nMailserver langsam\n\n1 Zeile",
+              "expected": "betreff\n------------------------------\nDetmold: Internet sehr langsam\n\n1 Zeile",
               "input": []
             }
           ],
@@ -1141,7 +1141,7 @@
         },
         {
           "title": "Niemand zuständig",
-          "task": "Welche Tickets haben noch keinen Techniker? Zeige Nummer (id) und Betreff.\n\nLernziel: Fehlende Werte sicher finden.\n\n```ausgabe\nid | betreff\n---+---------------------\n4  | Mailserver langsam\n7  | Laptop startet nicht\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "task": "Welche Tickets haben noch keinen Techniker? Zeige Nummer (id) und Betreff.\n\nLernziel: Fehlende Werte sicher finden.\n\n```ausgabe\nid | betreff\n---+-------------------------------\n4  | Detmold: Internet sehr langsam\n7  | Laptop startet nicht\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT id, betreff FROM ticket WHERE techniker_id IS NULL\n",
           "hint": "Ein fehlender Wert ist mit keinem Gleichheitszeichen zu finden.",
           "requirements": [],
@@ -1166,14 +1166,14 @@
               "rows": [
                 [
                   "4",
-                  "Mailserver langsam"
+                  "Detmold: Internet sehr langsam"
                 ],
                 [
                   "7",
                   "Laptop startet nicht"
                 ]
               ],
-              "expected": "id | betreff\n---+---------------------\n4  | Mailserver langsam\n7  | Laptop startet nicht\n\n2 Zeilen",
+              "expected": "id | betreff\n---+-------------------------------\n4  | Detmold: Internet sehr langsam\n7  | Laptop startet nicht\n\n2 Zeilen",
               "input": []
             },
             {
@@ -1191,14 +1191,14 @@
                 ],
                 [
                   "4",
-                  "Mailserver langsam"
+                  "Detmold: Internet sehr langsam"
                 ],
                 [
                   "7",
                   "Laptop startet nicht"
                 ]
               ],
-              "expected": "id | betreff\n---+---------------------\n1  | Drucker druckt nicht\n4  | Mailserver langsam\n7  | Laptop startet nicht\n\n3 Zeilen",
+              "expected": "id | betreff\n---+-------------------------------\n1  | Drucker druckt nicht\n4  | Detmold: Internet sehr langsam\n7  | Laptop startet nicht\n\n3 Zeilen",
               "input": []
             },
             {
@@ -1218,7 +1218,7 @@
         },
         {
           "title": "Meldungen der ersten Märztage",
-          "task": "Zeige Betreff und Erstelldatum aller Tickets vom 4. bis einschließlich 5. März 2025.\n\nLernziel: Einen Zeitraum mit beiden Rändern angeben.\n\n```ausgabe\nbetreff            | erstellt\n-------------------+-----------\nPasswort vergessen | 2025-03-04\nMailserver langsam | 2025-03-05\nMonitor flackert   | 2025-03-05\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "task": "Zeige Betreff und Erstelldatum aller Tickets vom 4. bis einschließlich 5. März 2025.\n\nLernziel: Einen Zeitraum mit beiden Rändern angeben.\n\n```ausgabe\nbetreff                        | erstellt\n-------------------------------+-----------\nPasswort vergessen             | 2025-03-04\nDetmold: Internet sehr langsam | 2025-03-05\nMonitor flackert               | 2025-03-05\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT betreff, erstellt FROM ticket WHERE erstellt BETWEEN '2025-03-04' AND '2025-03-05'\n",
           "hint": "Das Datum steht als Jahr-Monat-Tag in der Tabelle und lässt sich so vergleichen.",
           "requirements": [],
@@ -1246,7 +1246,7 @@
                   "2025-03-04"
                 ],
                 [
-                  "Mailserver langsam",
+                  "Detmold: Internet sehr langsam",
                   "2025-03-05"
                 ],
                 [
@@ -1254,7 +1254,7 @@
                   "2025-03-05"
                 ]
               ],
-              "expected": "betreff            | erstellt\n-------------------+-----------\nPasswort vergessen | 2025-03-04\nMailserver langsam | 2025-03-05\nMonitor flackert   | 2025-03-05\n\n3 Zeilen",
+              "expected": "betreff                        | erstellt\n-------------------------------+-----------\nPasswort vergessen             | 2025-03-04\nDetmold: Internet sehr langsam | 2025-03-05\nMonitor flackert               | 2025-03-05\n\n3 Zeilen",
               "input": []
             },
             {
@@ -1933,6 +1933,83 @@
             }
           ],
           "compare": "set"
+        },
+        {
+          "title": "Meldungen aus Detmold",
+          "task": "Im Büro Detmold ist die Internetleitung schlecht. Zeige Nummer (id) und Betreff aller Tickets, deren Betreff mit dem Ortsnamen Detmold beginnt.\n\nLernziel: Texte nach einem Muster durchsuchen.\n\n```ausgabe\nid | betreff\n---+-------------------------------\n2  | Detmold: Leitung bricht ab\n4  | Detmold: Internet sehr langsam\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT id, betreff FROM ticket WHERE betreff LIKE 'Detmold%'\n",
+          "hint": "Der Rest des Betreffs ist egal. Ein Platzhalter steht für beliebig viele Zeichen.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT id, betreff FROM ticket WHERE substr(betreff, 1, 7) = 'Detmold'\n"
+          ],
+          "wrong": [
+            "SELECT id, betreff FROM ticket WHERE betreff LIKE 'Detmold'\n"
+          ],
+          "topic": "IT-Tickets",
+          "id": "fl26",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "ticket",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "id",
+                "betreff"
+              ],
+              "rows": [
+                [
+                  "2",
+                  "Detmold: Leitung bricht ab"
+                ],
+                [
+                  "4",
+                  "Detmold: Internet sehr langsam"
+                ]
+              ],
+              "expected": "id | betreff\n---+-------------------------------\n2  | Detmold: Leitung bricht ab\n4  | Detmold: Internet sehr langsam\n\n2 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "ticket\nINSERT INTO ticket (id, betreff, prioritaet, status, techniker_id, erstellt, geloest) VALUES (20, 'Detmold: DSL nur 6 Mbit', 2, 'offen', 1, '2025-03-08', NULL), (21, 'Drucker in Detmold klemmt', 3, 'offen', 2, '2025-03-08', NULL);",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "id",
+                "betreff"
+              ],
+              "rows": [
+                [
+                  "2",
+                  "Detmold: Leitung bricht ab"
+                ],
+                [
+                  "4",
+                  "Detmold: Internet sehr langsam"
+                ],
+                [
+                  "20",
+                  "Detmold: DSL nur 6 Mbit"
+                ]
+              ],
+              "expected": "id | betreff\n---+-------------------------------\n2  | Detmold: Leitung bricht ab\n4  | Detmold: Internet sehr langsam\n20 | Detmold: DSL nur 6 Mbit\n\n3 Zeilen",
+              "input": []
+            },
+            {
+              "setup": "ticket\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"ticket\";\nDELETE FROM \"techniker\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "id",
+                "betreff"
+              ],
+              "rows": [],
+              "expected": "id | betreff\n---+--------\n\n\n0 Zeilen",
+              "input": []
+            }
+          ],
+          "compare": "set"
         }
       ]
     },
@@ -2161,7 +2238,7 @@
               "input": []
             },
             {
-              "setup": "shop\nINSERT INTO \"artikel\" (\"id\", \"name\", \"preis\", \"lager\") VALUES (5, 'Heft Zusatz', 2, 40);\nINSERT INTO \"kunde\" (\"id\", \"name\", \"stadt\") VALUES (5, 'Lena Berg Zusatz', 'Lage Zusatz');\nINSERT INTO \"bestellung\" (\"id\", \"kunde_id\", \"datum\") VALUES (5, 1, '2024-09-01 Zusatz');\nINSERT INTO \"position\" (\"id\", \"bestellung_id\", \"artikel_id\", \"menge\") VALUES (7, 1, 1, 3);",
+              "setup": "shop\nINSERT INTO \"artikel\" (\"id\", \"name\", \"preis\", \"lager\") VALUES (5, 'Heft Zusatz', 2, 40);\nINSERT INTO \"kunde\" (\"id\", \"name\", \"stadt\") VALUES (5, 'Lena Berg Zusatz', 'Detmold Zusatz');\nINSERT INTO \"bestellung\" (\"id\", \"kunde_id\", \"datum\") VALUES (5, 1, '2024-09-01 Zusatz');\nINSERT INTO \"position\" (\"id\", \"bestellung_id\", \"artikel_id\", \"menge\") VALUES (7, 1, 1, 3);",
               "probe": "",
               "ordered": false,
               "columns": [
@@ -2225,7 +2302,7 @@
               "input": []
             },
             {
-              "setup": "shop\nINSERT INTO kunde (id, name, stadt) VALUES (5, 'Mia Kurz', 'Lage');",
+              "setup": "shop\nINSERT INTO kunde (id, name, stadt) VALUES (5, 'Mia Kurz', 'Detmold');",
               "probe": "",
               "ordered": false,
               "columns": [
@@ -2257,13 +2334,13 @@
           "compare": "set"
         },
         {
-          "title": "Spiele des FC Lage",
-          "task": "Zeige Datum, Heimverein, Gastverein, Heimtore und Gasttore aller Spiele, in denen der FC Lage mitspielt, als Heim oder als Gast.\n\n```ausgabe\ndatum      | heim        | gast         | heim_tore | gast_tore\n-----------+-------------+--------------+-----------+----------\n2024-08-10 | FC Lage     | SC Bielefeld | 2         | 1\n2024-08-17 | TuS Herford | FC Lage      | 0         | 0\n2024-09-01 | FC Lage     | TuS Herford  | 1         | 4\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "title": "Spiele des FC Detmold",
+          "task": "Zeige Datum, Heimverein, Gastverein, Heimtore und Gasttore aller Spiele, in denen der FC Detmold mitspielt, als Heim oder als Gast.\n\n```ausgabe\ndatum      | heim        | gast         | heim_tore | gast_tore\n-----------+-------------+--------------+-----------+----------\n2024-08-10 | FC Detmold  | SC Bielefeld | 2         | 1\n2024-08-17 | TuS Herford | FC Detmold   | 0         | 0\n2024-09-01 | FC Detmold  | TuS Herford  | 1         | 4\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT s.datum, h.name AS heim, g.name AS gast, s.heim_tore, s.gast_tore\nFROM spiel AS s\nJOIN verein AS h ON h.id = s.heim_id\nJOIN verein AS g ON g.id = s.gast_id\nWHERE s.heim_id = 1 OR s.gast_id = 1\n",
-          "hint": "Der FC Lage spielt dreimal mit, einmal nur als Gast. Beide Vereinsnamen gehören in die Zeile.",
+          "hint": "Der FC Detmold spielt dreimal mit, einmal nur als Gast. Beide Vereinsnamen gehören in die Zeile.",
           "requirements": [],
           "alternatives": [
-            "SELECT s.datum, h.name AS heim, g.name AS gast, s.heim_tore, s.gast_tore\nFROM spiel AS s\nJOIN verein AS h ON h.id = s.heim_id\nJOIN verein AS g ON g.id = s.gast_id\nWHERE h.name = 'FC Lage'\nUNION\nSELECT s.datum, h.name AS heim, g.name AS gast, s.heim_tore, s.gast_tore\nFROM spiel AS s\nJOIN verein AS h ON h.id = s.heim_id\nJOIN verein AS g ON g.id = s.gast_id\nWHERE g.name = 'FC Lage'\n"
+            "SELECT s.datum, h.name AS heim, g.name AS gast, s.heim_tore, s.gast_tore\nFROM spiel AS s\nJOIN verein AS h ON h.id = s.heim_id\nJOIN verein AS g ON g.id = s.gast_id\nWHERE h.name = 'FC Detmold'\nUNION\nSELECT s.datum, h.name AS heim, g.name AS gast, s.heim_tore, s.gast_tore\nFROM spiel AS s\nJOIN verein AS h ON h.id = s.heim_id\nJOIN verein AS g ON g.id = s.gast_id\nWHERE g.name = 'FC Detmold'\n"
           ],
           "wrong": [
             "SELECT s.datum, h.name AS heim, g.name AS gast, s.heim_tore, s.gast_tore\nFROM spiel AS s\nJOIN verein AS h ON h.id = s.heim_id\nJOIN verein AS g ON g.id = s.gast_id\nWHERE s.heim_id = 1\n"
@@ -2286,7 +2363,7 @@
               "rows": [
                 [
                   "2024-08-10",
-                  "FC Lage",
+                  "FC Detmold",
                   "SC Bielefeld",
                   "2",
                   "1"
@@ -2294,19 +2371,19 @@
                 [
                   "2024-08-17",
                   "TuS Herford",
-                  "FC Lage",
+                  "FC Detmold",
                   "0",
                   "0"
                 ],
                 [
                   "2024-09-01",
-                  "FC Lage",
+                  "FC Detmold",
                   "TuS Herford",
                   "1",
                   "4"
                 ]
               ],
-              "expected": "datum      | heim        | gast         | heim_tore | gast_tore\n-----------+-------------+--------------+-----------+----------\n2024-08-10 | FC Lage     | SC Bielefeld | 2         | 1\n2024-08-17 | TuS Herford | FC Lage      | 0         | 0\n2024-09-01 | FC Lage     | TuS Herford  | 1         | 4\n\n3 Zeilen",
+              "expected": "datum      | heim        | gast         | heim_tore | gast_tore\n-----------+-------------+--------------+-----------+----------\n2024-08-10 | FC Detmold  | SC Bielefeld | 2         | 1\n2024-08-17 | TuS Herford | FC Detmold   | 0         | 0\n2024-09-01 | FC Detmold  | TuS Herford  | 1         | 4\n\n3 Zeilen",
               "input": []
             },
             {
@@ -2325,7 +2402,7 @@
               "input": []
             },
             {
-              "setup": "fussball\nINSERT INTO \"verein\" (\"id\", \"name\", \"stadt\") VALUES (4, 'FC Lage Zusatz', 'Lage Zusatz');\nINSERT INTO \"spiel\" (\"id\", \"heim_id\", \"gast_id\", \"heim_tore\", \"gast_tore\", \"datum\") VALUES (5, 1, 2, 2, 1, '2024-08-10 Zusatz');\nINSERT INTO \"spieler\" (\"id\", \"name\", \"verein_id\", \"position\", \"tore\") VALUES (7, 'Mara Hoff Zusatz', 1, 'Sturm Zusatz', 7);",
+              "setup": "fussball\nINSERT INTO \"verein\" (\"id\", \"name\", \"stadt\") VALUES (4, 'FC Detmold Zusatz', 'Detmold Zusatz');\nINSERT INTO \"spiel\" (\"id\", \"heim_id\", \"gast_id\", \"heim_tore\", \"gast_tore\", \"datum\") VALUES (5, 1, 2, 2, 1, '2024-08-10 Zusatz');\nINSERT INTO \"spieler\" (\"id\", \"name\", \"verein_id\", \"position\", \"tore\") VALUES (7, 'Mara Hoff Zusatz', 1, 'Sturm Zusatz', 7);",
               "probe": "",
               "ordered": false,
               "columns": [
@@ -2338,7 +2415,7 @@
               "rows": [
                 [
                   "2024-08-10",
-                  "FC Lage",
+                  "FC Detmold",
                   "SC Bielefeld",
                   "2",
                   "1"
@@ -2346,26 +2423,26 @@
                 [
                   "2024-08-17",
                   "TuS Herford",
-                  "FC Lage",
+                  "FC Detmold",
                   "0",
                   "0"
                 ],
                 [
                   "2024-09-01",
-                  "FC Lage",
+                  "FC Detmold",
                   "TuS Herford",
                   "1",
                   "4"
                 ],
                 [
                   "2024-08-10 Zusatz",
-                  "FC Lage",
+                  "FC Detmold",
                   "SC Bielefeld",
                   "2",
                   "1"
                 ]
               ],
-              "expected": "datum             | heim        | gast         | heim_tore | gast_tore\n------------------+-------------+--------------+-----------+----------\n2024-08-10        | FC Lage     | SC Bielefeld | 2         | 1\n2024-08-17        | TuS Herford | FC Lage      | 0         | 0\n2024-09-01        | FC Lage     | TuS Herford  | 1         | 4\n2024-08-10 Zusatz | FC Lage     | SC Bielefeld | 2         | 1\n\n4 Zeilen",
+              "expected": "datum             | heim        | gast         | heim_tore | gast_tore\n------------------+-------------+--------------+-----------+----------\n2024-08-10        | FC Detmold  | SC Bielefeld | 2         | 1\n2024-08-17        | TuS Herford | FC Detmold   | 0         | 0\n2024-09-01        | FC Detmold  | TuS Herford  | 1         | 4\n2024-08-10 Zusatz | FC Detmold  | SC Bielefeld | 2         | 1\n\n4 Zeilen",
               "input": []
             }
           ],
@@ -2482,7 +2559,7 @@
         },
         {
           "title": "Spieler und Verein",
-          "task": "Zeige zu jedem Spieler den Namen und den Vereinsnamen. Fehlt der Verein, bleibt der Name ein leeres Feld.\n\n```ausgabe\nspieler      | verein\n-------------+-------------\nMara Hoff    | FC Lage\nEli Nguyen   | FC Lage\nNoel Schwarz | SC Bielefeld\nJonas Vogel  | SC Bielefeld\nAyla Demir   | TuS Herford\nTim Kraft    | NULL\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "task": "Zeige zu jedem Spieler den Namen und den Vereinsnamen. Fehlt der Verein, bleibt der Name ein leeres Feld.\n\n```ausgabe\nspieler      | verein\n-------------+-------------\nMara Hoff    | FC Detmold\nEli Nguyen   | FC Detmold\nNoel Schwarz | SC Bielefeld\nJonas Vogel  | SC Bielefeld\nAyla Demir   | TuS Herford\nTim Kraft    | NULL\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT s.name AS spieler, v.name AS verein\nFROM spieler AS s\nLEFT JOIN verein AS v ON v.id = s.verein_id\n",
           "hint": "Ein Spieler hat keinen Verein. Seine Zeile bleibt, das Vereinsfeld ist leer.",
           "requirements": [],
@@ -2507,11 +2584,11 @@
               "rows": [
                 [
                   "Mara Hoff",
-                  "FC Lage"
+                  "FC Detmold"
                 ],
                 [
                   "Eli Nguyen",
-                  "FC Lage"
+                  "FC Detmold"
                 ],
                 [
                   "Noel Schwarz",
@@ -2530,7 +2607,7 @@
                   null
                 ]
               ],
-              "expected": "spieler      | verein\n-------------+-------------\nMara Hoff    | FC Lage\nEli Nguyen   | FC Lage\nNoel Schwarz | SC Bielefeld\nJonas Vogel  | SC Bielefeld\nAyla Demir   | TuS Herford\nTim Kraft    | NULL\n\n6 Zeilen",
+              "expected": "spieler      | verein\n-------------+-------------\nMara Hoff    | FC Detmold\nEli Nguyen   | FC Detmold\nNoel Schwarz | SC Bielefeld\nJonas Vogel  | SC Bielefeld\nAyla Demir   | TuS Herford\nTim Kraft    | NULL\n\n6 Zeilen",
               "input": []
             },
             {
@@ -2546,7 +2623,7 @@
               "input": []
             },
             {
-              "setup": "fussball\nINSERT INTO \"verein\" (\"id\", \"name\", \"stadt\") VALUES (4, 'FC Lage Zusatz', 'Lage Zusatz');\nINSERT INTO \"spiel\" (\"id\", \"heim_id\", \"gast_id\", \"heim_tore\", \"gast_tore\", \"datum\") VALUES (5, 1, 2, 2, 1, '2024-08-10 Zusatz');\nINSERT INTO \"spieler\" (\"id\", \"name\", \"verein_id\", \"position\", \"tore\") VALUES (7, 'Mara Hoff Zusatz', 1, 'Sturm Zusatz', 7);",
+              "setup": "fussball\nINSERT INTO \"verein\" (\"id\", \"name\", \"stadt\") VALUES (4, 'FC Detmold Zusatz', 'Detmold Zusatz');\nINSERT INTO \"spiel\" (\"id\", \"heim_id\", \"gast_id\", \"heim_tore\", \"gast_tore\", \"datum\") VALUES (5, 1, 2, 2, 1, '2024-08-10 Zusatz');\nINSERT INTO \"spieler\" (\"id\", \"name\", \"verein_id\", \"position\", \"tore\") VALUES (7, 'Mara Hoff Zusatz', 1, 'Sturm Zusatz', 7);",
               "probe": "",
               "ordered": false,
               "columns": [
@@ -2556,11 +2633,11 @@
               "rows": [
                 [
                   "Mara Hoff",
-                  "FC Lage"
+                  "FC Detmold"
                 ],
                 [
                   "Eli Nguyen",
-                  "FC Lage"
+                  "FC Detmold"
                 ],
                 [
                   "Noel Schwarz",
@@ -2580,10 +2657,10 @@
                 ],
                 [
                   "Mara Hoff Zusatz",
-                  "FC Lage"
+                  "FC Detmold"
                 ]
               ],
-              "expected": "spieler          | verein\n-----------------+-------------\nMara Hoff        | FC Lage\nEli Nguyen       | FC Lage\nNoel Schwarz     | SC Bielefeld\nJonas Vogel      | SC Bielefeld\nAyla Demir       | TuS Herford\nTim Kraft        | NULL\nMara Hoff Zusatz | FC Lage\n\n7 Zeilen",
+              "expected": "spieler          | verein\n-----------------+-------------\nMara Hoff        | FC Detmold\nEli Nguyen       | FC Detmold\nNoel Schwarz     | SC Bielefeld\nJonas Vogel      | SC Bielefeld\nAyla Demir       | TuS Herford\nTim Kraft        | NULL\nMara Hoff Zusatz | FC Detmold\n\n7 Zeilen",
               "input": []
             }
           ],
@@ -2862,7 +2939,7 @@
         },
         {
           "title": "Tore je Verein",
-          "task": "Zeige zu jedem Verein den Namen und die Summe der Tore seiner Spieler.\n\n```ausgabe\nverein       | tore\n-------------+-----\nFC Lage      | 9\nSC Bielefeld | 5\nTuS Herford  | 4\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "task": "Zeige zu jedem Verein den Namen und die Summe der Tore seiner Spieler.\n\n```ausgabe\nverein       | tore\n-------------+-----\nFC Detmold   | 9\nSC Bielefeld | 5\nTuS Herford  | 4\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT v.name AS verein, SUM(s.tore) AS tore\nFROM verein AS v\nJOIN spieler AS s ON s.verein_id = v.id\nGROUP BY v.id\n",
           "hint": "Tore von Spielern ohne Verein zählen nicht mit. Es geht um die Summe der Tore, nicht um die Anzahl der Spieler.",
           "requirements": [],
@@ -2886,7 +2963,7 @@
               ],
               "rows": [
                 [
-                  "FC Lage",
+                  "FC Detmold",
                   "9"
                 ],
                 [
@@ -2898,7 +2975,7 @@
                   "4"
                 ]
               ],
-              "expected": "verein       | tore\n-------------+-----\nFC Lage      | 9\nSC Bielefeld | 5\nTuS Herford  | 4\n\n3 Zeilen",
+              "expected": "verein       | tore\n-------------+-----\nFC Detmold   | 9\nSC Bielefeld | 5\nTuS Herford  | 4\n\n3 Zeilen",
               "input": []
             },
             {
@@ -2914,7 +2991,7 @@
               "input": []
             },
             {
-              "setup": "fussball\nINSERT INTO \"verein\" (\"id\", \"name\", \"stadt\") VALUES (4, 'FC Lage Zusatz', 'Lage Zusatz');\nINSERT INTO \"spiel\" (\"id\", \"heim_id\", \"gast_id\", \"heim_tore\", \"gast_tore\", \"datum\") VALUES (5, 1, 2, 2, 1, '2024-08-10 Zusatz');\nINSERT INTO \"spieler\" (\"id\", \"name\", \"verein_id\", \"position\", \"tore\") VALUES (7, 'Mara Hoff Zusatz', 1, 'Sturm Zusatz', 7);",
+              "setup": "fussball\nINSERT INTO \"verein\" (\"id\", \"name\", \"stadt\") VALUES (4, 'FC Detmold Zusatz', 'Detmold Zusatz');\nINSERT INTO \"spiel\" (\"id\", \"heim_id\", \"gast_id\", \"heim_tore\", \"gast_tore\", \"datum\") VALUES (5, 1, 2, 2, 1, '2024-08-10 Zusatz');\nINSERT INTO \"spieler\" (\"id\", \"name\", \"verein_id\", \"position\", \"tore\") VALUES (7, 'Mara Hoff Zusatz', 1, 'Sturm Zusatz', 7);",
               "probe": "",
               "ordered": false,
               "columns": [
@@ -2923,7 +3000,7 @@
               ],
               "rows": [
                 [
-                  "FC Lage",
+                  "FC Detmold",
                   "16"
                 ],
                 [
@@ -2935,7 +3012,7 @@
                   "4"
                 ]
               ],
-              "expected": "verein       | tore\n-------------+-----\nFC Lage      | 16\nSC Bielefeld | 5\nTuS Herford  | 4\n\n3 Zeilen",
+              "expected": "verein       | tore\n-------------+-----\nFC Detmold   | 16\nSC Bielefeld | 5\nTuS Herford  | 4\n\n3 Zeilen",
               "input": []
             }
           ],
@@ -3161,7 +3238,7 @@
               "input": []
             },
             {
-              "setup": "shop\nINSERT INTO \"artikel\" (\"id\", \"name\", \"preis\", \"lager\") VALUES (5, 'Heft Zusatz', 2, 40);\nINSERT INTO \"kunde\" (\"id\", \"name\", \"stadt\") VALUES (5, 'Lena Berg Zusatz', 'Lage Zusatz');\nINSERT INTO \"bestellung\" (\"id\", \"kunde_id\", \"datum\") VALUES (5, 1, '2024-09-01 Zusatz');\nINSERT INTO \"position\" (\"id\", \"bestellung_id\", \"artikel_id\", \"menge\") VALUES (7, 1, 1, 3);",
+              "setup": "shop\nINSERT INTO \"artikel\" (\"id\", \"name\", \"preis\", \"lager\") VALUES (5, 'Heft Zusatz', 2, 40);\nINSERT INTO \"kunde\" (\"id\", \"name\", \"stadt\") VALUES (5, 'Lena Berg Zusatz', 'Detmold Zusatz');\nINSERT INTO \"bestellung\" (\"id\", \"kunde_id\", \"datum\") VALUES (5, 1, '2024-09-01 Zusatz');\nINSERT INTO \"position\" (\"id\", \"bestellung_id\", \"artikel_id\", \"menge\") VALUES (7, 1, 1, 3);",
               "probe": "",
               "ordered": false,
               "columns": [
@@ -4177,6 +4254,70 @@
             }
           ],
           "compare": "set"
+        },
+        {
+          "title": "Detmold wartet noch",
+          "task": "Die Leitung nach Detmold macht Ärger. Wie viele Tickets, deren Betreff mit Detmold beginnt, sind noch offen? Die Spalte heißt anzahl.\n\nLernziel: Zeilen nach Muster und Status zählen.\n\n```ausgabe\nanzahl\n------\n1\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "solution": "SELECT COUNT(*) AS anzahl FROM ticket WHERE betreff LIKE 'Detmold%' AND status = 'offen'\n",
+          "hint": "Erst nach dem Betreff und dem Status auswählen, dann zählen.",
+          "requirements": [],
+          "alternatives": [
+            "SELECT COUNT(id) AS anzahl FROM ticket WHERE status = 'offen' AND betreff LIKE 'Detmold%'\n"
+          ],
+          "wrong": [
+            "SELECT COUNT(*) AS anzahl FROM ticket WHERE betreff LIKE 'Detmold%'\n"
+          ],
+          "topic": "IT-Tickets",
+          "id": "fm26",
+          "starter": "-- Schreib hier deine Abfrage\n",
+          "tests": [
+            {
+              "setup": "ticket",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "anzahl"
+              ],
+              "rows": [
+                [
+                  "1"
+                ]
+              ],
+              "expected": "anzahl\n------\n1\n\n1 Zeile",
+              "input": []
+            },
+            {
+              "setup": "ticket\nINSERT INTO ticket (id, betreff, prioritaet, status, techniker_id, erstellt, geloest) VALUES (20, 'Detmold: DSL nur 6 Mbit', 2, 'offen', 1, '2025-03-08', NULL), (21, 'Detmold: Leitung fällt aus', 1, 'offen', 1, '2025-03-09', NULL), (22, 'Drucker in Detmold klemmt', 3, 'offen', 2, '2025-03-08', NULL);",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "anzahl"
+              ],
+              "rows": [
+                [
+                  "3"
+                ]
+              ],
+              "expected": "anzahl\n------\n3\n\n1 Zeile",
+              "input": []
+            },
+            {
+              "setup": "ticket\nPRAGMA foreign_keys = OFF;\nDELETE FROM \"ticket\";\nDELETE FROM \"techniker\";\nPRAGMA foreign_keys = ON;",
+              "probe": "",
+              "ordered": false,
+              "columns": [
+                "anzahl"
+              ],
+              "rows": [
+                [
+                  "0"
+                ]
+              ],
+              "expected": "anzahl\n------\n0\n\n1 Zeile",
+              "input": []
+            }
+          ],
+          "compare": "set"
         }
       ]
     },
@@ -4312,7 +4453,7 @@
               "input": []
             },
             {
-              "setup": "shop\nINSERT INTO \"artikel\" (\"id\", \"name\", \"preis\", \"lager\") VALUES (5, 'Heft Zusatz', 2, 40);\nINSERT INTO \"kunde\" (\"id\", \"name\", \"stadt\") VALUES (5, 'Lena Berg Zusatz', 'Lage Zusatz');\nINSERT INTO \"bestellung\" (\"id\", \"kunde_id\", \"datum\") VALUES (5, 1, '2024-09-01 Zusatz');\nINSERT INTO \"position\" (\"id\", \"bestellung_id\", \"artikel_id\", \"menge\") VALUES (7, 1, 1, 3);",
+              "setup": "shop\nINSERT INTO \"artikel\" (\"id\", \"name\", \"preis\", \"lager\") VALUES (5, 'Heft Zusatz', 2, 40);\nINSERT INTO \"kunde\" (\"id\", \"name\", \"stadt\") VALUES (5, 'Lena Berg Zusatz', 'Detmold Zusatz');\nINSERT INTO \"bestellung\" (\"id\", \"kunde_id\", \"datum\") VALUES (5, 1, '2024-09-01 Zusatz');\nINSERT INTO \"position\" (\"id\", \"bestellung_id\", \"artikel_id\", \"menge\") VALUES (7, 1, 1, 3);",
               "probe": "SELECT name, lager FROM artikel ORDER BY id",
               "ordered": true,
               "columns": [
@@ -5431,7 +5572,7 @@
               "input": []
             },
             {
-              "setup": "shop\nINSERT INTO \"artikel\" (\"id\", \"name\", \"preis\", \"lager\") VALUES (5, 'Heft Zusatz', 2, 40);\nINSERT INTO \"kunde\" (\"id\", \"name\", \"stadt\") VALUES (5, 'Lena Berg Zusatz', 'Lage Zusatz');\nINSERT INTO \"bestellung\" (\"id\", \"kunde_id\", \"datum\") VALUES (5, 1, '2024-09-01 Zusatz');\nINSERT INTO \"position\" (\"id\", \"bestellung_id\", \"artikel_id\", \"menge\") VALUES (7, 1, 1, 3);",
+              "setup": "shop\nINSERT INTO \"artikel\" (\"id\", \"name\", \"preis\", \"lager\") VALUES (5, 'Heft Zusatz', 2, 40);\nINSERT INTO \"kunde\" (\"id\", \"name\", \"stadt\") VALUES (5, 'Lena Berg Zusatz', 'Detmold Zusatz');\nINSERT INTO \"bestellung\" (\"id\", \"kunde_id\", \"datum\") VALUES (5, 1, '2024-09-01 Zusatz');\nINSERT INTO \"position\" (\"id\", \"bestellung_id\", \"artikel_id\", \"menge\") VALUES (7, 1, 1, 3);",
               "probe": "",
               "ordered": false,
               "columns": [
@@ -5492,7 +5633,7 @@
         },
         {
           "title": "Spielbericht",
-          "task": "Zeige zu jedem Spiel den Heimnamen, den Gastnamen, die Heimtore, die Gasttore und die Differenz aus Heimtore minus Gasttore.\n\n```ausgabe\nheim         | gast         | heim_tore | gast_tore | differenz\n-------------+--------------+-----------+-----------+----------\nFC Lage      | SC Bielefeld | 2         | 1         | 1\nTuS Herford  | FC Lage      | 0         | 0         | 0\nSC Bielefeld | TuS Herford  | 3         | 2         | 1\nFC Lage      | TuS Herford  | 1         | 4         | -3\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "task": "Zeige zu jedem Spiel den Heimnamen, den Gastnamen, die Heimtore, die Gasttore und die Differenz aus Heimtore minus Gasttore.\n\n```ausgabe\nheim         | gast         | heim_tore | gast_tore | differenz\n-------------+--------------+-----------+-----------+----------\nFC Detmold   | SC Bielefeld | 2         | 1         | 1\nTuS Herford  | FC Detmold   | 0         | 0         | 0\nSC Bielefeld | TuS Herford  | 3         | 2         | 1\nFC Detmold   | TuS Herford  | 1         | 4         | -3\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "SELECT h.name AS heim, g.name AS gast, s.heim_tore, s.gast_tore,\n       s.heim_tore - s.gast_tore AS differenz\nFROM spiel AS s\nJOIN verein AS h ON h.id = s.heim_id\nJOIN verein AS g ON g.id = s.gast_id\n",
           "hint": "Jedes Spiel hat zwei Vereine. Die Differenz darf auch unter 0 liegen.",
           "requirements": [],
@@ -5519,7 +5660,7 @@
               ],
               "rows": [
                 [
-                  "FC Lage",
+                  "FC Detmold",
                   "SC Bielefeld",
                   "2",
                   "1",
@@ -5527,7 +5668,7 @@
                 ],
                 [
                   "TuS Herford",
-                  "FC Lage",
+                  "FC Detmold",
                   "0",
                   "0",
                   "0"
@@ -5540,14 +5681,14 @@
                   "1"
                 ],
                 [
-                  "FC Lage",
+                  "FC Detmold",
                   "TuS Herford",
                   "1",
                   "4",
                   "-3"
                 ]
               ],
-              "expected": "heim         | gast         | heim_tore | gast_tore | differenz\n-------------+--------------+-----------+-----------+----------\nFC Lage      | SC Bielefeld | 2         | 1         | 1\nTuS Herford  | FC Lage      | 0         | 0         | 0\nSC Bielefeld | TuS Herford  | 3         | 2         | 1\nFC Lage      | TuS Herford  | 1         | 4         | -3\n\n4 Zeilen",
+              "expected": "heim         | gast         | heim_tore | gast_tore | differenz\n-------------+--------------+-----------+-----------+----------\nFC Detmold   | SC Bielefeld | 2         | 1         | 1\nTuS Herford  | FC Detmold   | 0         | 0         | 0\nSC Bielefeld | TuS Herford  | 3         | 2         | 1\nFC Detmold   | TuS Herford  | 1         | 4         | -3\n\n4 Zeilen",
               "input": []
             },
             {
@@ -5566,7 +5707,7 @@
               "input": []
             },
             {
-              "setup": "fussball\nINSERT INTO \"verein\" (\"id\", \"name\", \"stadt\") VALUES (4, 'FC Lage Zusatz', 'Lage Zusatz');\nINSERT INTO \"spiel\" (\"id\", \"heim_id\", \"gast_id\", \"heim_tore\", \"gast_tore\", \"datum\") VALUES (5, 1, 2, 2, 1, '2024-08-10 Zusatz');\nINSERT INTO \"spieler\" (\"id\", \"name\", \"verein_id\", \"position\", \"tore\") VALUES (7, 'Mara Hoff Zusatz', 1, 'Sturm Zusatz', 7);",
+              "setup": "fussball\nINSERT INTO \"verein\" (\"id\", \"name\", \"stadt\") VALUES (4, 'FC Detmold Zusatz', 'Detmold Zusatz');\nINSERT INTO \"spiel\" (\"id\", \"heim_id\", \"gast_id\", \"heim_tore\", \"gast_tore\", \"datum\") VALUES (5, 1, 2, 2, 1, '2024-08-10 Zusatz');\nINSERT INTO \"spieler\" (\"id\", \"name\", \"verein_id\", \"position\", \"tore\") VALUES (7, 'Mara Hoff Zusatz', 1, 'Sturm Zusatz', 7);",
               "probe": "",
               "ordered": false,
               "columns": [
@@ -5578,7 +5719,7 @@
               ],
               "rows": [
                 [
-                  "FC Lage",
+                  "FC Detmold",
                   "SC Bielefeld",
                   "2",
                   "1",
@@ -5586,7 +5727,7 @@
                 ],
                 [
                   "TuS Herford",
-                  "FC Lage",
+                  "FC Detmold",
                   "0",
                   "0",
                   "0"
@@ -5599,21 +5740,21 @@
                   "1"
                 ],
                 [
-                  "FC Lage",
+                  "FC Detmold",
                   "TuS Herford",
                   "1",
                   "4",
                   "-3"
                 ],
                 [
-                  "FC Lage",
+                  "FC Detmold",
                   "SC Bielefeld",
                   "2",
                   "1",
                   "1"
                 ]
               ],
-              "expected": "heim         | gast         | heim_tore | gast_tore | differenz\n-------------+--------------+-----------+-----------+----------\nFC Lage      | SC Bielefeld | 2         | 1         | 1\nTuS Herford  | FC Lage      | 0         | 0         | 0\nSC Bielefeld | TuS Herford  | 3         | 2         | 1\nFC Lage      | TuS Herford  | 1         | 4         | -3\nFC Lage      | SC Bielefeld | 2         | 1         | 1\n\n5 Zeilen",
+              "expected": "heim         | gast         | heim_tore | gast_tore | differenz\n-------------+--------------+-----------+-----------+----------\nFC Detmold   | SC Bielefeld | 2         | 1         | 1\nTuS Herford  | FC Detmold   | 0         | 0         | 0\nSC Bielefeld | TuS Herford  | 3         | 2         | 1\nFC Detmold   | TuS Herford  | 1         | 4         | -3\nFC Detmold   | SC Bielefeld | 2         | 1         | 1\n\n5 Zeilen",
               "input": []
             }
           ],
@@ -5963,7 +6104,7 @@
         },
         {
           "title": "Sicht für die Zentrale",
-          "task": "Lege die Sicht offene_dringend an. Sie liefert id und betreff aller nicht gelösten Tickets mit Priorität 1 oder 2.\n\nLernziel: Eine wiederverwendbare Abfrage als Sicht speichern.\n\n```ausgabe\nid | betreff\n---+---------------------\n2  | VPN bricht ab\n4  | Mailserver langsam\n7  | Laptop startet nicht\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
+          "task": "Lege die Sicht offene_dringend an. Sie liefert id und betreff aller nicht gelösten Tickets mit Priorität 1 oder 2.\n\nLernziel: Eine wiederverwendbare Abfrage als Sicht speichern.\n\n```ausgabe\nid | betreff\n---+-------------------------------\n2  | Detmold: Leitung bricht ab\n4  | Detmold: Internet sehr langsam\n7  | Laptop startet nicht\n```\n\nBeim Prüfen wird dieselbe Frage noch mit anderen Zeilen gestellt.",
           "solution": "CREATE VIEW offene_dringend AS SELECT id, betreff FROM ticket WHERE status <> 'geloest' AND prioritaet <= 2\n",
           "hint": "Eine Sicht speichert die Frage, nicht die Antwort.",
           "requirements": [],
@@ -5988,18 +6129,18 @@
               "rows": [
                 [
                   "2",
-                  "VPN bricht ab"
+                  "Detmold: Leitung bricht ab"
                 ],
                 [
                   "4",
-                  "Mailserver langsam"
+                  "Detmold: Internet sehr langsam"
                 ],
                 [
                   "7",
                   "Laptop startet nicht"
                 ]
               ],
-              "expected": "id | betreff\n---+---------------------\n2  | VPN bricht ab\n4  | Mailserver langsam\n7  | Laptop startet nicht\n\n3 Zeilen",
+              "expected": "id | betreff\n---+-------------------------------\n2  | Detmold: Leitung bricht ab\n4  | Detmold: Internet sehr langsam\n7  | Laptop startet nicht\n\n3 Zeilen",
               "input": []
             },
             {
@@ -6013,7 +6154,7 @@
               "rows": [
                 [
                   "2",
-                  "VPN bricht ab"
+                  "Detmold: Leitung bricht ab"
                 ],
                 [
                   "3",
@@ -6021,14 +6162,14 @@
                 ],
                 [
                   "4",
-                  "Mailserver langsam"
+                  "Detmold: Internet sehr langsam"
                 ],
                 [
                   "7",
                   "Laptop startet nicht"
                 ]
               ],
-              "expected": "id | betreff\n---+---------------------\n2  | VPN bricht ab\n3  | Passwort vergessen\n4  | Mailserver langsam\n7  | Laptop startet nicht\n\n4 Zeilen",
+              "expected": "id | betreff\n---+-------------------------------\n2  | Detmold: Leitung bricht ab\n3  | Passwort vergessen\n4  | Detmold: Internet sehr langsam\n7  | Laptop startet nicht\n\n4 Zeilen",
               "input": []
             },
             {

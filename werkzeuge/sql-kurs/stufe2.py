@@ -1124,12 +1124,12 @@ Ein leeres Rückgabefeld prüfst du mit `IS NULL`: das Buch ist noch nicht zurü
             SELECT vorname
             FROM schueler
           """)]),
-        A("Spieler von FC Lage",
-          "Welche Spielernamen gehören zum Verein FC Lage?",
+        A("Spieler von FC Detmold",
+          "Welche Spielernamen gehören zum Verein FC Detmold?",
           c("""
             SELECT name
             FROM spieler
-            WHERE verein_id = (SELECT id FROM verein WHERE name = 'FC Lage')
+            WHERE verein_id = (SELECT id FROM verein WHERE name = 'FC Detmold')
           """),
           "Nur die Spieler dieses Vereins.",
           "fussball",
@@ -1137,7 +1137,7 @@ Ein leeres Rückgabefeld prüfst du mit `IS NULL`: das Buch ist noch nicht zurü
             SELECT s.name
             FROM spieler s
             JOIN verein v ON v.id = s.verein_id
-            WHERE v.name = 'FC Lage'
+            WHERE v.name = 'FC Detmold'
           """)],
           falsch=[c("""
             SELECT name

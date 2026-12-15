@@ -235,7 +235,7 @@ LESSONS = [
             WHERE klasse_id = 1 zeigt die Vornamen der Klasse mit der Nummer 1.
 
             Das Gleichheitszeichen vergleicht zwei Seiten. Texte stehen in einfachen
-            Anführungszeichen, Zahlen nicht. stadt = 'Lage' sucht das Wort Lage.
+            Anführungszeichen, Zahlen nicht. stadt = 'Detmold' sucht das Wort Detmold.
             position = 'Sturm' sucht genau diese Position. Groß- und Kleinschreibung
             zählen beim Gleichheitszeichen mit.
 
@@ -399,19 +399,19 @@ LESSONS = [
                 """),),
             ),
             A(
-                "Kunden aus Lage",
-                "Welche Kunden wohnen in Lage? Zeige Name und Stadt.",
+                "Kunden aus Detmold",
+                "Welche Kunden wohnen in Detmold? Zeige Name und Stadt.",
                 c("""
                     SELECT name, stadt
                     FROM kunde
-                    WHERE stadt = 'Lage'
+                    WHERE stadt = 'Detmold'
                 """),
-                "Die Stadt muss genau Lage sein.",
+                "Die Stadt muss genau Detmold sein.",
                 "shop",
                 alt=(c("""
                     SELECT k.name AS name, k.stadt AS stadt
                     FROM kunde AS k
-                    WHERE k.stadt = 'Lage'
+                    WHERE k.stadt = 'Detmold'
                 """),),
                 falsch=(c("""
                     SELECT name, stadt
@@ -1176,8 +1176,8 @@ LESSONS = [
         1,
         "Derselbe Wert steht oft in vielen Zeilen. Manchmal willst du ihn nur einmal sehen.",
         text("""
-            SELECT stadt FROM kunde zeigt die Stadt jeder Zeile. Wohnen zwei Kunden in Lage,
-            steht Lage zweimal in der Ausgabe. DISTINCT zieht gleiche Ausgabezeilen zusammen.
+            SELECT stadt FROM kunde zeigt die Stadt jeder Zeile. Wohnen zwei Kunden in Detmold,
+            steht Detmold zweimal in der Ausgabe. DISTINCT zieht gleiche Ausgabezeilen zusammen.
             SELECT DISTINCT stadt FROM kunde zeigt jede Stadt nur einmal.
 
             Es zählen nur die Spalten, die hinter SELECT stehen. SELECT DISTINCT position
@@ -1217,15 +1217,15 @@ LESSONS = [
                 "DISTINCT entfernt Wiederholungen und lässt jeden Ausgabe-Wert nur einmal übrig.",
             ),
             Q(
-                "Was bleibt von Lage, Lage und Herford mit DISTINCT?",
+                "Was bleibt von Detmold, Detmold und Herford mit DISTINCT?",
                 [
-                    "Nur Lage",
-                    "Lage und Herford",
-                    "Lage, Lage und Herford",
+                    "Nur Detmold",
+                    "Detmold und Herford",
+                    "Detmold, Detmold und Herford",
                     "Nur Herford",
                 ],
                 1,
-                "Die zweite Lage fällt weg, zwei verschiedene Städte bleiben beide stehen.",
+                "Das zweite Detmold fällt weg, zwei verschiedene Städte bleiben beide stehen.",
             ),
             Q(
                 "Braucht DISTINCT ein ORDER BY?",

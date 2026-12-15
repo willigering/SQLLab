@@ -735,21 +735,21 @@ Leser, Titel und Autorname brauchen drei Tabellen. Eine innere Verbindung zum Au
             """),),
         ),
         A(
-            "Nur aus Lage",
-            "Zeige Name und Tore nur für Spieler, deren Verein in der Stadt Lage liegt. Die Spalten heißen name und tore.",
+            "Nur aus Detmold",
+            "Zeige Name und Tore nur für Spieler, deren Verein in der Stadt Detmold liegt. Die Spalten heißen name und tore.",
             _sql("""
             SELECT spieler.name, spieler.tore
             FROM spieler
             JOIN verein ON spieler.verein_id = verein.id
-            WHERE verein.stadt = 'Lage'
+            WHERE verein.stadt = 'Detmold'
             """),
-            "Nur Spieler, deren Verein in der Stadt Lage ist.",
+            "Nur Spieler, deren Verein in der Stadt Detmold ist.",
             "fussball",
             alt=(_sql("""
             SELECT s.name, s.tore
             FROM spieler AS s
             JOIN verein AS v ON s.verein_id = v.id
-            WHERE v.stadt = 'Lage'
+            WHERE v.stadt = 'Detmold'
             """),),
             falsch=(_sql("""
             SELECT spieler.name, spieler.tore
@@ -1046,8 +1046,8 @@ Kunden ohne Bestellung zählst du mit `COUNT(bestellung.id)` nach einem `LEFT JO
             """),),
         ),
         A(
-            "Kunden aus Lage",
-            "Zeige die Kunden aus Lage und die Anzahl ihrer Bestellungen. Die Anzahl heißt anzahl. Die Namensspalte heißt name.",
+            "Kunden aus Detmold",
+            "Zeige die Kunden aus Detmold und die Anzahl ihrer Bestellungen. Die Anzahl heißt anzahl. Die Namensspalte heißt name.",
             _sql("""
             WITH je_kunde AS (
                 SELECT kunde.name, kunde.stadt, COUNT(bestellung.id) AS anzahl
@@ -1057,9 +1057,9 @@ Kunden ohne Bestellung zählst du mit `COUNT(bestellung.id)` nach einem `LEFT JO
             )
             SELECT name, anzahl
             FROM je_kunde
-            WHERE stadt = 'Lage'
+            WHERE stadt = 'Detmold'
             """),
-            "Nur Kunden aus Lage. Die Anzahl der Bestellungen heißt anzahl.",
+            "Nur Kunden aus Detmold. Die Anzahl der Bestellungen heißt anzahl.",
             "shop",
             alt=(_sql("""
             SELECT name, anzahl
@@ -1069,7 +1069,7 @@ Kunden ohne Bestellung zählst du mit `COUNT(bestellung.id)` nach einem `LEFT JO
                 LEFT JOIN bestellung ON bestellung.kunde_id = kunde.id
                 GROUP BY kunde.id, kunde.name, kunde.stadt
             ) AS je_kunde
-            WHERE stadt = 'Lage'
+            WHERE stadt = 'Detmold'
             """),),
             falsch=(_sql("""
             SELECT kunde.name, COUNT(bestellung.id) AS anzahl

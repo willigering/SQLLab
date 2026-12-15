@@ -77,6 +77,13 @@ LEICHT = [
       "SQLite verbindet Texte mit zwei senkrechten Strichen. MySQL und MariaDB nutzen dafür die Funktion CONCAT.", "personal",
       ["""SELECT name || ' (' || strftime('%Y', eintritt) || ')' AS schild FROM mitarbeiter"""],
       ["""SELECT name || ' ' || substr(eintritt, 1, 4) AS schild FROM mitarbeiter"""], "Personal"),
+    N("Meldungen aus Detmold", "Texte nach einem Muster durchsuchen.",
+      "Im Büro Detmold ist die Internetleitung schlecht. Zeige Nummer (id) und Betreff aller Tickets, deren Betreff mit dem Ortsnamen Detmold beginnt.",
+      """SELECT id, betreff FROM ticket WHERE betreff LIKE 'Detmold%'""",
+      "Der Rest des Betreffs ist egal. Ein Platzhalter steht für beliebig viele Zeichen.", "ticket",
+      ["""SELECT id, betreff FROM ticket WHERE substr(betreff, 1, 7) = 'Detmold'"""],
+      ["""SELECT id, betreff FROM ticket WHERE betreff LIKE 'Detmold'"""], "IT-Tickets",
+      extra=(T("ticket\nINSERT INTO ticket (id, betreff, prioritaet, status, techniker_id, erstellt, geloest) VALUES (20, 'Detmold: DSL nur 6 Mbit', 2, 'offen', 1, '2025-03-08', NULL), (21, 'Drucker in Detmold klemmt', 3, 'offen', 2, '2025-03-08', NULL);"),)),
 ]
 
 MITTEL = [
@@ -147,6 +154,13 @@ MITTEL = [
       "Innerhalb der Summe lässt sich je Zeile entscheiden, was gezählt wird.", "lager",
       ["""SELECT teil_id, SUM(MAX(menge, 0)) AS zugang, SUM(MAX(-menge, 0)) AS abgang FROM bewegung GROUP BY teil_id"""],
       ["""SELECT teil_id, SUM(menge) AS zugang, SUM(-menge) AS abgang FROM bewegung GROUP BY teil_id"""], "Warenlager"),
+    N("Detmold wartet noch", "Zeilen nach Muster und Status zählen.",
+      "Die Leitung nach Detmold macht Ärger. Wie viele Tickets, deren Betreff mit Detmold beginnt, sind noch offen? Die Spalte heißt anzahl.",
+      """SELECT COUNT(*) AS anzahl FROM ticket WHERE betreff LIKE 'Detmold%' AND status = 'offen'""",
+      "Erst nach dem Betreff und dem Status auswählen, dann zählen.", "ticket",
+      ["""SELECT COUNT(id) AS anzahl FROM ticket WHERE status = 'offen' AND betreff LIKE 'Detmold%'"""],
+      ["""SELECT COUNT(*) AS anzahl FROM ticket WHERE betreff LIKE 'Detmold%'"""], "IT-Tickets",
+      extra=(T("ticket\nINSERT INTO ticket (id, betreff, prioritaet, status, techniker_id, erstellt, geloest) VALUES (20, 'Detmold: DSL nur 6 Mbit', 2, 'offen', 1, '2025-03-08', NULL), (21, 'Detmold: Leitung fällt aus', 1, 'offen', 1, '2025-03-09', NULL), (22, 'Drucker in Detmold klemmt', 3, 'offen', 2, '2025-03-08', NULL);"),)),
 ]
 
 SCHWER = [
