@@ -184,8 +184,22 @@ public partial class MainWindow : Window
             if (PruefenKnopf.IsEnabled && PruefenKnopf.Visibility == Visibility.Visible) _ = Pruefen();
             e.Handled = true;
         }
-        else if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.Control && IstWerkstattEditor())
-        { _ = WerkstattAktuelleAnweisung(); e.Handled = true; }
+        else if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            // Strg+Enter wie in DBeaver: In der Werkstatt läuft die Anweisung am Cursor, sonst wie F5 die ganze Abfrage.
+            // Ein offenes Vorschlagsfenster wird geschlossen, es wird weder etwas übernommen noch eine Zeile eingefügt.
+            bool werkstatt = IstWerkstattEditor();
+            var fokus = Keyboard.FocusedElement;
+            bool fremdesTextfeld = fokus is System.Windows.Controls.Primitives.TextBoxBase or PasswordBox
+                || (fokus is ICSharpCode.AvalonEdit.Editing.TextArea && !Editor.TextArea.IsKeyboardFocused);
+            if (werkstatt || SQLLab.Engine.Tastenregeln.StrgEnterFuehrtAus(true, Editor.TextArea.IsKeyboardFocused, fremdesTextfeld))
+            {
+                vervollstaendiger?.Schliessen();
+                if (werkstatt) _ = WerkstattAktuelleAnweisung();
+                else if (AusfuehrenKnopf.IsEnabled) _ = Ausfuehren();
+                e.Handled = true;
+            }
+        }
         else if (e.Key == Key.S && Keyboard.Modifiers == ModifierKeys.Control && notizSeite?.IsKeyboardFocusWithin != true)
         { Speichern(); e.Handled = true; }
     }
