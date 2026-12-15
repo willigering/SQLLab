@@ -50,5 +50,5 @@ public partial class MainWindow
     }
 
     /// <summary>Ersetzt den Editorinhalt so, dass Strg+Z ihn zurückholt.</summary>
-    void ChiquitaUebernehmen(string code) => Editor.Document.Text = code.Replace("\n", Environment.NewLine);
+    void ChiquitaUebernehmen(string code) => CodeInEditor(code.Replace("\n", Environment.NewLine));
 }

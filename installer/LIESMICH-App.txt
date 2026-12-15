@@ -10,7 +10,7 @@ Version 1.3.0 · Entwickelt von Willi Gering · Gering Digital
 3. Falls Windows SmartScreen warnt: Prüfe Downloadquelle und SHA-256-Prüfsumme.
    Die Anwendung ist derzeit nicht digital signiert. Sicherheitswarnungen nicht ungeprüft umgehen.
 
-Tasten: F5 ausführen, Umschalt+F5 stoppen, F6 Übung prüfen, Strg+Enter die aktuelle Anweisung in der Werkstatt, Strg+S speichern,
+Tasten: F5 ausführen, Umschalt+F5 stoppen, F6 Übung prüfen, Strg+Enter die Anweisung am Cursor, Alt+X das ganze Skript oder die Markierung, Strg+S speichern,
 Kürzel + Tab Tab = Codeausschnitt (sel, wh, ob, jn ...).
 Fortschritt: %AppData%\SQLLab\fortschritt.json (getrennt von den anderen Lern-Apps).
 Mehrere Rechner: Einstellungen > Lernstand > "Ordner wählen…" oder "OneDrive verwenden".

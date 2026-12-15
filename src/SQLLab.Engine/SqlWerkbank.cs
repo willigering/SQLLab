@@ -592,11 +592,154 @@ public static class SqlWerkbank
         return sb.ToString().Trim() + (sql.TrimEnd().EndsWith(';') ? "" : "");
     }
 
+    /// <summary>
+    /// Strg+Enter im Lernmodus (wie in DBeaver): die Anweisung am Cursor. Weil jeder Lauf mit frischen Daten beginnt,
+    /// laufen ändernde Anweisungen darüber (CREATE, INSERT, UPDATE …) vorher mit, reine Abfragen darüber nicht.
+    /// Jede Anweisung bleibt in ihrer Zeile, damit Fehlermeldungen auf die richtige Zeile zeigen.
+    /// </summary>
+    public static string AnweisungMitVorlauf(string? sql, int offset)
+    {
+        string text = sql ?? "";
+        var teile = Anweisungen(text);
+        if (teile.Count == 0) return text;
+        int zeile = 1;
+        int bis = Math.Clamp(offset, 0, text.Length);
+        for (int i = 0; i < bis; i++)
+            if (text[i] == '\n') zeile++;
+        int treffer = 0;
+        for (int i = 0; i < teile.Count; i++)
+            if (teile[i].Zeile <= zeile) treffer = i;
+        var sb = new StringBuilder();
+        int aktuelleZeile = 1;
+        for (int i = 0; i <= treffer; i++)
+        {
+            if (i < treffer && IstNurLesend(teile[i].Sql)) continue;
+            while (aktuelleZeile < teile[i].Zeile) { sb.Append('\n'); aktuelleZeile++; }
+            string teil = teile[i].Sql;
+            sb.Append(teil);
+            aktuelleZeile += teil.Count(c => c == '\n');
+            if (i < treffer && !teil.TrimEnd().EndsWith(';')) sb.Append(';');
+        }
+        return sb.ToString();
+    }
+
+    /// <summary>
+    /// Teilt ein Skript an den Semikolons in Anweisungen, ohne die Datenbank zu fragen (Tabellen, die erst ein
+    /// CREATE darüber anlegt, stören also nicht). Beachtet Texte, Namen in Anführungszeichen, Backticks und Klammern,
+    /// Kommentare und die BEGIN … END-Blöcke von Triggern. <c>Zeile</c> ist die erste Zeile mit Inhalt.
+    /// </summary>
+    public static List<(string Sql, int Zeile)> Anweisungen(string? sql)
+    {
+        var liste = new List<(string, int)>();
+        string text = sql ?? "";
+        int n = text.Length, start = 0, zeile = 1;
+        int startZeile = -1;          // erste Zeile mit Inhalt (auch Kommentar) im aktuellen Stück
+        bool inhalt = false;          // Code außerhalb von Kommentaren gesehen
+        var woerter = new List<string>();
+        bool trigger = false;
+        int tiefe = 0;
+        bool begonnen = false;
+
+        void Abschliessen(int ende)
+        {
+            string stueck = text[start..ende].Trim();
+            if (inhalt && stueck.Length > 0) liste.Add((stueck, startZeile < 0 ? zeile : startZeile));
+            start = ende;
+            startZeile = -1;
+            inhalt = false;
+            woerter.Clear();
+            trigger = false;
+            tiefe = 0;
+            begonnen = false;
+        }
+
+        int i = 0;
+        while (i < n)
+        {
+            char c = text[i];
+            if (c == '\n') { zeile++; i++; continue; }
+            if (char.IsWhiteSpace(c)) { i++; continue; }
+            if (startZeile < 0) startZeile = zeile;
+            if (c == '-' && i + 1 < n && text[i + 1] == '-')
+            {
+                while (i < n && text[i] != '\n') i++;
+                continue;
+            }
+            if (c == '/' && i + 1 < n && text[i + 1] == '*')
+            {
+                int e = text.IndexOf("*/", i + 2, StringComparison.Ordinal);
+                int bis = e < 0 ? n : e + 2;
+                for (int k = i; k < bis; k++) if (text[k] == '\n') zeile++;
+                i = bis;
+                continue;
+            }
+            inhalt = true;
+            if (c is '\'' or '"' or '\u0060' or '[')
+            {
+                char zu = c == '[' ? ']' : c;
+                i++;
+                while (i < n)
+                {
+                    if (text[i] == '\n') zeile++;
+                    if (text[i] == zu)
+                    {
+                        if (zu != ']' && i + 1 < n && text[i + 1] == zu) { i += 2; continue; }
+                        break;
+                    }
+                    i++;
+                }
+                i++;
+                continue;
+            }
+            if (char.IsLetter(c) || c == '_')
+            {
+                int w = i;
+                while (i < n && (char.IsLetterOrDigit(text[i]) || text[i] == '_')) i++;
+                string wort = text[w..i].ToUpperInvariant();
+                if (woerter.Count < 4)
+                {
+                    woerter.Add(wort);
+                    if (woerter.Count >= 2 && woerter[0] == "CREATE"
+                        && (woerter[1] == "TRIGGER" || (woerter.Count >= 3 && woerter[1] is "TEMP" or "TEMPORARY" && woerter[2] == "TRIGGER")))
+                        trigger = true;
+                }
+                if (trigger)
+                {
+                    if (wort is "BEGIN" or "CASE") { tiefe++; begonnen = true; }
+                    else if (wort == "END" && tiefe > 0) tiefe--;
+                }
+                continue;
+            }
+            if (c == ';' && (!trigger || (begonnen && tiefe == 0)))
+            {
+                Abschliessen(i + 1);
+                i++;
+                continue;
+            }
+            i++;
+        }
+        Abschliessen(n);
+        return liste;
+    }
+
+    /// <summary>SELECT, WITH … SELECT, VALUES, EXPLAIN oder ein lesendes PRAGMA ändert nichts.</summary>
+    public static bool IstNurLesend(string? sql)
+    {
+        string nackt = System.Text.RegularExpressions.Regex.Replace(sql ?? "", @"--[^\n]*|/\*[\s\S]*?\*/", " ").Trim();
+        var m = System.Text.RegularExpressions.Regex.Match(nackt, @"^\(*\s*([A-Za-z]+)");
+        if (!m.Success) return true;
+        string wort = m.Groups[1].Value.ToUpperInvariant();
+        if (wort == "PRAGMA") return !nackt.Contains('=');
+        if (wort == "WITH")
+            return !System.Text.RegularExpressions.Regex.IsMatch(nackt, @"\)\s*(INSERT|UPDATE|DELETE|REPLACE)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        return wort is "SELECT" or "VALUES" or "EXPLAIN";
+    }
+
     /// <summary>Die Anweisung, in der der Cursor steht. F5 führt weiter das ganze Skript aus.</summary>
     public static string AnweisungBei(string? sql, int offset)
     {
         string text = sql ?? "";
-        var teile = SqlMotor.Teile(text);
+        var teile = Anweisungen(text);
         if (teile.Count == 0) return text;
         int zeile = 1;
         int bis = Math.Clamp(offset, 0, text.Length);

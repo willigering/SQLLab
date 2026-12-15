@@ -10,11 +10,13 @@ namespace SQLLab;
 public partial class MainWindow
 {
     const string SpielwieseStart = """
--- Spielwiese: Hier kannst du alles ausprobieren.
--- F5 = Ausführen. Links wählst du die Datenbank: die Übungsdatenbank oder Nordwind (ein Feinkosthandel mit Kunden, Bestellungen und Artikeln).
+-- Willkommen auf der Spielwiese! Hier kannst du alles ausprobieren.
+-- Strg+Enter führt den Befehl aus, in dem der Cursor steht.
+-- Alt+X oder F5 führt das ganze Skript aus. Ist etwas markiert, läuft nur die Markierung.
+-- Links im Navigator wählst du die Datenbank: die Übungsdatenbank oder Nordwind.
 
 SELECT vorname, nachname
-FROM schueler
+FROM schueler;
 """;
 
     void Nav_Checked(object sender, RoutedEventArgs e)
@@ -202,8 +204,8 @@ FROM schueler
     void SeiteSpielwiese()
     {
         PruefenKnopf.Visibility = Visibility.Collapsed;
-        SetzeEditorKontext("spielwiese", SpielwieseStart, Array.Empty<string>(), "Spielwiese");
-        SeitenKopf("Code-Editor – Spielwiese", "Hier gibt es keine Aufgaben. Schreib rechts eine Abfrage und führe sie mit F5 aus. Oben rechts wählst du die Beispieldatenbank. Dein Text wird automatisch gespeichert.", "\uE943");
+        SetzeEditorKontext(SpielwieseSchluessel(spielwieseReiter), SpielwieseStandard(spielwieseReiter), Array.Empty<string>(), "Spielwiese");
+        SeitenKopf("Code-Editor – Spielwiese", "Hier gibt es keine Aufgaben. Schreib rechts eine Abfrage. Strg+Enter führt die Anweisung am Cursor aus, Alt+X oder F5 das ganze Skript. Mit „+“ über dem Editor öffnest du weitere Editoren. Links im Navigator siehst du Tabellen, Spalten und Views; ein Doppelklick fügt den Namen ein. Dein Text wird automatisch gespeichert.", "\uE943");
 
         SeitenInhalt.Children.Add(Ui.Text("Vorlagen zum Ausprobieren", 15.5, "TextHell", FontWeights.SemiBold, new Thickness(0, 0, 0, 10)));
         var raster = new UniformGrid { Columns = 3 };

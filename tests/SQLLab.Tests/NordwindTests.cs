@@ -28,12 +28,47 @@ public class NordwindTests
     }
 
     [Fact]
-    public void Nordwind_hat_elf_Tabellen_im_Originalumfang()
+    public void Nordwind_hat_acht_Tabellen_und_drei_Sichten_wie_in_Access()
     {
         var namen = SqlMotor.TabellenNamen("nordwind");
-        Assert.Equal(11, namen.Count);
-        foreach (var n in new[] { "Artikel", "Bestelldetails", "Bestellungen", "Gebiete", "Kategorien", "Kunden", "Lieferanten", "Personal", "PersonalGebiete", "Regionen", "Versandfirmen" })
-            Assert.Contains(n, namen);
+        Assert.Equal(new[] { "Artikel", "Bestelldetails", "Bestellungen", "Kategorien", "Kunden", "Lieferanten", "Personal", "Versandfirmen" },
+            namen.OrderBy(n => n, StringComparer.Ordinal).ToArray());
+        var sichten = SqlMotor.Katalog("nordwind").Objekte.Where(o => o.Art == "view").Select(o => o.Name).OrderBy(n => n, StringComparer.Ordinal).ToArray();
+        Assert.Equal(new[] { "Artikelliste", "Bestellsummen", "Kategorieumsätze" }, sichten);
+    }
+
+    [Fact]
+    public void Kunden_hat_die_Spalten_und_Typen_aus_dem_Bild()
+    {
+        var kunden = SqlMotor.Schema("nordwind").Single(t => t.Name == "Kunden");
+        var erwartet = new (string Name, string Typ)[]
+        {
+            ("Kunden-Code", "VARCHAR(5)"), ("Firma", "VARCHAR(40)"), ("Kontaktperson", "VARCHAR(30)"), ("Position", "VARCHAR(30)"),
+            ("Straße", "VARCHAR(60)"), ("Ort", "VARCHAR(15)"), ("Region", "VARCHAR(15)"), ("PLZ", "VARCHAR(10)"),
+            ("Land", "VARCHAR(15)"), ("Telefon", "VARCHAR(24)"), ("Telefax", "VARCHAR(24)"),
+        };
+        Assert.Equal(erwartet.Select(e => e.Name), kunden.Spalten.Select(s => s.Name));
+        Assert.Equal(erwartet.Select(e => e.Typ), kunden.Spalten.Select(s => s.Typ.ToUpperInvariant()));
+        Assert.True(kunden.Spalten[0].Primaer);
+        Assert.Equal(1, kunden.Spalten.Count(s => s.Primaer));
+    }
+
+    [Theory]
+    [InlineData("Artikel", "Artikel-Nr")]
+    [InlineData("Bestellungen", "Bestell-Nr")]
+    [InlineData("Kategorien", "Kategorie-Nr")]
+    [InlineData("Lieferanten", "Lieferanten-Nr")]
+    [InlineData("Personal", "Personal-Nr")]
+    [InlineData("Versandfirmen", "Firmen-Nr")]
+    public void Schluessel_heissen_wie_in_Access(string tabelle, string schluessel) =>
+        Assert.Equal(schluessel, SqlMotor.Schema("nordwind").Single(t => t.Name == tabelle).Spalten.Single(s => s.Primaer).Name);
+
+    [Fact]
+    public async Task Sichten_liefern_Daten()
+    {
+        Assert.Equal("69", await Wert("SELECT COUNT(*) FROM Artikelliste"));
+        Assert.Equal("830", await Wert("SELECT COUNT(*) FROM Bestellsummen"));
+        Assert.Equal("8", await Wert("SELECT COUNT(*) FROM Kategorieumsätze"));
     }
 
     [Theory]
@@ -62,20 +97,21 @@ public class NordwindTests
     [Fact]
     public async Task Join_ueber_vier_Tabellen_klappt()
     {
-        string ergebnis = await Wert("SELECT COUNT(*) FROM Kunden k JOIN Bestellungen b ON b.KundenCode = k.KundenCode " +
-            "JOIN Bestelldetails d ON d.BestellNr = b.BestellNr JOIN Artikel a ON a.ArtikelNr = d.ArtikelNr WHERE k.KundenCode = 'ALFKI'");
+        string ergebnis = await Wert("SELECT COUNT(*) FROM Kunden k JOIN Bestellungen b ON b.`Kunden-Code` = k.`Kunden-Code` " +
+            "JOIN Bestelldetails d ON d.`Bestell-Nr` = b.`Bestell-Nr` JOIN Artikel a ON a.`Artikel-Nr` = d.`Artikel-Nr` WHERE k.`Kunden-Code` = 'ALFKI'");
         Assert.Equal("12", ergebnis);
-        Assert.Equal("Getränke", await Wert("SELECT Kategoriename FROM Kategorien WHERE KategorieNr = 1"));
-        Assert.Equal("Chai", await Wert("SELECT Artikelname FROM Artikel WHERE ArtikelNr = 1"));
+        Assert.Equal("Getränke", await Wert("SELECT Kategoriename FROM Kategorien WHERE `Kategorie-Nr` = 1"));
+        Assert.Equal("Chai", await Wert("SELECT Artikelname FROM Artikel WHERE [Artikel-Nr] = 1"));
     }
 
     [Fact]
-    public async Task Namen_haben_weder_Leerzeichen_noch_Umlaute()
+    public async Task Namen_haben_keine_Leerzeichen()
     {
+        // Wie in Access: Bindestrich in Schlüsseln (Kunden-Code), Umlaute und ß erlaubt (Straße), aber nie Leerzeichen.
         foreach (var t in SqlMotor.Schema("nordwind"))
         {
-            Assert.Matches("^[A-Za-z_][A-Za-z0-9_]*$", t.Name);
-            foreach (var s in t.Spalten) Assert.Matches("^[A-Za-z_][A-Za-z0-9_]*$", s.Name);
+            Assert.Matches(@"^[\p{L}_][\p{L}0-9_]*$", t.Name);
+            foreach (var s in t.Spalten) Assert.Matches(@"^[\p{L}_][\p{L}0-9_-]*$", s.Name);
         }
         await Task.CompletedTask;
     }
@@ -103,7 +139,7 @@ public class NordwindTests
     public void Umschalten_tauscht_Schema_und_Vorschlaege()
     {
         SqlKontext.Setzen("nordwind");
-        Assert.Equal(11, SqlKontext.Schema.Count);
+        Assert.Equal(8, SqlKontext.Schema.Count);
         Assert.Contains(SqlKontext.Schema, t => t.Name == "Bestelldetails");
         SqlKontext.Setzen("schule");
         Assert.DoesNotContain(SqlKontext.Schema, t => t.Name == "Kunden");
@@ -119,22 +155,23 @@ public class NordwindTests
         try
         {
             var liste = await Vervollstaendigung.Standard.VorschlaegeAsync("", 0);
-            foreach (var n in new[] { "Artikel", "Bestelldetails", "Kunden", "Artikelname", "Einzelpreis", "Frachtkosten", "Bestelldatum" })
+            foreach (var n in new[] { "Artikel", "Bestelldetails", "Kunden", "Artikelname", "Einzelpreis", "Frachtkosten", "Bestelldatum", "Straße" })
                 Assert.Equal(n, liste!.Vorschlaege.Single(x => x.FilterText == n).Einfuegen);
+            Assert.Equal("`Kunden-Code`", liste!.Vorschlaege.Single(x => x.FilterText == "Kunden-Code").Einfuegen);
             Assert.Equal("ORDER", liste!.Vorschlaege.First(x => x.FilterText == "ORDER").Einfuegen);
         }
         finally { SqlKontext.Setzen("schule"); }
     }
 
     [Fact]
-    public async Task Vorschlag_setzt_Namen_mit_Leerzeichen_in_Anfuehrungszeichen()
+    public async Task Vorschlag_setzt_Namen_mit_Leerzeichen_in_Backticks()
     {
         SqlKontext.Setzen("CREATE TABLE \"Mein Ding\" (\"a b\" INTEGER, c INTEGER);");
         try
         {
             var liste = await Vervollstaendigung.Standard.VorschlaegeAsync("", 0);
-            Assert.Equal("\"Mein Ding\"", liste!.Vorschlaege.Single(x => x.FilterText == "Mein Ding").Einfuegen);
-            Assert.Equal("\"a b\"", liste.Vorschlaege.Single(x => x.FilterText == "a b").Einfuegen);
+            Assert.Equal("`Mein Ding`", liste!.Vorschlaege.Single(x => x.FilterText == "Mein Ding").Einfuegen);
+            Assert.Equal("`a b`", liste.Vorschlaege.Single(x => x.FilterText == "a b").Einfuegen);
             Assert.Equal("c", liste.Vorschlaege.Single(x => x.FilterText == "c").Einfuegen);
         }
         finally { SqlKontext.Setzen("schule"); }

@@ -270,7 +270,7 @@ public partial class MainWindow
         bool erledigt = IstErledigt(a);
         fortschritt.LetzteFreieAufgabe = a.Id;
         PruefenKnopf.Visibility = Visibility.Visible;
-        SetzeEditorKontext(a.Id, a.Startcode, a.Tests.FirstOrDefault()?.Eingabe ?? new List<string>(), $"Freie Aufgabe · {s.Titel} {index + 1}");
+        SetzeEditorKontext(a.Id, a.Startcode, a.Tests.FirstOrDefault()?.Eingabe ?? new List<string>(), $"Freie Aufgabe · {s.Titel} {index + 1}", a, index + 1);
 
         sp.Children.Add(Ui.Text($"{s.Titel}   ›   Aufgabe {index + 1} von {s.Aufgaben.Count}   ›   {a.Thema}", 11, "TextGedimmt", rand: new Thickness(0, 0, 0, 6)));
         var kopf = new WrapPanel();
@@ -382,8 +382,8 @@ public partial class MainWindow
         if (laeuft || aufgabe == null || stufe == null) return;
         bool warErledigt = IstErledigt(aufgabe);
         SpeichereEditor();
-        string code = Editor.Text;
-        pruefStartCode = code;
+        string code = EditorCodeFuerLauf();   // der Aufgaben-Kommentar zählt beim Prüfen nicht
+        pruefStartCode = Editor.Text;
         int nr = LaufStart();
         TabAusgabe.IsChecked = true;
         aufteilung?.ZeigeAusgabe();

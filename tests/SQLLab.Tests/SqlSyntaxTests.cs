@@ -224,14 +224,14 @@ public class SqlSyntaxTests
     [Fact]
     public void Nordwind_Tabellen_Aliase_und_Spalten()
     {
-        string sql = "SELECT k.Firma, d.Anzahl FROM Kunden k JOIN Bestellungen b ON b.KundenCode = k.KundenCode JOIN Bestelldetails d ON d.BestellNr = b.BestellNr";
+        string sql = "SELECT k.Firma, d.Anzahl FROM Kunden k JOIN Bestellungen b ON b.`Kunden-Code` = k.`Kunden-Code` JOIN Bestelldetails d ON d.`Bestell-Nr` = b.`Bestell-Nr`";
         var tabellen = Gefaerbt(sql, "nordwind", SqlBezeichnerArt.Tabelle);
         Assert.Equal(new[] { "Kunden", "Bestellungen", "Bestelldetails" }, tabellen);
         var spalten = Gefaerbt(sql, "nordwind", SqlBezeichnerArt.Spalte);
         Assert.Contains("Firma", spalten);
         Assert.Contains("Anzahl", spalten);
-        Assert.Contains("KundenCode", spalten);
-        Assert.Contains("BestellNr", spalten);
+        Assert.Contains("`Kunden-Code`", spalten);
+        Assert.Contains("`Bestell-Nr`", spalten);
     }
 
     [Fact]

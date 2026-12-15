@@ -1,12 +1,13 @@
 -- Nordwind: die Beispieldatenbank Northwind (Microsoft) mit deutschen Namen, nach der SQLite-Fassung von JP White.
 -- Beide Quellen stehen unter der MIT-Lizenz, siehe THIRD-PARTY-NOTICES.txt.
 -- Erfundene Beispieldaten einer Feinkostfirma: 91 Kunden, 830 Bestellungen, 2155 Bestelldetails, 77 Artikel.
+-- Aufbau wie die deutsche Access-Ausgabe: 8 Tabellen und 3 Sichten. Namen mit Bindestrich stehen in Backticks, z. B. `Kunden-Code`.
 CREATE TABLE Kategorien (
-  KategorieNr INTEGER PRIMARY KEY,
-  Kategoriename TEXT NOT NULL,
+  `Kategorie-Nr` INTEGER PRIMARY KEY,
+  Kategoriename VARCHAR(20) NOT NULL,
   Beschreibung TEXT
 );
-INSERT INTO Kategorien (KategorieNr, Kategoriename, Beschreibung) VALUES
+INSERT INTO Kategorien (`Kategorie-Nr`, Kategoriename, Beschreibung) VALUES
   (1, 'Getränke', 'Alkoholfreie Getränke, Kaffee, Tee, Bier und Wein'),
   (2, 'Gewürze', 'Süße und herzhafte Soßen, Relishes, Brotaufstriche und Gewürze'),
   (3, 'Süßwaren', 'Desserts, Süßigkeiten und süßes Gebäck'),
@@ -16,20 +17,20 @@ INSERT INTO Kategorien (KategorieNr, Kategoriename, Beschreibung) VALUES
   (7, 'Obst/Gemüse', 'Trockenobst und Bohnenquark'),
   (8, 'Meeresfrüchte', 'Seetang und Fisch');
 CREATE TABLE Lieferanten (
-  LieferantenNr INTEGER PRIMARY KEY,
-  Firma TEXT NOT NULL,
-  Kontaktperson TEXT,
-  Position TEXT,
-  Adresse TEXT,
-  Ort TEXT,
-  Region TEXT,
-  PLZ TEXT,
-  Land TEXT,
-  Telefon TEXT,
-  Fax TEXT,
+  `Lieferanten-Nr` INTEGER PRIMARY KEY,
+  Firma VARCHAR(40) NOT NULL,
+  Kontaktperson VARCHAR(30),
+  Position VARCHAR(30),
+  Straße VARCHAR(60),
+  Ort VARCHAR(15),
+  Region VARCHAR(15),
+  PLZ VARCHAR(10),
+  Land VARCHAR(15),
+  Telefon VARCHAR(24),
+  Telefax VARCHAR(24),
   Homepage TEXT
 );
-INSERT INTO Lieferanten (LieferantenNr, Firma, Kontaktperson, Position, Adresse, Ort, Region, PLZ, Land, Telefon, Fax, Homepage) VALUES
+INSERT INTO Lieferanten (`Lieferanten-Nr`, Firma, Kontaktperson, Position, Straße, Ort, Region, PLZ, Land, Telefon, Telefax, Homepage) VALUES
   (1, 'Exotic Liquids', 'Charlotte Cooper', 'Purchasing Manager', '49 Gilbert St.', 'London', NULL, 'EC1 4SD', 'UK', '(171) 555-2222', NULL, NULL),
   (2, 'New Orleans Cajun Delights', 'Shelley Burke', 'Order Administrator', 'P.O. Box 78934', 'New Orleans', 'LA', '70117', 'USA', '(100) 555-4822', NULL, '#CAJUN.HTM#'),
   (3, 'Grandma Kelly''s Homestead', 'Regina Murphy', 'Sales Representative', '707 Oxford Rd.', 'Ann Arbor', 'MI', '48104', 'USA', '(313) 555-5735', '(313) 555-3349', NULL),
@@ -69,20 +70,20 @@ Hunter''s Hill', 'Sydney', 'NSW', '2042', 'Australia', '(02) 555-5914', '(02) 55
 3, rue des Alpes', 'Annecy', NULL, '74000', 'France', '38.76.98.06', '38.76.98.58', NULL),
   (29, 'Forêts d''érables', 'Chantal Goulet', 'Accounting Manager', '148 rue Chasseur', 'Ste-Hyacinthe', 'Québec', 'J2S 7S8', 'Canada', '(514) 555-2955', '(514) 555-2921', NULL);
 CREATE TABLE Artikel (
-  ArtikelNr INTEGER PRIMARY KEY,
-  Artikelname TEXT NOT NULL,
-  LieferantenNr INTEGER,
-  KategorieNr INTEGER,
-  Liefereinheit TEXT,
+  `Artikel-Nr` INTEGER PRIMARY KEY,
+  Artikelname VARCHAR(40) NOT NULL,
+  `Lieferanten-Nr` INTEGER,
+  `Kategorie-Nr` INTEGER,
+  Liefereinheit VARCHAR(20),
   Einzelpreis REAL DEFAULT 0,
   Lagerbestand INTEGER DEFAULT 0,
   BestellteEinheiten INTEGER DEFAULT 0,
   Mindestbestand INTEGER DEFAULT 0,
-  Auslaufartikel INTEGER NOT NULL DEFAULT 0,
-  FOREIGN KEY (LieferantenNr) REFERENCES Lieferanten(LieferantenNr),
-  FOREIGN KEY (KategorieNr) REFERENCES Kategorien(KategorieNr)
+  Auslaufartikel BOOLEAN NOT NULL DEFAULT 0,
+  FOREIGN KEY (`Lieferanten-Nr`) REFERENCES Lieferanten(`Lieferanten-Nr`),
+  FOREIGN KEY (`Kategorie-Nr`) REFERENCES Kategorien(`Kategorie-Nr`)
 );
-INSERT INTO Artikel (ArtikelNr, Artikelname, LieferantenNr, KategorieNr, Liefereinheit, Einzelpreis, Lagerbestand, BestellteEinheiten, Mindestbestand, Auslaufartikel) VALUES
+INSERT INTO Artikel (`Artikel-Nr`, Artikelname, `Lieferanten-Nr`, `Kategorie-Nr`, Liefereinheit, Einzelpreis, Lagerbestand, BestellteEinheiten, Mindestbestand, Auslaufartikel) VALUES
   (1, 'Chai', 1, 1, '10 boxes x 20 bags', 18, 39, 0, 10, 0),
   (2, 'Chang', 1, 1, '24 - 12 oz bottles', 19, 17, 40, 25, 0),
   (3, 'Aniseed Syrup', 1, 2, '12 - 550 ml bottles', 10, 13, 70, 25, 0),
@@ -161,19 +162,19 @@ INSERT INTO Artikel (ArtikelNr, Artikelname, LieferantenNr, KategorieNr, Liefere
   (76, 'Lakkalikööri', 23, 1, '500 ml', 18, 57, 0, 20, 0),
   (77, 'Original Frankfurter grüne Soße', 12, 2, '12 boxes', 13, 32, 0, 15, 0);
 CREATE TABLE Kunden (
-  KundenCode TEXT PRIMARY KEY,
-  Firma TEXT NOT NULL,
-  Kontaktperson TEXT,
-  Position TEXT,
-  Adresse TEXT,
-  Ort TEXT,
-  Region TEXT,
-  PLZ TEXT,
-  Land TEXT,
-  Telefon TEXT,
-  Fax TEXT
+  `Kunden-Code` VARCHAR(5) PRIMARY KEY,
+  Firma VARCHAR(40) NOT NULL,
+  Kontaktperson VARCHAR(30),
+  Position VARCHAR(30),
+  Straße VARCHAR(60),
+  Ort VARCHAR(15),
+  Region VARCHAR(15),
+  PLZ VARCHAR(10),
+  Land VARCHAR(15),
+  Telefon VARCHAR(24),
+  Telefax VARCHAR(24)
 );
-INSERT INTO Kunden (KundenCode, Firma, Kontaktperson, Position, Adresse, Ort, Region, PLZ, Land, Telefon, Fax) VALUES
+INSERT INTO Kunden (`Kunden-Code`, Firma, Kontaktperson, Position, Straße, Ort, Region, PLZ, Land, Telefon, Telefax) VALUES
   ('ALFKI', 'Alfreds Futterkiste', 'Maria Anders', 'Sales Representative', 'Obere Str. 57', 'Berlin', NULL, '12209', 'Germany', '030-0074321', '030-0076545'),
   ('ANATR', 'Ana Trujillo Emparedados y helados', 'Ana Trujillo', 'Owner', 'Avda. de la Constitución 2222', 'México D.F.', NULL, '05021', 'Mexico', '(5) 555-4729', '(5) 555-3745'),
   ('ANTON', 'Antonio Moreno Taquería', 'Antonio Moreno', 'Owner', 'Mataderos  2312', 'México D.F.', NULL, '05023', 'Mexico', '(5) 555-3932', NULL),
@@ -266,25 +267,25 @@ INSERT INTO Kunden (KundenCode, Firma, Kontaktperson, Position, Adresse, Ort, Re
   ('WILMK', 'Wilman Kala', 'Matti Karttunen', 'Owner/Marketing Assistant', 'Keskuskatu 45', 'Helsinki', NULL, '21240', 'Finland', '90-224 8858', '90-224 8858'),
   ('WOLZA', 'Wolski  Zajazd', 'Zbyszek Piestrzeniewicz', 'Owner', 'ul. Filtrowa 68', 'Warszawa', NULL, '01-012', 'Poland', '(26) 642-7012', '(26) 642-7012');
 CREATE TABLE Personal (
-  PersonalNr INTEGER PRIMARY KEY,
-  Nachname TEXT NOT NULL,
-  Vorname TEXT NOT NULL,
-  Position TEXT,
-  Anrede TEXT,
-  Geburtsdatum TEXT,
-  Einstellung TEXT,
-  Adresse TEXT,
-  Ort TEXT,
-  Region TEXT,
-  PLZ TEXT,
-  Land TEXT,
-  TelefonPrivat TEXT,
-  Durchwahl TEXT,
-  Notizen TEXT,
+  `Personal-Nr` INTEGER PRIMARY KEY,
+  Nachname VARCHAR(20) NOT NULL,
+  Vorname VARCHAR(10) NOT NULL,
+  Position VARCHAR(30),
+  Anrede VARCHAR(25),
+  Geburtsdatum DATE,
+  Einstellung DATE,
+  Straße VARCHAR(60),
+  Ort VARCHAR(15),
+  Region VARCHAR(15),
+  PLZ VARCHAR(10),
+  Land VARCHAR(15),
+  Telefon VARCHAR(24),
+  Durchwahl VARCHAR(4),
+  Bemerkungen TEXT,
   Vorgesetzter INTEGER,
-  FOREIGN KEY (Vorgesetzter) REFERENCES Personal(PersonalNr)
+  FOREIGN KEY (Vorgesetzter) REFERENCES Personal(`Personal-Nr`)
 );
-INSERT INTO Personal (PersonalNr, Nachname, Vorname, Position, Anrede, Geburtsdatum, Einstellung, Adresse, Ort, Region, PLZ, Land, TelefonPrivat, Durchwahl, Notizen, Vorgesetzter) VALUES
+INSERT INTO Personal (`Personal-Nr`, Nachname, Vorname, Position, Anrede, Geburtsdatum, Einstellung, Straße, Ort, Region, PLZ, Land, Telefon, Durchwahl, Bemerkungen, Vorgesetzter) VALUES
   (1, 'Davolio', 'Nancy', 'Sales Representative', 'Ms.', '1948-12-08', '1992-05-01', '507 - 20th Ave. E.Apt. 2A', 'Seattle', 'WA', '98122', 'USA', '(206) 555-9857', '5467', 'Education includes a BA in psychology from Colorado State University in 1970.  She also completed "The Art of the Cold Call."  Nancy is a member of Toastmasters International.', 2),
   (2, 'Fuller', 'Andrew', 'Vice President, Sales', 'Dr.', '1952-02-19', '1992-08-14', '908 W. Capital Way', 'Tacoma', 'WA', '98401', 'USA', '(206) 555-9482', '3457', 'Andrew received his BTS commercial in 1974 and a Ph.D. in international marketing from the University of Dallas in 1981.  He is fluent in French and Italian and reads German.  He joined the company as a sales representative, was promoted to sales manager in January 1992 and to vice president of sales in March 1993.  Andrew is a member of the Sales Management Roundtable, the Seattle Chamber of Commerce, and the Pacific Rim Importers Association.', NULL),
   (3, 'Leverling', 'Janet', 'Sales Representative', 'Ms.', '1963-08-30', '1992-04-01', '722 Moss Bay Blvd.', 'Kirkland', 'WA', '98033', 'USA', '(206) 555-3412', '3355', 'Janet has a BS degree in chemistry from Boston College (1984).  She has also completed a certificate program in food retailing management.  Janet was hired as a sales associate in 1991 and promoted to sales representative in February 1992.', 2),
@@ -296,161 +297,35 @@ Miner Rd.', 'London', NULL, 'EC2 7JR', 'UK', '(71) 555-7773', '428', 'Michael is
 Winchester Way', 'London', NULL, 'RG1 9SP', 'UK', '(71) 555-5598', '465', 'Robert King served in the Peace Corps and traveled extensively before completing his degree in English at the University of Michigan in 1992, the year he joined the company.  After completing a course entitled "Selling in Europe," he was transferred to the London office in March 1993.', 5),
   (8, 'Callahan', 'Laura', 'Inside Sales Coordinator', 'Ms.', '1958-01-09', '1994-03-05', '4726 - 11th Ave. N.E.', 'Seattle', 'WA', '98105', 'USA', '(206) 555-1189', '2344', 'Laura received a BA in psychology from the University of Washington.  She has also completed a course in business French.  She reads and writes French.', 2),
   (9, 'Dodsworth', 'Anne', 'Sales Representative', 'Ms.', '1966-01-27', '1994-11-15', '7 Houndstooth Rd.', 'London', NULL, 'WG2 7LT', 'UK', '(71) 555-4444', '452', 'Anne has a BA degree in English from St. Lawrence College.  She is fluent in French and German.', 5);
-CREATE TABLE Regionen (
-  RegionNr INTEGER PRIMARY KEY,
-  Regionsbezeichnung TEXT NOT NULL
-);
-INSERT INTO Regionen (RegionNr, Regionsbezeichnung) VALUES
-  (1, 'Eastern'),
-  (2, 'Western'),
-  (3, 'Northern'),
-  (4, 'Southern');
-CREATE TABLE Gebiete (
-  GebietNr TEXT PRIMARY KEY,
-  Gebietsbezeichnung TEXT NOT NULL,
-  RegionNr INTEGER NOT NULL,
-  FOREIGN KEY (RegionNr) REFERENCES Regionen(RegionNr)
-);
-INSERT INTO Gebiete (GebietNr, Gebietsbezeichnung, RegionNr) VALUES
-  ('01581', 'Westboro', 1),
-  ('01730', 'Bedford', 1),
-  ('01833', 'Georgetow', 1),
-  ('02116', 'Boston', 1),
-  ('02139', 'Cambridge', 1),
-  ('02184', 'Braintree', 1),
-  ('02903', 'Providence', 1),
-  ('03049', 'Hollis', 3),
-  ('03801', 'Portsmouth', 3),
-  ('06897', 'Wilton', 1),
-  ('07960', 'Morristown', 1),
-  ('08837', 'Edison', 1),
-  ('10019', 'New York', 1),
-  ('10038', 'New York', 1),
-  ('11747', 'Mellvile', 1),
-  ('14450', 'Fairport', 1),
-  ('19428', 'Philadelphia', 3),
-  ('19713', 'Neward', 1),
-  ('20852', 'Rockville', 1),
-  ('27403', 'Greensboro', 1),
-  ('27511', 'Cary', 1),
-  ('29202', 'Columbia', 4),
-  ('30346', 'Atlanta', 4),
-  ('31406', 'Savannah', 4),
-  ('32859', 'Orlando', 4),
-  ('33607', 'Tampa', 4),
-  ('40222', 'Louisville', 1),
-  ('44122', 'Beachwood', 3),
-  ('45839', 'Findlay', 3),
-  ('48075', 'Southfield', 3),
-  ('48084', 'Troy', 3),
-  ('48304', 'Bloomfield Hills', 3),
-  ('53404', 'Racine', 3),
-  ('55113', 'Roseville', 3),
-  ('55439', 'Minneapolis', 3),
-  ('60179', 'Hoffman Estates', 2),
-  ('60601', 'Chicago', 2),
-  ('72716', 'Bentonville', 4),
-  ('75234', 'Dallas', 4),
-  ('78759', 'Austin', 4),
-  ('80202', 'Denver', 2),
-  ('80909', 'Colorado Springs', 2),
-  ('85014', 'Phoenix', 2),
-  ('85251', 'Scottsdale', 2),
-  ('90405', 'Santa Monica', 2),
-  ('94025', 'Menlo Park', 2),
-  ('94105', 'San Francisco', 2),
-  ('95008', 'Campbell', 2),
-  ('95054', 'Santa Clara', 2),
-  ('95060', 'Santa Cruz', 2),
-  ('98004', 'Bellevue', 2),
-  ('98052', 'Redmond', 2),
-  ('98104', 'Seattle', 2);
-CREATE TABLE PersonalGebiete (
-  PersonalNr INTEGER NOT NULL,
-  GebietNr TEXT NOT NULL,
-  PRIMARY KEY (PersonalNr, GebietNr),
-  FOREIGN KEY (PersonalNr) REFERENCES Personal(PersonalNr),
-  FOREIGN KEY (GebietNr) REFERENCES Gebiete(GebietNr)
-);
-INSERT INTO PersonalGebiete (PersonalNr, GebietNr) VALUES
-  (1, '06897'),
-  (1, '19713'),
-  (2, '01581'),
-  (2, '01730'),
-  (2, '01833'),
-  (2, '02116'),
-  (2, '02139'),
-  (2, '02184'),
-  (2, '40222'),
-  (3, '30346'),
-  (3, '31406'),
-  (3, '32859'),
-  (3, '33607'),
-  (4, '20852'),
-  (4, '27403'),
-  (4, '27511'),
-  (5, '02903'),
-  (5, '07960'),
-  (5, '08837'),
-  (5, '10019'),
-  (5, '10038'),
-  (5, '11747'),
-  (5, '14450'),
-  (6, '85014'),
-  (6, '85251'),
-  (6, '98004'),
-  (6, '98052'),
-  (6, '98104'),
-  (7, '60179'),
-  (7, '60601'),
-  (7, '80202'),
-  (7, '80909'),
-  (7, '90405'),
-  (7, '94025'),
-  (7, '94105'),
-  (7, '95008'),
-  (7, '95054'),
-  (7, '95060'),
-  (8, '19428'),
-  (8, '44122'),
-  (8, '45839'),
-  (8, '53404'),
-  (9, '03049'),
-  (9, '03801'),
-  (9, '48075'),
-  (9, '48084'),
-  (9, '48304'),
-  (9, '55113'),
-  (9, '55439');
 CREATE TABLE Versandfirmen (
-  VersandNr INTEGER PRIMARY KEY,
-  Firma TEXT NOT NULL,
-  Telefon TEXT
+  `Firmen-Nr` INTEGER PRIMARY KEY,
+  Firma VARCHAR(40) NOT NULL,
+  Telefon VARCHAR(24)
 );
-INSERT INTO Versandfirmen (VersandNr, Firma, Telefon) VALUES
+INSERT INTO Versandfirmen (`Firmen-Nr`, Firma, Telefon) VALUES
   (1, 'Speedy Express', '(503) 555-9831'),
   (2, 'United Package', '(503) 555-3199'),
   (3, 'Federal Shipping', '(503) 555-9931');
 CREATE TABLE Bestellungen (
-  BestellNr INTEGER PRIMARY KEY,
-  KundenCode TEXT,
-  PersonalNr INTEGER,
-  Bestelldatum TEXT,
-  Lieferdatum TEXT,
-  Versanddatum TEXT,
-  Versandart INTEGER,
+  `Bestell-Nr` INTEGER PRIMARY KEY,
+  `Kunden-Code` VARCHAR(5),
+  `Personal-Nr` INTEGER,
+  Bestelldatum DATE,
+  Lieferdatum DATE,
+  Versanddatum DATE,
+  VersandÜber INTEGER,
   Frachtkosten REAL DEFAULT 0,
-  Empfaenger TEXT,
-  Lieferadresse TEXT,
-  Lieferort TEXT,
-  Lieferregion TEXT,
-  LieferPLZ TEXT,
-  Lieferland TEXT,
-  FOREIGN KEY (KundenCode) REFERENCES Kunden(KundenCode),
-  FOREIGN KEY (PersonalNr) REFERENCES Personal(PersonalNr),
-  FOREIGN KEY (Versandart) REFERENCES Versandfirmen(VersandNr)
+  Empfänger VARCHAR(40),
+  Straße VARCHAR(60),
+  Ort VARCHAR(15),
+  Region VARCHAR(15),
+  PLZ VARCHAR(10),
+  Bestimmungsland VARCHAR(15),
+  FOREIGN KEY (`Kunden-Code`) REFERENCES Kunden(`Kunden-Code`),
+  FOREIGN KEY (`Personal-Nr`) REFERENCES Personal(`Personal-Nr`),
+  FOREIGN KEY (VersandÜber) REFERENCES Versandfirmen(`Firmen-Nr`)
 );
-INSERT INTO Bestellungen (BestellNr, KundenCode, PersonalNr, Bestelldatum, Lieferdatum, Versanddatum, Versandart, Frachtkosten, Empfaenger, Lieferadresse, Lieferort, Lieferregion, LieferPLZ, Lieferland) VALUES
+INSERT INTO Bestellungen (`Bestell-Nr`, `Kunden-Code`, `Personal-Nr`, Bestelldatum, Lieferdatum, Versanddatum, VersandÜber, Frachtkosten, Empfänger, Straße, Ort, Region, PLZ, Bestimmungsland) VALUES
   (10248, 'VINET', 5, '1996-07-04', '1996-08-01', '1996-07-16', 3, 32.38, 'Vins et alcools Chevalier', '59 rue de l-Abbaye', 'Reims', NULL, '51100', 'France'),
   (10249, 'TOMSP', 6, '1996-07-05', '1996-08-16', '1996-07-10', 1, 11.61, 'Toms Spezialitäten', 'Luisenstr. 48', 'Münster', NULL, '44087', 'Germany'),
   (10250, 'HANAR', 4, '1996-07-08', '1996-08-05', '1996-07-12', 2, 65.83, 'Hanari Carnes', 'Rua do Paço, 67', 'Rio de Janeiro', 'RJ', '05454-876', 'Brazil'),
@@ -551,7 +426,7 @@ INSERT INTO Bestellungen (BestellNr, KundenCode, PersonalNr, Bestelldatum, Liefe
   (10345, 'QUICK', 2, '1996-11-04', '1996-12-02', '1996-11-11', 2, 249.06, 'QUICK-Stop', 'Taucherstraße 10', 'Cunewalde', NULL, '1307', 'Germany'),
   (10346, 'RATTC', 3, '1996-11-05', '1996-12-17', '1996-11-08', 3, 142.08, 'Rattlesnake Canyon Grocery', '2817 Milton Dr.', 'Albuquerque', 'NM', '87110', 'USA'),
   (10347, 'FAMIA', 4, '1996-11-06', '1996-12-04', '1996-11-08', 3, 3.1, 'Familia Arquibaldo', 'Rua Orós, 92', 'Sao Paulo', 'SP', '05442-030', 'Brazil');
-INSERT INTO Bestellungen (BestellNr, KundenCode, PersonalNr, Bestelldatum, Lieferdatum, Versanddatum, Versandart, Frachtkosten, Empfaenger, Lieferadresse, Lieferort, Lieferregion, LieferPLZ, Lieferland) VALUES
+INSERT INTO Bestellungen (`Bestell-Nr`, `Kunden-Code`, `Personal-Nr`, Bestelldatum, Lieferdatum, Versanddatum, VersandÜber, Frachtkosten, Empfänger, Straße, Ort, Region, PLZ, Bestimmungsland) VALUES
   (10348, 'WANDK', 4, '1996-11-07', '1996-12-05', '1996-11-15', 2, 0.78, 'Die Wandernde Kuh', 'Adenauerallee 900', 'Stuttgart', NULL, '70563', 'Germany'),
   (10349, 'SPLIR', 7, '1996-11-08', '1996-12-06', '1996-11-15', 1, 8.63, 'Split Rail Beer & Ale', 'P.O. Box 555', 'Lander', 'WY', '82520', 'USA'),
   (10350, 'LAMAI', 6, '1996-11-11', '1996-12-09', '1996-12-03', 2, 64.19, 'La maison d-Asie', '1 rue Alsace-Lorraine', 'Toulouse', NULL, '31000', 'France'),
@@ -652,7 +527,7 @@ INSERT INTO Bestellungen (BestellNr, KundenCode, PersonalNr, Bestelldatum, Liefe
   (10445, 'BERGS', 3, '1997-02-13', '1997-03-13', '1997-02-20', 1, 9.3, 'Berglunds snabbköp', 'Berguvsvägen  8', 'Luleå', NULL, 'S-958 22', 'Sweden'),
   (10446, 'TOMSP', 6, '1997-02-14', '1997-03-14', '1997-02-19', 1, 14.68, 'Toms Spezialitäten', 'Luisenstr. 48', 'Münster', NULL, '44087', 'Germany'),
   (10447, 'RICAR', 4, '1997-02-14', '1997-03-14', '1997-03-07', 2, 68.66, 'Ricardo Adocicados', 'Av. Copacabana, 267', 'Rio de Janeiro', 'RJ', '02389-890', 'Brazil');
-INSERT INTO Bestellungen (BestellNr, KundenCode, PersonalNr, Bestelldatum, Lieferdatum, Versanddatum, Versandart, Frachtkosten, Empfaenger, Lieferadresse, Lieferort, Lieferregion, LieferPLZ, Lieferland) VALUES
+INSERT INTO Bestellungen (`Bestell-Nr`, `Kunden-Code`, `Personal-Nr`, Bestelldatum, Lieferdatum, Versanddatum, VersandÜber, Frachtkosten, Empfänger, Straße, Ort, Region, PLZ, Bestimmungsland) VALUES
   (10448, 'RANCH', 4, '1997-02-17', '1997-03-17', '1997-02-24', 2, 38.82, 'Rancho grande', 'Av. del Libertador 900', 'Buenos Aires', NULL, '1010', 'Argentina'),
   (10449, 'BLONP', 3, '1997-02-18', '1997-03-18', '1997-02-27', 2, 53.3, 'Blondel père et fils', '24, place Kléber', 'Strasbourg', NULL, '67000', 'France'),
   (10450, 'VICTE', 8, '1997-02-19', '1997-03-19', '1997-03-11', 2, 7.23, 'Victuailles en stock', '2, rue du Commerce', 'Lyon', NULL, '69004', 'France'),
@@ -753,7 +628,7 @@ INSERT INTO Bestellungen (BestellNr, KundenCode, PersonalNr, Bestelldatum, Liefe
   (10545, 'LAZYK', 8, '1997-05-22', '1997-06-19', '1997-06-26', 2, 11.92, 'Lazy K Kountry Store', '12 Orchestra Terrace', 'Walla Walla', 'WA', '99362', 'USA'),
   (10546, 'VICTE', 1, '1997-05-23', '1997-06-20', '1997-05-27', 3, 194.72, 'Victuailles en stock', '2, rue du Commerce', 'Lyon', NULL, '69004', 'France'),
   (10547, 'SEVES', 3, '1997-05-23', '1997-06-20', '1997-06-02', 2, 178.43, 'Seven Seas Imports', '90 Wadhurst Rd.', 'London', NULL, 'OX15 4NB', 'UK');
-INSERT INTO Bestellungen (BestellNr, KundenCode, PersonalNr, Bestelldatum, Lieferdatum, Versanddatum, Versandart, Frachtkosten, Empfaenger, Lieferadresse, Lieferort, Lieferregion, LieferPLZ, Lieferland) VALUES
+INSERT INTO Bestellungen (`Bestell-Nr`, `Kunden-Code`, `Personal-Nr`, Bestelldatum, Lieferdatum, Versanddatum, VersandÜber, Frachtkosten, Empfänger, Straße, Ort, Region, PLZ, Bestimmungsland) VALUES
   (10548, 'TOMSP', 3, '1997-05-26', '1997-06-23', '1997-06-02', 2, 1.43, 'Toms Spezialitäten', 'Luisenstr. 48', 'Münster', NULL, '44087', 'Germany'),
   (10549, 'QUICK', 5, '1997-05-27', '1997-06-10', '1997-05-30', 1, 171.24, 'QUICK-Stop', 'Taucherstraße 10', 'Cunewalde', NULL, '1307', 'Germany'),
   (10550, 'GODOS', 7, '1997-05-28', '1997-06-25', '1997-06-06', 3, 4.32, 'Godos Cocina Típica', 'C/ Romero, 33', 'Sevilla', NULL, '41101', 'Spain'),
@@ -854,7 +729,7 @@ INSERT INTO Bestellungen (BestellNr, KundenCode, PersonalNr, Bestelldatum, Liefe
   (10645, 'HANAR', 4, '1997-08-26', '1997-09-23', '1997-09-02', 1, 12.41, 'Hanari Carnes', 'Rua do Paço, 67', 'Rio de Janeiro', 'RJ', '05454-876', 'Brazil'),
   (10646, 'HUNGO', 9, '1997-08-27', '1997-10-08', '1997-09-03', 3, 142.33, 'Hungry Owl All-Night Grocers', '8 Johnstown Road', 'Cork', 'Co. Cork', NULL, 'Ireland'),
   (10647, 'QUEDE', 4, '1997-08-27', '1997-09-10', '1997-09-03', 2, 45.54, 'Que Delícia', 'Rua da Panificadora, 12', 'Rio de Janeiro', 'RJ', '02389-673', 'Brazil');
-INSERT INTO Bestellungen (BestellNr, KundenCode, PersonalNr, Bestelldatum, Lieferdatum, Versanddatum, Versandart, Frachtkosten, Empfaenger, Lieferadresse, Lieferort, Lieferregion, LieferPLZ, Lieferland) VALUES
+INSERT INTO Bestellungen (`Bestell-Nr`, `Kunden-Code`, `Personal-Nr`, Bestelldatum, Lieferdatum, Versanddatum, VersandÜber, Frachtkosten, Empfänger, Straße, Ort, Region, PLZ, Bestimmungsland) VALUES
   (10648, 'RICAR', 5, '1997-08-28', '1997-10-09', '1997-09-09', 2, 14.25, 'Ricardo Adocicados', 'Av. Copacabana, 267', 'Rio de Janeiro', 'RJ', '02389-890', 'Brazil'),
   (10649, 'MAISD', 5, '1997-08-28', '1997-09-25', '1997-08-29', 3, 6.2, 'Maison Dewey', 'Rue Joseph-Bens 532', 'Bruxelles', NULL, 'B-1180', 'Belgium'),
   (10650, 'FAMIA', 5, '1997-08-29', '1997-09-26', '1997-09-03', 3, 176.81, 'Familia Arquibaldo', 'Rua Orós, 92', 'Sao Paulo', 'SP', '05442-030', 'Brazil'),
@@ -955,7 +830,7 @@ INSERT INTO Bestellungen (BestellNr, KundenCode, PersonalNr, Bestelldatum, Liefe
   (10745, 'QUICK', 9, '1997-11-18', '1997-12-16', '1997-11-27', 1, 3.52, 'QUICK-Stop', 'Taucherstraße 10', 'Cunewalde', NULL, '1307', 'Germany'),
   (10746, 'CHOPS', 1, '1997-11-19', '1997-12-17', '1997-11-21', 3, 31.43, 'Chop-suey Chinese', 'Hauptstr. 31', 'Bern', NULL, '3012', 'Switzerland'),
   (10747, 'PICCO', 6, '1997-11-19', '1997-12-17', '1997-11-26', 1, 117.33, 'Piccolo und mehr', 'Geislweg 14', 'Salzburg', NULL, '5020', 'Austria');
-INSERT INTO Bestellungen (BestellNr, KundenCode, PersonalNr, Bestelldatum, Lieferdatum, Versanddatum, Versandart, Frachtkosten, Empfaenger, Lieferadresse, Lieferort, Lieferregion, LieferPLZ, Lieferland) VALUES
+INSERT INTO Bestellungen (`Bestell-Nr`, `Kunden-Code`, `Personal-Nr`, Bestelldatum, Lieferdatum, Versanddatum, VersandÜber, Frachtkosten, Empfänger, Straße, Ort, Region, PLZ, Bestimmungsland) VALUES
   (10748, 'SAVEA', 3, '1997-11-20', '1997-12-18', '1997-11-28', 1, 232.55, 'Save-a-lot Markets', '187 Suffolk Ln.', 'Boise', 'ID', '83720', 'USA'),
   (10749, 'ISLAT', 4, '1997-11-20', '1997-12-18', '1997-12-19', 2, 61.53, 'Island Trading', 'Garden House Crowther Way', 'Cowes', 'Isle of Wight', 'PO31 7PJ', 'UK'),
   (10750, 'WARTH', 9, '1997-11-21', '1997-12-19', '1997-11-24', 1, 79.3, 'Wartian Herkku', 'Torikatu 38', 'Oulu', NULL, '90110', 'Finland'),
@@ -1056,7 +931,7 @@ INSERT INTO Bestellungen (BestellNr, KundenCode, PersonalNr, Bestelldatum, Liefe
   (10845, 'QUICK', 8, '1998-01-21', '1998-02-04', '1998-01-30', 1, 212.98, 'QUICK-Stop', 'Taucherstraße 10', 'Cunewalde', NULL, '1307', 'Germany'),
   (10846, 'SUPRD', 2, '1998-01-22', '1998-03-05', '1998-01-23', 3, 56.46, 'Suprêmes délices', 'Boulevard Tirou, 255', 'Charleroi', NULL, 'B-6000', 'Belgium'),
   (10847, 'SAVEA', 4, '1998-01-22', '1998-02-05', '1998-02-10', 3, 487.57, 'Save-a-lot Markets', '187 Suffolk Ln.', 'Boise', 'ID', '83720', 'USA');
-INSERT INTO Bestellungen (BestellNr, KundenCode, PersonalNr, Bestelldatum, Lieferdatum, Versanddatum, Versandart, Frachtkosten, Empfaenger, Lieferadresse, Lieferort, Lieferregion, LieferPLZ, Lieferland) VALUES
+INSERT INTO Bestellungen (`Bestell-Nr`, `Kunden-Code`, `Personal-Nr`, Bestelldatum, Lieferdatum, Versanddatum, VersandÜber, Frachtkosten, Empfänger, Straße, Ort, Region, PLZ, Bestimmungsland) VALUES
   (10848, 'CONSH', 7, '1998-01-23', '1998-02-20', '1998-01-29', 2, 38.24, 'Consolidated Holdings', 'Berkeley Gardens 12  Brewery', 'London', NULL, 'WX1 6LT', 'UK'),
   (10849, 'KOENE', 9, '1998-01-23', '1998-02-20', '1998-01-30', 2, 0.56, 'Königlich Essen', 'Maubelstr. 90', 'Brandenburg', NULL, '14776', 'Germany'),
   (10850, 'VICTE', 1, '1998-01-23', '1998-03-06', '1998-01-30', 1, 49.19, 'Victuailles en stock', '2, rue du Commerce', 'Lyon', NULL, '69004', 'France'),
@@ -1157,7 +1032,7 @@ INSERT INTO Bestellungen (BestellNr, KundenCode, PersonalNr, Bestelldatum, Liefe
   (10945, 'MORGK', 4, '1998-03-12', '1998-04-09', '1998-03-18', 1, 10.22, 'Morgenstern Gesundkost', 'Heerstr. 22', 'Leipzig', NULL, '4179', 'Germany'),
   (10946, 'VAFFE', 1, '1998-03-12', '1998-04-09', '1998-03-19', 2, 27.2, 'Vaffeljernet', 'Smagsloget 45', 'Århus', NULL, '8200', 'Denmark'),
   (10947, 'BSBEV', 3, '1998-03-13', '1998-04-10', '1998-03-16', 2, 3.26, 'B-s Beverages', 'Fauntleroy Circus', 'London', NULL, 'EC2 5NT', 'UK');
-INSERT INTO Bestellungen (BestellNr, KundenCode, PersonalNr, Bestelldatum, Lieferdatum, Versanddatum, Versandart, Frachtkosten, Empfaenger, Lieferadresse, Lieferort, Lieferregion, LieferPLZ, Lieferland) VALUES
+INSERT INTO Bestellungen (`Bestell-Nr`, `Kunden-Code`, `Personal-Nr`, Bestelldatum, Lieferdatum, Versanddatum, VersandÜber, Frachtkosten, Empfänger, Straße, Ort, Region, PLZ, Bestimmungsland) VALUES
   (10948, 'GODOS', 3, '1998-03-13', '1998-04-10', '1998-03-19', 3, 23.39, 'Godos Cocina Típica', 'C/ Romero, 33', 'Sevilla', NULL, '41101', 'Spain'),
   (10949, 'BOTTM', 2, '1998-03-13', '1998-04-10', '1998-03-17', 3, 74.44, 'Bottom-Dollar Markets', '23 Tsawassen Blvd.', 'Tsawassen', 'BC', 'T2F 8M4', 'Canada'),
   (10950, 'MAGAA', 1, '1998-03-16', '1998-04-13', '1998-03-23', 2, 2.5, 'Magazzini Alimentari Riuniti', 'Via Ludovico il Moro 22', 'Bergamo', NULL, '24100', 'Italy'),
@@ -1258,7 +1133,7 @@ INSERT INTO Bestellungen (BestellNr, KundenCode, PersonalNr, Bestelldatum, Liefe
   (11045, 'BOTTM', 6, '1998-04-23', '1998-05-21', NULL, 2, 70.58, 'Bottom-Dollar Markets', '23 Tsawassen Blvd.', 'Tsawassen', 'BC', 'T2F 8M4', 'Canada'),
   (11046, 'WANDK', 8, '1998-04-23', '1998-05-21', '1998-04-24', 2, 71.64, 'Die Wandernde Kuh', 'Adenauerallee 900', 'Stuttgart', NULL, '70563', 'Germany'),
   (11047, 'EASTC', 7, '1998-04-24', '1998-05-22', '1998-05-01', 3, 46.62, 'Eastern Connection', '35 King George', 'London', NULL, 'WX3 6FW', 'UK');
-INSERT INTO Bestellungen (BestellNr, KundenCode, PersonalNr, Bestelldatum, Lieferdatum, Versanddatum, Versandart, Frachtkosten, Empfaenger, Lieferadresse, Lieferort, Lieferregion, LieferPLZ, Lieferland) VALUES
+INSERT INTO Bestellungen (`Bestell-Nr`, `Kunden-Code`, `Personal-Nr`, Bestelldatum, Lieferdatum, Versanddatum, VersandÜber, Frachtkosten, Empfänger, Straße, Ort, Region, PLZ, Bestimmungsland) VALUES
   (11048, 'BOTTM', 7, '1998-04-24', '1998-05-22', '1998-04-30', 3, 24.12, 'Bottom-Dollar Markets', '23 Tsawassen Blvd.', 'Tsawassen', 'BC', 'T2F 8M4', 'Canada'),
   (11049, 'GOURL', 3, '1998-04-24', '1998-05-22', '1998-05-04', 1, 8.34, 'Gourmet Lanchonetes', 'Av. Brasil, 442', 'Campinas', 'SP', '04876-786', 'Brazil'),
   (11050, 'FOLKO', 8, '1998-04-27', '1998-05-25', '1998-05-05', 2, 59.41, 'Folk och fä HB', 'Åkergatan 24', 'Bräcke', NULL, 'S-844 67', 'Sweden'),
@@ -1290,19 +1165,19 @@ INSERT INTO Bestellungen (BestellNr, KundenCode, PersonalNr, Bestelldatum, Liefe
   (11076, 'BONAP', 4, '1998-05-06', '1998-06-03', NULL, 2, 38.28, 'Bon app-', '12, rue des Bouchers', 'Marseille', NULL, '13008', 'France'),
   (11077, 'RATTC', 1, '1998-05-06', '1998-06-03', NULL, 2, 8.53, 'Rattlesnake Canyon Grocery', '2817 Milton Dr.', 'Albuquerque', 'NM', '87110', 'USA');
 CREATE TABLE Bestelldetails (
-  BestellNr INTEGER NOT NULL,
-  ArtikelNr INTEGER NOT NULL,
+  `Bestell-Nr` INTEGER NOT NULL,
+  `Artikel-Nr` INTEGER NOT NULL,
   Einzelpreis REAL NOT NULL DEFAULT 0,
   Anzahl INTEGER NOT NULL DEFAULT 1,
   Rabatt REAL NOT NULL DEFAULT 0,
-  PRIMARY KEY (BestellNr, ArtikelNr),
+  PRIMARY KEY (`Bestell-Nr`, `Artikel-Nr`),
   CHECK (Rabatt >= 0 AND Rabatt <= 1),
   CHECK (Anzahl > 0),
   CHECK (Einzelpreis >= 0),
-  FOREIGN KEY (BestellNr) REFERENCES Bestellungen(BestellNr),
-  FOREIGN KEY (ArtikelNr) REFERENCES Artikel(ArtikelNr)
+  FOREIGN KEY (`Bestell-Nr`) REFERENCES Bestellungen(`Bestell-Nr`),
+  FOREIGN KEY (`Artikel-Nr`) REFERENCES Artikel(`Artikel-Nr`)
 );
-INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) VALUES
+INSERT INTO Bestelldetails (`Bestell-Nr`, `Artikel-Nr`, Einzelpreis, Anzahl, Rabatt) VALUES
   (10248, 11, 14, 12, 0),
   (10248, 42, 9.8, 10, 0),
   (10248, 72, 34.8, 5, 0),
@@ -1403,7 +1278,7 @@ INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) V
   (10284, 60, 27.2, 20, 0.25),
   (10284, 67, 11.2, 5, 0.25),
   (10285, 1, 14.4, 45, 0.2);
-INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) VALUES
+INSERT INTO Bestelldetails (`Bestell-Nr`, `Artikel-Nr`, Einzelpreis, Anzahl, Rabatt) VALUES
   (10285, 40, 14.7, 40, 0.2),
   (10285, 53, 26.2, 36, 0.2),
   (10286, 35, 14.4, 100, 0),
@@ -1504,7 +1379,7 @@ INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) V
   (10324, 35, 14.4, 70, 0.15),
   (10324, 46, 9.6, 30, 0),
   (10324, 59, 44, 40, 0.15);
-INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) VALUES
+INSERT INTO Bestelldetails (`Bestell-Nr`, `Artikel-Nr`, Einzelpreis, Anzahl, Rabatt) VALUES
   (10324, 63, 35.1, 80, 0.15),
   (10325, 6, 20, 6, 0),
   (10325, 13, 4.8, 12, 0),
@@ -1605,7 +1480,7 @@ INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) V
   (10359, 60, 27.2, 80, 0.05),
   (10360, 28, 36.4, 30, 0),
   (10360, 29, 99, 35, 0);
-INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) VALUES
+INSERT INTO Bestelldetails (`Bestell-Nr`, `Artikel-Nr`, Einzelpreis, Anzahl, Rabatt) VALUES
   (10360, 38, 210.8, 10, 0),
   (10360, 49, 16, 35, 0),
   (10360, 54, 5.9, 28, 0),
@@ -1706,7 +1581,7 @@ INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) V
   (10397, 21, 8, 10, 0.15),
   (10397, 51, 42.4, 18, 0.15),
   (10398, 35, 14.4, 30, 0);
-INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) VALUES
+INSERT INTO Bestelldetails (`Bestell-Nr`, `Artikel-Nr`, Einzelpreis, Anzahl, Rabatt) VALUES
   (10398, 55, 19.2, 120, 0.1),
   (10399, 68, 10, 60, 0),
   (10399, 71, 17.2, 30, 0),
@@ -1807,7 +1682,7 @@ INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) V
   (10436, 56, 30.4, 40, 0.1),
   (10436, 64, 26.6, 30, 0.1),
   (10436, 75, 6.2, 24, 0.1);
-INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) VALUES
+INSERT INTO Bestelldetails (`Bestell-Nr`, `Artikel-Nr`, Einzelpreis, Anzahl, Rabatt) VALUES
   (10437, 53, 26.2, 15, 0),
   (10438, 19, 7.3, 15, 0.2),
   (10438, 34, 11.2, 20, 0.2),
@@ -1908,7 +1783,7 @@ INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) V
   (10472, 51, 42.4, 18, 0),
   (10473, 33, 2, 12, 0),
   (10473, 71, 17.2, 12, 0);
-INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) VALUES
+INSERT INTO Bestelldetails (`Bestell-Nr`, `Artikel-Nr`, Einzelpreis, Anzahl, Rabatt) VALUES
   (10474, 14, 18.6, 12, 0),
   (10474, 28, 36.4, 18, 0),
   (10474, 40, 14.7, 21, 0),
@@ -2009,7 +1884,7 @@ INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) V
   (10514, 28, 45.6, 35, 0),
   (10514, 56, 38, 70, 0),
   (10514, 65, 21.05, 39, 0);
-INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) VALUES
+INSERT INTO Bestelldetails (`Bestell-Nr`, `Artikel-Nr`, Einzelpreis, Anzahl, Rabatt) VALUES
   (10514, 75, 7.75, 50, 0),
   (10515, 9, 97, 16, 0.15),
   (10515, 16, 17.45, 50, 0),
@@ -2110,7 +1985,7 @@ INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) V
   (10546, 62, 49.3, 40, 0),
   (10547, 32, 32, 24, 0.15),
   (10547, 36, 19, 60, 0);
-INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) VALUES
+INSERT INTO Bestelldetails (`Bestell-Nr`, `Artikel-Nr`, Einzelpreis, Anzahl, Rabatt) VALUES
   (10548, 34, 14, 10, 0.25),
   (10548, 41, 9.65, 14, 0),
   (10549, 31, 12.5, 55, 0.15),
@@ -2211,7 +2086,7 @@ INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) V
   (10583, 69, 36, 10, 0.15),
   (10584, 31, 12.5, 50, 0.05),
   (10585, 47, 9.5, 15, 0);
-INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) VALUES
+INSERT INTO Bestelldetails (`Bestell-Nr`, `Artikel-Nr`, Einzelpreis, Anzahl, Rabatt) VALUES
   (10586, 52, 7, 4, 0.15),
   (10587, 26, 31.23, 6, 0),
   (10587, 35, 18, 20, 0),
@@ -2312,7 +2187,7 @@ INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) V
   (10625, 14, 23.25, 3, 0),
   (10625, 42, 14, 5, 0),
   (10625, 60, 34, 10, 0);
-INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) VALUES
+INSERT INTO Bestelldetails (`Bestell-Nr`, `Artikel-Nr`, Einzelpreis, Anzahl, Rabatt) VALUES
   (10626, 53, 32.8, 12, 0),
   (10626, 60, 34, 20, 0),
   (10626, 71, 21.5, 20, 0),
@@ -2413,7 +2288,7 @@ INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) V
   (10665, 59, 55, 1, 0),
   (10665, 76, 18, 10, 0),
   (10666, 29, 123.79, 36, 0);
-INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) VALUES
+INSERT INTO Bestelldetails (`Bestell-Nr`, `Artikel-Nr`, Einzelpreis, Anzahl, Rabatt) VALUES
   (10666, 65, 21.05, 10, 0),
   (10667, 69, 36, 45, 0.2),
   (10667, 71, 21.5, 14, 0.2),
@@ -2514,7 +2389,7 @@ INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) V
   (10702, 76, 18, 15, 0),
   (10703, 2, 19, 5, 0),
   (10703, 59, 55, 35, 0);
-INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) VALUES
+INSERT INTO Bestelldetails (`Bestell-Nr`, `Artikel-Nr`, Einzelpreis, Anzahl, Rabatt) VALUES
   (10703, 73, 15, 35, 0),
   (10704, 4, 22, 6, 0),
   (10704, 24, 4.5, 35, 0),
@@ -2615,7 +2490,7 @@ INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) V
   (10740, 56, 38, 14, 0.2),
   (10741, 2, 19, 15, 0.2),
   (10742, 3, 10, 20, 0);
-INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) VALUES
+INSERT INTO Bestelldetails (`Bestell-Nr`, `Artikel-Nr`, Einzelpreis, Anzahl, Rabatt) VALUES
   (10742, 60, 34, 50, 0),
   (10742, 72, 34.8, 35, 0),
   (10743, 46, 12, 28, 0.05),
@@ -2716,7 +2591,7 @@ INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) V
   (10780, 77, 13, 15, 0),
   (10781, 54, 7.45, 3, 0.2),
   (10781, 56, 38, 20, 0.2);
-INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) VALUES
+INSERT INTO Bestelldetails (`Bestell-Nr`, `Artikel-Nr`, Einzelpreis, Anzahl, Rabatt) VALUES
   (10781, 74, 10, 35, 0),
   (10782, 31, 12.5, 1, 0),
   (10783, 31, 12.5, 10, 0),
@@ -2817,7 +2692,7 @@ INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) V
   (10822, 70, 15, 6, 0),
   (10823, 11, 21, 20, 0.1),
   (10823, 57, 19.5, 15, 0);
-INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) VALUES
+INSERT INTO Bestelldetails (`Bestell-Nr`, `Artikel-Nr`, Einzelpreis, Anzahl, Rabatt) VALUES
   (10823, 59, 55, 40, 0.1),
   (10823, 77, 13, 15, 0.1),
   (10824, 41, 9.65, 12, 0),
@@ -2918,7 +2793,7 @@ INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) V
   (10856, 42, 14, 20, 0),
   (10857, 3, 10, 30, 0),
   (10857, 26, 31.23, 35, 0.25);
-INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) VALUES
+INSERT INTO Bestelldetails (`Bestell-Nr`, `Artikel-Nr`, Einzelpreis, Anzahl, Rabatt) VALUES
   (10857, 29, 123.79, 10, 0.25),
   (10858, 7, 30, 5, 0),
   (10858, 27, 43.9, 10, 0),
@@ -3019,7 +2894,7 @@ INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) V
   (10896, 56, 38, 16, 0),
   (10897, 29, 123.79, 80, 0),
   (10897, 30, 25.89, 36, 0);
-INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) VALUES
+INSERT INTO Bestelldetails (`Bestell-Nr`, `Artikel-Nr`, Einzelpreis, Anzahl, Rabatt) VALUES
   (10898, 13, 6, 5, 0),
   (10899, 39, 18, 8, 0.15),
   (10900, 70, 15, 3, 0.25),
@@ -3120,7 +2995,7 @@ INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) V
   (10941, 31, 12.5, 44, 0.25),
   (10941, 62, 49.3, 30, 0.25),
   (10941, 68, 12.5, 80, 0.25);
-INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) VALUES
+INSERT INTO Bestelldetails (`Bestell-Nr`, `Artikel-Nr`, Einzelpreis, Anzahl, Rabatt) VALUES
   (10941, 72, 34.8, 50, 0),
   (10942, 49, 20, 28, 0),
   (10943, 13, 6, 15, 0),
@@ -3221,7 +3096,7 @@ INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) V
   (10983, 57, 19.5, 15, 0),
   (10984, 16, 17.45, 55, 0),
   (10984, 24, 4.5, 20, 0);
-INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) VALUES
+INSERT INTO Bestelldetails (`Bestell-Nr`, `Artikel-Nr`, Einzelpreis, Anzahl, Rabatt) VALUES
   (10984, 36, 19, 40, 0),
   (10985, 16, 17.45, 36, 0.1),
   (10985, 18, 62.5, 8, 0.1),
@@ -3322,7 +3197,7 @@ INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) V
   (11021, 51, 53, 44, 0.25),
   (11021, 72, 34.8, 35, 0),
   (11022, 19, 9.2, 35, 0);
-INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) VALUES
+INSERT INTO Bestelldetails (`Bestell-Nr`, `Artikel-Nr`, Einzelpreis, Anzahl, Rabatt) VALUES
   (11022, 69, 36, 30, 0),
   (11023, 7, 30, 4, 0),
   (11023, 43, 46, 30, 0),
@@ -3423,7 +3298,7 @@ INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) V
   (11064, 41, 9.65, 12, 0),
   (11064, 53, 32.8, 25, 0.1),
   (11064, 55, 24, 4, 0.1);
-INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) VALUES
+INSERT INTO Bestelldetails (`Bestell-Nr`, `Artikel-Nr`, Einzelpreis, Anzahl, Rabatt) VALUES
   (11064, 68, 12.5, 55, 0),
   (11065, 30, 25.89, 4, 0.25),
   (11065, 54, 7.45, 20, 0.25),
@@ -3479,3 +3354,22 @@ INSERT INTO Bestelldetails (BestellNr, ArtikelNr, Einzelpreis, Anzahl, Rabatt) V
   (11077, 73, 15, 2, 0.01),
   (11077, 75, 7.75, 4, 0),
   (11077, 77, 13, 2, 0);
+CREATE VIEW Artikelliste AS
+SELECT a.`Artikel-Nr`, a.Artikelname, k.Kategoriename, a.Liefereinheit, a.Einzelpreis, a.Lagerbestand
+FROM Artikel a
+JOIN Kategorien k ON k.`Kategorie-Nr` = a.`Kategorie-Nr`
+WHERE a.Auslaufartikel = 0;
+CREATE VIEW Bestellsummen AS
+SELECT b.`Bestell-Nr`, b.Bestelldatum, k.Firma,
+       ROUND(SUM(d.Einzelpreis * d.Anzahl * (1 - d.Rabatt)), 2) AS Summe
+FROM Bestellungen b
+JOIN Kunden k ON k.`Kunden-Code` = b.`Kunden-Code`
+JOIN Bestelldetails d ON d.`Bestell-Nr` = b.`Bestell-Nr`
+GROUP BY b.`Bestell-Nr`, b.Bestelldatum, k.Firma;
+CREATE VIEW Kategorieumsätze AS
+SELECT k.Kategoriename,
+       ROUND(SUM(d.Einzelpreis * d.Anzahl * (1 - d.Rabatt)), 2) AS Umsatz
+FROM Bestelldetails d
+JOIN Artikel a ON a.`Artikel-Nr` = d.`Artikel-Nr`
+JOIN Kategorien k ON k.`Kategorie-Nr` = a.`Kategorie-Nr`
+GROUP BY k.Kategoriename;

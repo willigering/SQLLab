@@ -8,7 +8,12 @@ Vorbild für die deutschen Namen: die deutsche Access-Ausgabe "Nordwind" (Artike
 Aufruf:  python3 erzeuge.py <create.sql> <ausgabe.sql>
 
 Was geändert wird (die Daten bleiben im Originalumfang):
-  - Tabellen und Spalten deutsch, ohne Leerzeichen und ohne Umlaute (Artikel, Bestelldetails, ArtikelNr, Frachtkosten …)
+  - Aufbau wie die deutsche Access-Ausgabe: 8 Tabellen (Artikel, Bestelldetails, Bestellungen, Kategorien, Kunden,
+    Lieferanten, Personal, Versandfirmen) und 3 Sichten (Artikelliste, Bestellsummen, Kategorieumsätze)
+  - Schlüssel mit Bindestrich wie in Access (Kunden-Code, Artikel-Nr, Bestell-Nr …), in SQL in Backticks: `Kunden-Code`
+  - Spalten ohne Leerzeichen; Umlaute und ß wie in Access (Straße, Empfänger, VersandÜber)
+  - Typen wie im SQL-Server-Original (VARCHAR(5), VARCHAR(40) …, DATE, REAL); die Daten passen in jede Länge
+  - ohne die Tabellen Regions, Territories und EmployeeTerritories, die es in der Access-Ausgabe nicht gibt
   - Kategorienamen und -beschreibungen auf Deutsch; Firmen-, Produkt- und Personennamen sowie Länder bleiben wie im Original
   - ohne die Foto-/Bild-Spalten (Photo, Picture, PhotoPath) und ohne die zwei leeren Demo-Tabellen
   - ohne die zwei Zusatz-Kunden der SQLite-Fassung (VAL2, VALON), die nicht im Original stehen
@@ -34,116 +39,131 @@ KATEGORIEN = {
 }
 
 # (Quelltabelle, Zieltabelle, [(Quellspalte, Zielspalte, Typ und Einschränkungen)], Tabellenzusätze)
+# Aufbau wie die deutsche Access-Ausgabe: acht Tabellen, Schlüssel mit Bindestrich (Kunden-Code, Artikel-Nr …),
+# Textlängen wie im SQL-Server-Original (varchar(5), varchar(40) …). Namen mit Bindestrich stehen in SQL in Backticks.
 T = [
     ("Categories", "Kategorien", [
-        ("CategoryID", "KategorieNr", "INTEGER PRIMARY KEY"),
-        ("CategoryName", "Kategoriename", "TEXT NOT NULL"),
+        ("CategoryID", "Kategorie-Nr", "INTEGER PRIMARY KEY"),
+        ("CategoryName", "Kategoriename", "VARCHAR(20) NOT NULL"),
         ("Description", "Beschreibung", "TEXT")], []),
     ("Suppliers", "Lieferanten", [
-        ("SupplierID", "LieferantenNr", "INTEGER PRIMARY KEY"),
-        ("CompanyName", "Firma", "TEXT NOT NULL"),
-        ("ContactName", "Kontaktperson", "TEXT"),
-        ("ContactTitle", "Position", "TEXT"),
-        ("Address", "Adresse", "TEXT"),
-        ("City", "Ort", "TEXT"),
-        ("Region", "Region", "TEXT"),
-        ("PostalCode", "PLZ", "TEXT"),
-        ("Country", "Land", "TEXT"),
-        ("Phone", "Telefon", "TEXT"),
-        ("Fax", "Fax", "TEXT"),
+        ("SupplierID", "Lieferanten-Nr", "INTEGER PRIMARY KEY"),
+        ("CompanyName", "Firma", "VARCHAR(40) NOT NULL"),
+        ("ContactName", "Kontaktperson", "VARCHAR(30)"),
+        ("ContactTitle", "Position", "VARCHAR(30)"),
+        ("Address", "Straße", "VARCHAR(60)"),
+        ("City", "Ort", "VARCHAR(15)"),
+        ("Region", "Region", "VARCHAR(15)"),
+        ("PostalCode", "PLZ", "VARCHAR(10)"),
+        ("Country", "Land", "VARCHAR(15)"),
+        ("Phone", "Telefon", "VARCHAR(24)"),
+        ("Fax", "Telefax", "VARCHAR(24)"),
         ("HomePage", "Homepage", "TEXT")], []),
     ("Products", "Artikel", [
-        ("ProductID", "ArtikelNr", "INTEGER PRIMARY KEY"),
-        ("ProductName", "Artikelname", "TEXT NOT NULL"),
-        ("SupplierID", "LieferantenNr", "INTEGER"),
-        ("CategoryID", "KategorieNr", "INTEGER"),
-        ("QuantityPerUnit", "Liefereinheit", "TEXT"),
+        ("ProductID", "Artikel-Nr", "INTEGER PRIMARY KEY"),
+        ("ProductName", "Artikelname", "VARCHAR(40) NOT NULL"),
+        ("SupplierID", "Lieferanten-Nr", "INTEGER"),
+        ("CategoryID", "Kategorie-Nr", "INTEGER"),
+        ("QuantityPerUnit", "Liefereinheit", "VARCHAR(20)"),
         ("UnitPrice", "Einzelpreis", "REAL DEFAULT 0"),
         ("UnitsInStock", "Lagerbestand", "INTEGER DEFAULT 0"),
         ("UnitsOnOrder", "BestellteEinheiten", "INTEGER DEFAULT 0"),
         ("ReorderLevel", "Mindestbestand", "INTEGER DEFAULT 0"),
-        ("Discontinued", "Auslaufartikel", "INTEGER NOT NULL DEFAULT 0")],
-     ["FOREIGN KEY (LieferantenNr) REFERENCES Lieferanten(LieferantenNr)",
-      "FOREIGN KEY (KategorieNr) REFERENCES Kategorien(KategorieNr)"]),
+        ("Discontinued", "Auslaufartikel", "BOOLEAN NOT NULL DEFAULT 0")],
+     ["FOREIGN KEY (`Lieferanten-Nr`) REFERENCES Lieferanten(`Lieferanten-Nr`)",
+      "FOREIGN KEY (`Kategorie-Nr`) REFERENCES Kategorien(`Kategorie-Nr`)"]),
     ("Customers", "Kunden", [
-        ("CustomerID", "KundenCode", "TEXT PRIMARY KEY"),
-        ("CompanyName", "Firma", "TEXT NOT NULL"),
-        ("ContactName", "Kontaktperson", "TEXT"),
-        ("ContactTitle", "Position", "TEXT"),
-        ("Address", "Adresse", "TEXT"),
-        ("City", "Ort", "TEXT"),
-        ("Region", "Region", "TEXT"),
-        ("PostalCode", "PLZ", "TEXT"),
-        ("Country", "Land", "TEXT"),
-        ("Phone", "Telefon", "TEXT"),
-        ("Fax", "Fax", "TEXT")], []),
+        ("CustomerID", "Kunden-Code", "VARCHAR(5) PRIMARY KEY"),
+        ("CompanyName", "Firma", "VARCHAR(40) NOT NULL"),
+        ("ContactName", "Kontaktperson", "VARCHAR(30)"),
+        ("ContactTitle", "Position", "VARCHAR(30)"),
+        ("Address", "Straße", "VARCHAR(60)"),
+        ("City", "Ort", "VARCHAR(15)"),
+        ("Region", "Region", "VARCHAR(15)"),
+        ("PostalCode", "PLZ", "VARCHAR(10)"),
+        ("Country", "Land", "VARCHAR(15)"),
+        ("Phone", "Telefon", "VARCHAR(24)"),
+        ("Fax", "Telefax", "VARCHAR(24)")], []),
     ("Employees", "Personal", [
-        ("EmployeeID", "PersonalNr", "INTEGER PRIMARY KEY"),
-        ("LastName", "Nachname", "TEXT NOT NULL"),
-        ("FirstName", "Vorname", "TEXT NOT NULL"),
-        ("Title", "Position", "TEXT"),
-        ("TitleOfCourtesy", "Anrede", "TEXT"),
-        ("BirthDate", "Geburtsdatum", "TEXT"),
-        ("HireDate", "Einstellung", "TEXT"),
-        ("Address", "Adresse", "TEXT"),
-        ("City", "Ort", "TEXT"),
-        ("Region", "Region", "TEXT"),
-        ("PostalCode", "PLZ", "TEXT"),
-        ("Country", "Land", "TEXT"),
-        ("HomePhone", "TelefonPrivat", "TEXT"),
-        ("Extension", "Durchwahl", "TEXT"),
-        ("Notes", "Notizen", "TEXT"),
+        ("EmployeeID", "Personal-Nr", "INTEGER PRIMARY KEY"),
+        ("LastName", "Nachname", "VARCHAR(20) NOT NULL"),
+        ("FirstName", "Vorname", "VARCHAR(10) NOT NULL"),
+        ("Title", "Position", "VARCHAR(30)"),
+        ("TitleOfCourtesy", "Anrede", "VARCHAR(25)"),
+        ("BirthDate", "Geburtsdatum", "DATE"),
+        ("HireDate", "Einstellung", "DATE"),
+        ("Address", "Straße", "VARCHAR(60)"),
+        ("City", "Ort", "VARCHAR(15)"),
+        ("Region", "Region", "VARCHAR(15)"),
+        ("PostalCode", "PLZ", "VARCHAR(10)"),
+        ("Country", "Land", "VARCHAR(15)"),
+        ("HomePhone", "Telefon", "VARCHAR(24)"),
+        ("Extension", "Durchwahl", "VARCHAR(4)"),
+        ("Notes", "Bemerkungen", "TEXT"),
         ("ReportsTo", "Vorgesetzter", "INTEGER")],
-     ["FOREIGN KEY (Vorgesetzter) REFERENCES Personal(PersonalNr)"]),
-    ("Regions", "Regionen", [
-        ("RegionID", "RegionNr", "INTEGER PRIMARY KEY"),
-        ("RegionDescription", "Regionsbezeichnung", "TEXT NOT NULL")], []),
-    ("Territories", "Gebiete", [
-        ("TerritoryID", "GebietNr", "TEXT PRIMARY KEY"),
-        ("TerritoryDescription", "Gebietsbezeichnung", "TEXT NOT NULL"),
-        ("RegionID", "RegionNr", "INTEGER NOT NULL")],
-     ["FOREIGN KEY (RegionNr) REFERENCES Regionen(RegionNr)"]),
-    ("EmployeeTerritories", "PersonalGebiete", [
-        ("EmployeeID", "PersonalNr", "INTEGER NOT NULL"),
-        ("TerritoryID", "GebietNr", "TEXT NOT NULL")],
-     ["PRIMARY KEY (PersonalNr, GebietNr)",
-      "FOREIGN KEY (PersonalNr) REFERENCES Personal(PersonalNr)",
-      "FOREIGN KEY (GebietNr) REFERENCES Gebiete(GebietNr)"]),
+     ["FOREIGN KEY (Vorgesetzter) REFERENCES Personal(`Personal-Nr`)"]),
     ("Shippers", "Versandfirmen", [
-        ("ShipperID", "VersandNr", "INTEGER PRIMARY KEY"),
-        ("CompanyName", "Firma", "TEXT NOT NULL"),
-        ("Phone", "Telefon", "TEXT")], []),
+        ("ShipperID", "Firmen-Nr", "INTEGER PRIMARY KEY"),
+        ("CompanyName", "Firma", "VARCHAR(40) NOT NULL"),
+        ("Phone", "Telefon", "VARCHAR(24)")], []),
     ("Orders", "Bestellungen", [
-        ("OrderID", "BestellNr", "INTEGER PRIMARY KEY"),
-        ("CustomerID", "KundenCode", "TEXT"),
-        ("EmployeeID", "PersonalNr", "INTEGER"),
-        ("OrderDate", "Bestelldatum", "TEXT"),
-        ("RequiredDate", "Lieferdatum", "TEXT"),
-        ("ShippedDate", "Versanddatum", "TEXT"),
-        ("ShipVia", "Versandart", "INTEGER"),
+        ("OrderID", "Bestell-Nr", "INTEGER PRIMARY KEY"),
+        ("CustomerID", "Kunden-Code", "VARCHAR(5)"),
+        ("EmployeeID", "Personal-Nr", "INTEGER"),
+        ("OrderDate", "Bestelldatum", "DATE"),
+        ("RequiredDate", "Lieferdatum", "DATE"),
+        ("ShippedDate", "Versanddatum", "DATE"),
+        ("ShipVia", "VersandÜber", "INTEGER"),
         ("Freight", "Frachtkosten", "REAL DEFAULT 0"),
-        ("ShipName", "Empfaenger", "TEXT"),
-        ("ShipAddress", "Lieferadresse", "TEXT"),
-        ("ShipCity", "Lieferort", "TEXT"),
-        ("ShipRegion", "Lieferregion", "TEXT"),
-        ("ShipPostalCode", "LieferPLZ", "TEXT"),
-        ("ShipCountry", "Lieferland", "TEXT")],
-     ["FOREIGN KEY (KundenCode) REFERENCES Kunden(KundenCode)",
-      "FOREIGN KEY (PersonalNr) REFERENCES Personal(PersonalNr)",
-      "FOREIGN KEY (Versandart) REFERENCES Versandfirmen(VersandNr)"]),
+        ("ShipName", "Empfänger", "VARCHAR(40)"),
+        ("ShipAddress", "Straße", "VARCHAR(60)"),
+        ("ShipCity", "Ort", "VARCHAR(15)"),
+        ("ShipRegion", "Region", "VARCHAR(15)"),
+        ("ShipPostalCode", "PLZ", "VARCHAR(10)"),
+        ("ShipCountry", "Bestimmungsland", "VARCHAR(15)")],
+     ["FOREIGN KEY (`Kunden-Code`) REFERENCES Kunden(`Kunden-Code`)",
+      "FOREIGN KEY (`Personal-Nr`) REFERENCES Personal(`Personal-Nr`)",
+      "FOREIGN KEY (VersandÜber) REFERENCES Versandfirmen(`Firmen-Nr`)"]),
     ("Order Details", "Bestelldetails", [
-        ("OrderID", "BestellNr", "INTEGER NOT NULL"),
-        ("ProductID", "ArtikelNr", "INTEGER NOT NULL"),
+        ("OrderID", "Bestell-Nr", "INTEGER NOT NULL"),
+        ("ProductID", "Artikel-Nr", "INTEGER NOT NULL"),
         ("UnitPrice", "Einzelpreis", "REAL NOT NULL DEFAULT 0"),
         ("Quantity", "Anzahl", "INTEGER NOT NULL DEFAULT 1"),
         ("Discount", "Rabatt", "REAL NOT NULL DEFAULT 0")],
-     ["PRIMARY KEY (BestellNr, ArtikelNr)",
+     ["PRIMARY KEY (`Bestell-Nr`, `Artikel-Nr`)",
       "CHECK (Rabatt >= 0 AND Rabatt <= 1)",
       "CHECK (Anzahl > 0)",
       "CHECK (Einzelpreis >= 0)",
-      "FOREIGN KEY (BestellNr) REFERENCES Bestellungen(BestellNr)",
-      "FOREIGN KEY (ArtikelNr) REFERENCES Artikel(ArtikelNr)"]),
+      "FOREIGN KEY (`Bestell-Nr`) REFERENCES Bestellungen(`Bestell-Nr`)",
+      "FOREIGN KEY (`Artikel-Nr`) REFERENCES Artikel(`Artikel-Nr`)"]),
 ]
+
+# Drei Sichten wie die Abfragen der Access-Ausgabe
+VIEWS = [
+    ("Artikelliste", """SELECT a.`Artikel-Nr`, a.Artikelname, k.Kategoriename, a.Liefereinheit, a.Einzelpreis, a.Lagerbestand
+FROM Artikel a
+JOIN Kategorien k ON k.`Kategorie-Nr` = a.`Kategorie-Nr`
+WHERE a.Auslaufartikel = 0"""),
+    ("Bestellsummen", """SELECT b.`Bestell-Nr`, b.Bestelldatum, k.Firma,
+       ROUND(SUM(d.Einzelpreis * d.Anzahl * (1 - d.Rabatt)), 2) AS Summe
+FROM Bestellungen b
+JOIN Kunden k ON k.`Kunden-Code` = b.`Kunden-Code`
+JOIN Bestelldetails d ON d.`Bestell-Nr` = b.`Bestell-Nr`
+GROUP BY b.`Bestell-Nr`, b.Bestelldatum, k.Firma"""),
+    ("Kategorieumsätze", """SELECT k.Kategoriename,
+       ROUND(SUM(d.Einzelpreis * d.Anzahl * (1 - d.Rabatt)), 2) AS Umsatz
+FROM Bestelldetails d
+JOIN Artikel a ON a.`Artikel-Nr` = d.`Artikel-Nr`
+JOIN Kategorien k ON k.`Kategorie-Nr` = a.`Kategorie-Nr`
+GROUP BY k.Kategoriename"""),
+]
+
+
+def name(n):
+    """Namen mit Bindestrich oder anderen Sonderzeichen stehen in Backticks (wie in DBeaver und MariaDB)."""
+    return n if all(c.isalnum() or c == "_" for c in n) else "`" + n + "`"
+
+
 DATUM = {"BirthDate", "HireDate", "OrderDate", "RequiredDate", "ShippedDate"}
 
 
@@ -164,22 +184,37 @@ def lit(spalte, v, tabelle):
     return "'" + str(v).replace("'", "''") + "'"
 
 
+import re
+LAENGE = re.compile(r"VARCHAR\((\d+)\)")
 aus = ["-- Nordwind: die Beispieldatenbank Northwind (Microsoft) mit deutschen Namen, nach der SQLite-Fassung von JP White.",
        "-- Beide Quellen stehen unter der MIT-Lizenz, siehe THIRD-PARTY-NOTICES.txt.",
-       "-- Erfundene Beispieldaten einer Feinkostfirma: 91 Kunden, 830 Bestellungen, 2155 Bestelldetails, 77 Artikel."]
+       "-- Erfundene Beispieldaten einer Feinkostfirma: 91 Kunden, 830 Bestellungen, 2155 Bestelldetails, 77 Artikel.",
+       "-- Aufbau wie die deutsche Access-Ausgabe: 8 Tabellen und 3 Sichten. Namen mit Bindestrich stehen in Backticks, z. B. `Kunden-Code`."]
 for qt, zt, spalten, extra in T:
-    defs = ["  %s %s" % (z, d) for _, z, d in spalten] + ["  " + e for e in extra]
-    aus.append("CREATE TABLE %s (\n%s\n);" % (zt, ",\n".join(defs)))
+    defs = ["  %s %s" % (name(z), d) for _, z, d in spalten] + ["  " + e for e in extra]
+    aus.append("CREATE TABLE %s (\n%s\n);" % (name(zt), ",\n".join(defs)))
     qc = [s for s, _, _ in spalten]
-    zc = [z for _, z, _ in spalten]
-    ordnung = " ORDER BY 1, 2" if qt in ("Order Details", "EmployeeTerritories") else " ORDER BY 1"
+    zc = [name(z) for _, z, _ in spalten]
+    ordnung = " ORDER BY 1, 2" if qt == "Order Details" else " ORDER BY 1"
     zeilen = q.execute("SELECT %s FROM [%s]%s" % (", ".join(qc), qt, ordnung)).fetchall()
+    # Die Daten müssen in die angegebenen Längen passen (wichtig für Kopien nach MariaDB).
+    for (s, z, d) in spalten:
+        m = LAENGE.search(d)
+        if not m:
+            continue
+        i = qc.index(s)
+        laengste = max((len(str(r[i])) for r in zeilen if r[i] is not None), default=0)
+        if qt == "Categories" and s == "CategoryName":
+            laengste = max(len(n) for n, _ in KATEGORIEN.values())
+        assert laengste <= int(m.group(1)), (zt, z, laengste)
     for i in range(0, len(zeilen), 100):
-        aus.append("INSERT INTO %s (%s) VALUES" % (zt, ", ".join(zc)))
+        aus.append("INSERT INTO %s (%s) VALUES" % (name(zt), ", ".join(zc)))
         teil = []
         for z in zeilen[i:i + 100]:
             if qt == "Categories":
                 CAT_NAME = z[1]
             teil.append("  (" + ", ".join(lit(c, v, qt) for c, v in zip(qc, z)) + ")")
         aus.append(",\n".join(teil) + ";")
+for vn, vsql in VIEWS:
+    aus.append("CREATE VIEW %s AS\n%s;" % (name(vn), vsql))
 open(ziel, "w", encoding="utf-8", newline="\n").write("\n".join(aus) + "\n")
