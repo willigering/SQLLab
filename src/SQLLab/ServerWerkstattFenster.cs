@@ -94,11 +94,14 @@ internal sealed class ServerWerkstattFenster : Window
             try
             {
                 kursBestanden = await MariaDbAufbauKurs.PruefenAsync(connection, kursIndex, ct);
-                kursFeedback.Text = kursBestanden ? "Richtig! Der erwartete Datenbankzustand ist vorhanden." :
-                    "Noch nicht richtig. Vergleiche die erwartete Struktur mit deinem Ergebnis.";
+                bool genieJetzt = MainWindow.genie.Melde(kursBestanden);
+                kursFeedback.Text = (kursBestanden ? "Richtig! Der erwartete Datenbankzustand ist vorhanden." :
+                    "Noch nicht richtig. Vergleiche die erwartete Struktur mit deinem Ergebnis.")
+                    + (genieJetzt ? "\n✨ " + GenieSerie.Spruch + " ✨" : "");
             }
             catch (MySqlException ex) when (ex.Number is 1046 or 1049 or 1054 or 1146)
             {
+                MainWindow.genie.Melde(false);
                 kursFeedback.Text = "Noch nicht richtig: benötigte Datenbank, Tabelle oder Spalte fehlt.";
             }
         });

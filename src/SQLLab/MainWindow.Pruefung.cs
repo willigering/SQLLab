@@ -117,6 +117,7 @@ public partial class MainWindow
         string meldung = richtig
             ? "Richtig. " + eintrag.Punkte + " Punkte."
             : "Noch nicht. Diese Aufgabe bleibt offen. " + (ergebnis.Lauf?.FehlerText ?? "");
+        if (genie.Melde(richtig)) meldung += "\n\n✨ " + GenieSerie.Spruch + " ✨";
         await DialogService.ShowAsync(richtig ? "Richtig" : "Noch nicht", meldung.Trim(), richtig ? DialogKind.Info : DialogKind.Warnung, "Weiter");
         pruefIndex++;
         if (pruefIndex >= pruefZettel.Aufgaben.Count) PruefungAbschliessen();
