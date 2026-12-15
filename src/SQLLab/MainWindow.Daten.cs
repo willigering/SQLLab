@@ -35,7 +35,7 @@ public partial class MainWindow
         if (dbSync) return;
         if (FrameworkAuswahl.SelectedItem is not ComboBoxItem item) return;
         SpielwieseDbMerken(item.Tag as string ?? "");
-        if (editorSchluessel == "spielwiese") SchemaSetzen(spielwieseDb);
+        if (IstSpielwieseEditor()) SchemaSetzen(spielwieseDb);
         DatenbankUmschalterZeigen(false);
     }
 
@@ -44,7 +44,7 @@ public partial class MainWindow
     {
         SpielwieseDbMerken(id ?? "");
         ComboWaehlen(spielwieseDb);
-        if (editorSchluessel == "spielwiese") SchemaSetzen(spielwieseDb);
+        if (IstSpielwieseEditor()) SchemaSetzen(spielwieseDb);
         DatenbankUmschalterZeigen(false);
     }
 
@@ -72,7 +72,7 @@ public partial class MainWindow
     void DatenbankUmschalterZeigen(bool festgelegt)
     {
         bool werkstatt = IstWerkstattEditor();
-        bool frei = !festgelegt && !werkstatt && editorSchluessel == "spielwiese";
+        bool frei = !festgelegt && !werkstatt && IstSpielwieseEditor();
         dbSync = true;
         DbNordwind.IsChecked = frei && BeispielDatenbanken.IstNordwind(spielwieseDb);
         DbUebung.IsChecked = !DbNordwind.IsChecked;
@@ -80,7 +80,7 @@ public partial class MainWindow
         dbSync = false;
         DatenbankHinweis.Text = frei
             ? (BeispielDatenbanken.IstNordwind(spielwieseDb)
-                ? "Nordwind: 11 Tabellen mit Kunden, Bestellungen und Artikeln. Jeder Lauf beginnt mit frischen Daten – nichts geht kaputt."
+                ? "Nordwind: 8 Tabellen und 3 Views wie in der Access-Ausgabe. Namen mit Bindestrich stehen in Backticks, z. B. `Kunden-Code`. Jeder Lauf beginnt mit frischen Daten."
                 : "Die Übungsdatenbank wählst du unten rechts.")
             : werkstatt
                 ? "In der Werkstatt arbeitest du mit eigenen Kopien."
@@ -114,7 +114,7 @@ public partial class MainWindow
             _ = WerkstattSchemaZeigen();
             return;
         }
-        if (editorSchluessel == "spielwiese")
+        if (IstSpielwieseEditor())
         {
             setup = spielwieseDb;
             fest = false;
@@ -173,87 +173,7 @@ public partial class MainWindow
     void ZeichneSchema()
     {
         sqlFarben?.Neuzeichnen();   // Tabellen- und Spaltennamen im Editor neu einfärben
-        SchemaListe.Children.Clear();
-        var schema = SqlKontext.Schema;
-        if (schema.Count == 0 && SqlKontext.Objekte.Count == 0)
-        {
-            SchemaListe.Children.Add(new TextBlock
-            {
-                Text = "Keine Tabelle geladen.",
-                Foreground = Ui.B("TextGedimmt"),
-                FontSize = 11,
-                TextWrapping = TextWrapping.Wrap,
-                Margin = new Thickness(2, 4, 2, 0),
-            });
-            return;
-        }
-
-        foreach (var tabelle in schema)
-        {
-            var box = new StackPanel { Margin = new Thickness(0, 0, 0, 12) };
-            box.Children.Add(new TextBlock
-            {
-                Text = tabelle.Name,
-                FontFamily = Ui.CodeSchrift,
-                FontWeight = FontWeights.SemiBold,
-                Foreground = Ui.B("TextHell"),
-                FontSize = 12,
-                TextWrapping = TextWrapping.Wrap,
-            });
-            foreach (var spalte in tabelle.Spalten)
-            {
-                var zeile = new TextBlock
-                {
-                    FontFamily = Ui.CodeSchrift,
-                    FontSize = 11,
-                    TextWrapping = TextWrapping.Wrap,
-                    Margin = new Thickness(0, 2, 0, 0),
-                };
-                zeile.Inlines.Add(new System.Windows.Documents.Run(spalte.Name) { Foreground = Ui.B("Akzent") });
-                if (!string.IsNullOrWhiteSpace(spalte.Typ))
-                    zeile.Inlines.Add(new System.Windows.Documents.Run("  " + spalte.Typ) { Foreground = Ui.B("TextGedimmt") });
-                if (spalte.Primaer)
-                    zeile.Inlines.Add(new System.Windows.Documents.Run("  PK") { Foreground = Ui.B("TextMittel") });
-                else if (spalte.Pflicht)
-                    zeile.Inlines.Add(new System.Windows.Documents.Run("  Pflicht") { Foreground = Ui.B("TextMittel") });
-                if (spalte.Einzigartig && !spalte.Primaer)
-                    zeile.Inlines.Add(new System.Windows.Documents.Run("  eindeutig") { Foreground = Ui.B("TextMittel") });
-                if (spalte.Verweis != null)
-                    zeile.Inlines.Add(new System.Windows.Documents.Run("  → " + spalte.Verweis) { Foreground = Ui.B("TextMittel") });
-                box.Children.Add(zeile);
-            }
-            if (IstWerkstattEditor()) box.ContextMenu = WerkstattMenue(tabelle);
-            SchemaListe.Children.Add(box);
-        }
-
-        foreach (var (art, titel) in new (string, string)[] { ("view", "Sichten"), ("index", "Indizes"), ("trigger", "Trigger") })
-        {
-            var liste = SqlKontext.Objekte.Where(o => o.Art == art).ToList();
-            if (liste.Count == 0) continue;
-            SchemaListe.Children.Add(new TextBlock
-            {
-                Text = titel,
-                Foreground = Ui.B("TextGedimmt"),
-                FontSize = 11,
-                FontWeight = FontWeights.SemiBold,
-                Margin = new Thickness(0, 4, 0, 2),
-            });
-            foreach (var objekt in liste)
-            {
-                string text = objekt.Name;
-                if (!string.IsNullOrWhiteSpace(objekt.Tabelle) && art != "view") text += "  ·  " + objekt.Tabelle;
-                SchemaListe.Children.Add(new TextBlock
-                {
-                    Text = text,
-                    FontFamily = Ui.CodeSchrift,
-                    FontSize = 11,
-                    Foreground = Ui.B("TextHell"),
-                    TextWrapping = TextWrapping.Wrap,
-                    Margin = new Thickness(0, 1, 0, 0),
-                    ToolTip = objekt.Sql,
-                });
-            }
-        }
+        ZeichneNavigator();
     }
 
     SqlTabelle letzteTabelle;

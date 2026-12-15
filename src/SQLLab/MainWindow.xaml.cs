@@ -186,7 +186,8 @@ public partial class MainWindow : Window
         }
         else if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.Control)
         {
-            // Strg+Enter wie in DBeaver: In der Werkstatt läuft die Anweisung am Cursor, sonst wie F5 die ganze Abfrage.
+            // Strg+Enter wie in DBeaver: Es läuft die Anweisung am Cursor. Im Lernmodus beginnt jeder Lauf frisch,
+            // deshalb laufen ändernde Anweisungen darüber mit (SqlWerkbank.AnweisungMitVorlauf).
             // Ein offenes Vorschlagsfenster wird geschlossen, es wird weder etwas übernommen noch eine Zeile eingefügt.
             bool werkstatt = IstWerkstattEditor();
             var fokus = Keyboard.FocusedElement;
@@ -196,7 +197,19 @@ public partial class MainWindow : Window
             {
                 vervollstaendiger?.Schliessen();
                 if (werkstatt) _ = WerkstattAktuelleAnweisung();
-                else if (AusfuehrenKnopf.IsEnabled) _ = Ausfuehren();
+                else AnweisungAmCursorAusfuehren();
+                e.Handled = true;
+            }
+        }
+        else if (e.Key == Key.System && e.SystemKey == Key.X && Keyboard.Modifiers == ModifierKeys.Alt)
+        {
+            // Alt+X wie in DBeaver: das ganze Skript oder, wenn etwas markiert ist, nur die Markierung.
+            var fokus = Keyboard.FocusedElement;
+            bool fremdesTextfeld = fokus is System.Windows.Controls.Primitives.TextBoxBase or PasswordBox;
+            if (!fremdesTextfeld)
+            {
+                vervollstaendiger?.Schliessen();
+                SkriptAusfuehren();
                 e.Handled = true;
             }
         }
@@ -266,27 +279,37 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Wechselt, welcher Code im Editor steht (Beispiel, Aufgabe, Spielwiese). Der alte Code wird gespeichert.</summary>
-    void SetzeEditorKontext(string schluessel, string standardCode, IEnumerable<string> eingabe, string beschreibung)
+    void SetzeEditorKontext(string schluessel, string standardCode, IEnumerable<string> eingabe, string beschreibung,
+        Aufgabe aufgabe = null, int? nummer = null)
     {
         if (schluessel == editorSchluessel)
         {
             // Gleiche Aufgabe erneut geöffnet (z. B. zurück vom Quiz oder aus den Einstellungen):
             // auch dann startet die Konsole leer – außer direkt nach dem Prüfen.
             if (!ausgabeBehalten) KonsoleZuruecksetzen();
+            EditorReiterZeichnen();
             return;
         }
         SpeichereEditor();
         editorSchluessel = schluessel;
-        editorStandardCode = standardCode ?? "";
+        // Die aktuelle Aufgabe steht als SQL-Kommentar über dem Code (wird nicht gespeichert, nicht ausgeführt, nicht geprüft).
+        aufgabeImEditor = aufgabe;
+        aufgabenNummer = aufgabe == null ? null : nummer;
+        aufgabenKopf = aufgabe == null ? "" : AufgabenKommentar.Bauen(nummer, aufgabe.Aufgabentext, KommentarBreite());
+        editorStandardCode = StandardRumpf(standardCode);
         vervollstaendiger?.Schliessen();
         ladeEditor = true;
-        Editor.Text = fortschritt.Code.TryGetValue(schluessel, out var c) ? c : editorStandardCode;
+        string rumpf = fortschritt.Code.TryGetValue(schluessel, out var c) ? c : editorStandardCode;
+        Editor.Text = AufgabenKommentar.Voranstellen(aufgabenKopf, rumpf);
         Editor.Document.UndoStack.ClearAll();
         Editor.ScrollToHome();
+        if (aufgabenKopf.Length > 0) Editor.CaretOffset = Math.Min(aufgabenKopf.Length + 1, Editor.Document.TextLength);
         ladeEditor = false;
         editorGeaendert = false;
         UngespeichertPunkt.Visibility = Visibility.Collapsed;
         EditorKontext.Text = beschreibung;
+        AufgabenLeisteZeigen();
+        EditorReiterZeichnen();
         EditorKopfAnpassen();
         // Konsole startet leer: keine Ausgabe vom vorigen Lauf, keine vorausgefüllten Eingaben
         // (Console.ReadLine fragt beim Ausführen unten nach).
@@ -300,8 +323,9 @@ public partial class MainWindow : Window
     void SpeichereEditor()
     {
         if (editorSchluessel == null || !editorGeaendert) return;
-        if (Editor.Text == editorStandardCode) fortschritt.Code.Remove(editorSchluessel);
-        else fortschritt.Code[editorSchluessel] = Editor.Text;
+        string rumpf = EditorRumpf();   // ohne den Aufgaben-Kommentar
+        if (rumpf == editorStandardCode) fortschritt.Code.Remove(editorSchluessel);
+        else fortschritt.Code[editorSchluessel] = rumpf;
         editorGeaendert = false;
         UngespeichertPunkt.Visibility = Visibility.Collapsed;
         fortschritt.Speichern();
@@ -318,7 +342,7 @@ public partial class MainWindow : Window
     /// <summary>Ersetzt den Editor-Inhalt (rückgängig machbar mit Strg+Z).</summary>
     void CodeInEditor(string code)
     {
-        Editor.Document.Text = code;
+        Editor.Document.Text = AufgabenKommentar.Voranstellen(aufgabenKopf, code ?? "");
         Editor.ScrollToHome();
         Editor.Focus();
     }
@@ -598,7 +622,7 @@ public partial class MainWindow : Window
         if (!AusfuehrenKnopf.IsEnabled) return;
         SpeichereEditor();
         bool werkstatt = IstWerkstattEditor();
-        string code = string.IsNullOrWhiteSpace(nur) ? Editor.Text : nur;
+        string code = string.IsNullOrWhiteSpace(nur) ? EditorCodeFuerLauf() : nur;
         if (fortschritt.ExternesTerminal && !werkstatt)
         {
             await ImTerminalAusfuehren(code);
@@ -676,7 +700,7 @@ public partial class MainWindow : Window
         if (nr != laufNr) return;
 
         fortschritt.Ausfuehrungen++;
-        if (editorSchluessel == "spielwiese") fortschritt.SpielwieseLaeufe++;
+        if (IstSpielwieseEditor()) fortschritt.SpielwieseLaeufe++;
         ZeigeLaufergebnis(r, uhr.Elapsed);
         if (seiten.Count > 0) ErgebnisSeitenSetzen(seiten);
         if (werkstatt && r.Ausgang == Ausgang.Erfolg) WerkstattVerlaufMerken(code);

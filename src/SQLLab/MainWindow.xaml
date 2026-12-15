@@ -218,16 +218,17 @@
 
                     <!-- Kopfzeile mit Datei-Reiter und Werkzeugen -->
                     <Grid x:Name="EditorKopf" Margin="12,10,10,0" SizeChanged="EditorKopf_SizeChanged">
-                        <Border x:Name="DateiReiter" CornerRadius="0" Background="{StaticResource DateiFlaeche}" BorderBrush="{StaticResource Rand}" BorderThickness="1,1,1,0" Padding="12,8" HorizontalAlignment="Left">
+                        <StackPanel x:Name="EditorReiterLeiste" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Bottom">
+                        <Border x:Name="DateiReiter" CornerRadius="0" Background="{StaticResource DateiFlaeche}" BorderBrush="{StaticResource Rand}" BorderThickness="1,2,1,0" Padding="12,7,8,8">
                             <StackPanel Orientation="Horizontal">
-                                <Border Background="#123A5C" CornerRadius="0" Width="28" Height="18" Margin="0,0,8,0">
-                                    <TextBlock Text="SQL" FontSize="8" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#3AA0FF" />
-                                </Border>
-                                <TextBlock x:Name="DateiName" Text="abfrage.sql" FontFamily="{StaticResource CodeSchrift}" FontSize="11.5" VerticalAlignment="Center" />
+                                <TextBlock Text="&lt;&gt;" FontFamily="{StaticResource CodeSchrift}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource Gelb}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <TextBlock x:Name="DateiName" Text="Editor 1" FontFamily="{StaticResource CodeSchrift}" FontSize="11.5" VerticalAlignment="Center" />
                                 <TextBlock x:Name="UngespeichertPunkt" Text=" ●" Foreground="{StaticResource Akzent}" VerticalAlignment="Center" Visibility="Collapsed" />
                                 <TextBlock x:Name="EditorKontext" Text="" Foreground="{StaticResource TextGedimmt}" FontSize="11" Margin="12,0,0,0" VerticalAlignment="Center" />
+                                <Button x:Name="ReiterSchliessen" Style="{StaticResource IconKnopf}" Content="&#xE711;" FontSize="9" Padding="4,2" Margin="8,0,0,0" ToolTip="Editor schließen" Visibility="Collapsed" Click="ReiterSchliessen_Click" />
                             </StackPanel>
                         </Border>
+                    </StackPanel>
                         <StackPanel x:Name="Werkzeuge" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                             <Button Style="{StaticResource IconKnopf}" Content="&#xE70B;" ToolTip="Code als Notiz speichern" Click="CodeAlsNotiz_Click" />
                             <Button Style="{StaticResource IconKnopf}" Content="&#xE74E;" ToolTip="Speichern (Strg+S)" Click="Speichern_Click" />
@@ -250,28 +251,46 @@
                         </Grid.ColumnDefinitions>
                         <Border x:Name="SchemaFlaeche" Background="{StaticResource CodeHintergrund}" BorderBrush="{StaticResource Rand}" BorderThickness="1">
                             <DockPanel>
-                                <StackPanel DockPanel.Dock="Top" Margin="10,8,10,4">
-                                    <TextBlock Text="Datenbank" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Akzent}" />
-                                    <WrapPanel x:Name="DatenbankUmschalter" Margin="0,6,0,0">
+                                <Grid DockPanel.Dock="Top" Margin="10,6,4,2">
+                                    <TextBlock Text="NAVIGATOR" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource TextGedimmt}" VerticalAlignment="Center" />
+                                    <Button x:Name="NavigatorNeu" HorizontalAlignment="Right" Style="{StaticResource IconKnopf}" Content="&#xE72C;" FontSize="11" ToolTip="Navigator neu lesen" AutomationProperties.Name="Navigator neu lesen" Click="NavigatorNeu_Click" />
+                                </Grid>
+                                <StackPanel DockPanel.Dock="Top" Margin="10,2,10,6">
+                                    <WrapPanel x:Name="DatenbankUmschalter">
                                         <RadioButton x:Name="DbUebung" Style="{StaticResource DatenbankSegment}" GroupName="DatenbankArt" Content="Übungsdatenbank" Checked="DatenbankArt_Checked" AutomationProperties.Name="Übungsdatenbank" ToolTip="Die Übungsdatenbanken der Kurse (Schule, Shop, Bibliothek …). Welche, wählst du unten rechts." />
-                                        <RadioButton x:Name="DbNordwind" Style="{StaticResource DatenbankSegment}" GroupName="DatenbankArt" Content="Nordwind" Checked="DatenbankArt_Checked" AutomationProperties.Name="Nordwind" ToolTip="Nordwind: die bekannte Beispieldatenbank eines Feinkosthandels mit Kunden, Bestellungen und Artikeln (deutsche Namen wie in der Access-Ausgabe). Jeder Lauf beginnt mit frischen Daten." />
+                                        <RadioButton x:Name="DbNordwind" Style="{StaticResource DatenbankSegment}" GroupName="DatenbankArt" Content="Nordwind" Checked="DatenbankArt_Checked" AutomationProperties.Name="Nordwind" ToolTip="Nordwind: die bekannte Beispieldatenbank eines Feinkosthandels mit Kunden, Bestellungen und Artikeln, aufgebaut wie die deutsche Access-Ausgabe. Jeder Lauf beginnt mit frischen Daten." />
                                     </WrapPanel>
-                                    <TextBlock x:Name="DatenbankHinweis" FontSize="10.5" TextWrapping="Wrap" Foreground="{StaticResource TextGedimmt}" />
+                                    <TextBlock x:Name="DatenbankHinweis" FontSize="10.5" TextWrapping="Wrap" Foreground="{StaticResource TextGedimmt}" Margin="0,4,0,0" />
                                 </StackPanel>
-                                <TextBlock DockPanel.Dock="Top" Text="Tabellen" Margin="10,6,10,6" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Akzent}" />
+                                <Border DockPanel.Dock="Top" Height="1" Background="{StaticResource Rand}" Margin="6,0,6,4" />
                                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                                    <StackPanel x:Name="SchemaListe" Margin="8,0,8,8" />
+                                    <StackPanel x:Name="SchemaListe" Margin="2,0,4,8" />
                                 </ScrollViewer>
                             </DockPanel>
                         </Border>
                         <GridSplitter x:Name="SchemaTeiler" Grid.Column="1" Width="8" HorizontalAlignment="Stretch" Background="Transparent" ResizeBehavior="PreviousAndNext" Cursor="SizeWE" ToolTip="Breite der Tabellenliste ändern" />
                         <Border Grid.Column="2" Background="{StaticResource CodeHintergrund}" BorderBrush="{StaticResource Rand}" BorderThickness="1">
-                            <ae:TextEditor x:Name="Editor" Margin="4,6,2,4"
+                            <DockPanel>
+                                <!-- Aufgabenleiste unten (wie im DBeaver-Aufbau): die aktuelle Aufgabe, umgebrochen statt abgeschnitten -->
+                                <Border x:Name="AufgabenLeiste" DockPanel.Dock="Bottom" Background="#262012" BorderBrush="#5A4320" BorderThickness="0,1,0,0" Padding="10,6" Visibility="Collapsed">
+                                    <ScrollViewer MaxHeight="96" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock x:Name="AufgabenLeisteNummer" Text="Aufgabe" FontWeight="Bold" FontSize="11.5" Foreground="{StaticResource Gelb}" Margin="0,0,10,0" />
+                                            <TextBlock x:Name="AufgabenLeisteText" Grid.Column="1" TextWrapping="Wrap" FontSize="11.5" Foreground="{StaticResource TextHell}" />
+                                        </Grid>
+                                    </ScrollViewer>
+                                </Border>
+                                <ae:TextEditor x:Name="Editor" Margin="4,6,2,4"
                                            FontFamily="{StaticResource CodeSchrift}" FontSize="13.5"
                                            ShowLineNumbers="True" WordWrap="False"
                                            Background="Transparent" Foreground="{StaticResource EditorText}"
                                            LineNumbersForeground="{StaticResource EditorZeilen}"
                                            HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
+                            </DockPanel>
                         </Border>
                     </Grid>
 
@@ -291,7 +310,7 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <Button x:Name="AusfuehrenKnopf" AutomationProperties.Name="Programm ausführen" Style="{StaticResource AkzentKnopf}" Click="Ausfuehren_Click" ToolTip="F5 (Strg+Enter)" Padding="12,7">
+                        <Button x:Name="AusfuehrenKnopf" AutomationProperties.Name="Programm ausführen" Style="{StaticResource AkzentKnopf}" Click="Ausfuehren_Click" ToolTip="F5 oder Alt+X: ganzes Skript (oder die Markierung) · Strg+Enter: Anweisung am Cursor" Padding="12,7">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE768;" FontFamily="{StaticResource Icons}" Margin="0,2,10,0" Foreground="{StaticResource AkzentText}" />
                                 <TextBlock x:Name="AusfuehrenText" Text="Ausführen" Foreground="{StaticResource AkzentText}" FontSize="13" />

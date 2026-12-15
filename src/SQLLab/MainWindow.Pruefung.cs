@@ -84,6 +84,9 @@ public partial class MainWindow
         string code = string.IsNullOrWhiteSpace(aufgabe.Startcode) ? "-- Schreib hier deine Abfrage\n" : aufgabe.Startcode;
         SpeichereEditor();
         editorSchluessel = "pruefung";
+        aufgabenKopf = "";
+        aufgabeImEditor = null;
+        aufgabenNummer = null;
         editorStandardCode = code;
         ladeEditor = true;
         Editor.Text = code;
@@ -92,6 +95,8 @@ public partial class MainWindow
         editorGeaendert = false;
         UngespeichertPunkt.Visibility = Visibility.Collapsed;
         EditorKontext.Text = "Prüfungssimulation · ohne Musterlösung";
+        AufgabenLeisteZeigen();
+        EditorReiterZeichnen();
         KonsoleZuruecksetzen();
         SqlKontext.Setzen(aufgabe.Tests.FirstOrDefault()?.Vorbereitung ?? "");
         ZeichneSchema();

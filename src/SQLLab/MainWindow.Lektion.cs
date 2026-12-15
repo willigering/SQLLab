@@ -307,7 +307,8 @@ public partial class MainWindow
         }
         aktuelleAufgabe = aufgabe;
         PruefenKnopf.Visibility = Visibility.Visible;
-        SetzeEditorKontext(aufgabe.Id, aufgabe.Startcode, aufgabe.Tests.FirstOrDefault()?.Eingabe ?? new List<string>(), "Übung " + (l.Aufgaben.IndexOf(aufgabe) + 1));
+        SetzeEditorKontext(aufgabe.Id, aufgabe.Startcode, aufgabe.Tests.FirstOrDefault()?.Eingabe ?? new List<string>(), "Übung " + (l.Aufgaben.IndexOf(aufgabe) + 1),
+            aufgabe, l.Aufgaben.IndexOf(aufgabe) + 1);
 
         // Auswahl der Aufgaben
         var pillen = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
@@ -423,8 +424,8 @@ public partial class MainWindow
         if (aktuellerReiter != "uebung") ReiterUebung.IsChecked = true;
         var aufgabe = aktuelleAufgabe;
         SpeichereEditor();
-        string code = Editor.Text;
-        pruefStartCode = code;
+        string code = EditorCodeFuerLauf();   // der Aufgaben-Kommentar zählt beim Prüfen nicht
+        pruefStartCode = Editor.Text;
         int nr = LaufStart();
         TabAusgabe.IsChecked = true;
         aufteilung?.ZeigeAusgabe();

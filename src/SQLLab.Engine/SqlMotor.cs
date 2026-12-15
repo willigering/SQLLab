@@ -14,7 +14,7 @@ public sealed record SqlSpalte(string Name, string Typ, bool Pflicht, bool Prima
 public sealed record SqlTabelleInfo(string Name, IReadOnlyList<SqlSpalte> Spalten, string? Sql = null);
 
 /// <summary>Sicht, Index oder Trigger. <see cref="Art"/> ist view, index oder trigger.</summary>
-public sealed record SqlObjektInfo(string Art, string Name, string? Tabelle, string? Sql);
+public sealed record SqlObjektInfo(string Art, string Name, string? Tabelle, string? Sql, IReadOnlyList<SqlSpalte>? Spalten = null);
 
 /// <summary>Speicherklasse eines SQLite-Werts. NULL ist keine Zeichenkette.</summary>
 public enum SqlTyp
@@ -161,6 +161,13 @@ public static class SqlMotor
                     objekte.Add(new SqlObjektInfo(art, name, tabelle, sql));
             }
         }
+        // Sichten zeigen im Navigator ihre Spalten wie Tabellen.
+        for (int i = 0; i < objekte.Count; i++)
+        {
+            if (objekte[i].Art != "view") continue;
+            try { objekte[i] = objekte[i] with { Spalten = SichtSpalten(conn, objekte[i].Name) }; }
+            catch { /* Eine kaputte Sicht bleibt ohne Spalten sichtbar. */ }
+        }
         var liste = tabellen.Select(t => new SqlTabelleInfo(t.Name, Spalten(conn, t.Name), t.Sql)).ToList();
         return (liste, objekte);
     }
@@ -192,6 +199,17 @@ public static class SqlMotor
             || wert.Equals("NULL", StringComparison.Ordinal);
         string escaped = wert.Replace("\"", "\"\"");
         return muss ? "\"" + escaped + "\"" : escaped;
+    }
+
+    static List<SqlSpalte> SichtSpalten(SqliteConnection conn, string sicht)
+    {
+        var spalten = new List<SqlSpalte>();
+        using var info = conn.CreateCommand();
+        info.CommandText = "PRAGMA table_info(" + Zitat(sicht) + ")";
+        using var r = info.ExecuteReader();
+        while (r.Read())
+            spalten.Add(new SqlSpalte(r.GetString(1), r.IsDBNull(2) ? "" : r.GetString(2), false, false, null));
+        return spalten;
     }
 
     static List<SqlSpalte> Spalten(SqliteConnection conn, string tabelle)
@@ -772,6 +790,9 @@ public static class SqlMotor
         {
             string name = NameNach(m, "no such column: ");
             if (name.Length == 0) name = NameNach(m, "named ");
+            // Kunden-Code ohne Backticks liest SQL als „Kunden minus Code“.
+            if (name.Length > 0 && Regex.IsMatch(sql ?? "", @"(?<![\w`\[""-])" + Regex.Escape(name.Contains('.') ? name[(name.LastIndexOf('.') + 1)..] : name) + @"\s*-\s*[\p{L}_]", RegexOptions.IgnoreCase))
+                return ("Spalte", $"Die Spalte „{name}“ gibt es hier nicht.", "Namen mit Bindestrich stehen in Backticks, zum Beispiel `Kunden-Code`. Ohne Backticks liest SQL den Bindestrich als Minus.", z);
             return ("Spalte", name.Length > 0 ? $"Die Spalte „{name}“ gibt es hier nicht." : "Diese Spalte gibt es hier nicht.", "Schau links, welche Spalten die Tabelle hat.", z);
         }
         if (m.Contains("ambiguous column", StringComparison.OrdinalIgnoreCase))
@@ -815,7 +836,7 @@ public static class SqlMotor
     {
         int i = meldung.IndexOf(prefix, StringComparison.OrdinalIgnoreCase);
         if (i < 0) return "";
-        return meldung[(i + prefix.Length)..].Trim().TrimEnd('.');
+        return meldung[(i + prefix.Length)..].Trim().TrimEnd('.').Trim('\'', '"');
     }
 
     static string KurzMeldung(string m)

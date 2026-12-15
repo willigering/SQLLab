@@ -18,7 +18,7 @@ public sealed class Vorschlag
         Liste = liste;
         Anzeige = name;
         FilterText = name;
-        Einfuegen = eigen && jediTyp is "class" or "property" && BrauchtAnfuehrung(name) ? "\"" + name + "\"" : name;   // z. B. "Order Details"
+        Einfuegen = eigen && jediTyp is "class" or "property" && BrauchtAnfuehrung(name) ? "`" + name + "`" : name;   // z. B. `Kunden-Code` (wie in DBeaver)
         Eigen = eigen;
         Art = jediTyp switch
         {
