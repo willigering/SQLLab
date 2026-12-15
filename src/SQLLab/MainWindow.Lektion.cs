@@ -424,6 +424,7 @@ public partial class MainWindow
         var aufgabe = aktuelleAufgabe;
         SpeichereEditor();
         string code = Editor.Text;
+        pruefStartCode = code;
         int nr = LaufStart();
         TabAusgabe.IsChecked = true;
         aufteilung?.ZeigeAusgabe();
@@ -547,6 +548,7 @@ public partial class MainWindow
             leiste.Children.Add(Ui.Knopf("Fehler anzeigen", (_, _) => TabFehler.IsChecked = true, false, "\uEA39"));
         }
         if (leiste.Children.Count > 0) sp.Children.Add(leiste);
+        FokusAufWeiterKnopf(leiste, r.Bestanden);
         KiBereichAnhaengen(sp, r, aufgabe, Editor.Text);
 
         pruefErgebnisHost.Children.Add(new Border
