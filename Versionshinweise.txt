@@ -1,3 +1,11 @@
+SQLLab 1.5.0
+
+- Strg+Enter führt die Abfrage aus, wie in DBeaver. Das geht auch mitten im Editor und fügt keine neue Zeile ein.
+- Nach „Richtig!“ ist der Knopf „Nächste Aufgabe“ schon markiert: Enter springt zur nächsten Aufgabe. Klickst du in den Editor, schreibt Enter dort wie gewohnt eine neue Zeile.
+- Neue Syntaxfarben im Code-Editor, angelehnt an DBeaver.
+- Neue Beispieldatenbank „Nordwind“ (auf Deutsch). Im Code-Editor schaltest du zwischen den Beispieldatenbanken um.
+- Kein Bezug mehr zur Stadt Lage: Beispieldaten und Aufgaben spielen in Detmold. Neue Tickets zu Detmold mit schlechter Internetleitung.
+
 SQLLab 1.4.8
 
 - Die kleinen Pfeile zum Ein- und Ausklappen sind weg. Menü, Liste, Aufgabe, Editor und Ausgabe blendest du jetzt nur noch über die Leiste oben rechts ein und aus.
