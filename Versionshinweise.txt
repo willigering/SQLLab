@@ -1,3 +1,12 @@
+SQLLab 1.5.1
+
+- Neuer Aufbau des Code-Editors wie in DBeaver: Links zeigt der Navigator die Datenbank mit ihren Tabellen, aufklappbaren Spalten samt Datentyp und Schlüssel-Symbol und den Views. Ein Doppelklick fügt den Namen in den Editor ein.
+- Editor-Reiter: Mit „+“ öffnest du weitere Editoren. Strg+Enter führt die Anweisung aus, in der der Cursor steht, Alt+X das ganze Skript oder die Markierung.
+- Die aktuelle Aufgabe steht als Kommentar oben im Editor, zum Beispiel „-- Aufgabe 2: …“. Lange Aufgaben werden umgebrochen. Der Kommentar wird beim Ausführen und Prüfen nicht mitgezählt.
+- Nordwind ist jetzt aufgebaut wie die deutsche Access-Ausgabe: 8 Tabellen und 3 Views, Schlüssel mit Bindestrich wie `Kunden-Code`. Die Länder stehen auf Deutsch, zum Beispiel Land = 'Deutschland'. Firmennamen bleiben wie im Original.
+- Viele richtige Antworten hintereinander werden belohnt: Ab der sechsten richtigen Antwort in Folge erscheint unter „Richtig!“ mit etwas Glück „✨ Du bist ein Genie! ✨“.
+- Das Mausrad über den kleinen Code-, Terminal- und Ausgabekästen im Lernpfad und in der Theorie scrollt jetzt die Seite weiter. Lange Zeilen in einem Kasten schiebst du mit Umschalt+Mausrad zur Seite. Große Editoren und Terminals scrollen wie bisher selbst.
+
 SQLLab 1.5.0
 
 - Strg+Enter führt die Abfrage aus, wie in DBeaver. Das geht auch mitten im Editor und fügt keine neue Zeile ein.
